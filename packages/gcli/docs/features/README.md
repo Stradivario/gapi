@@ -51,3 +51,4 @@ Outline (drop sections that don't apply):
 | [repo-plan](repo-plan.md) | `gcli validate` / `plan` / `export` over every lambforge.yaml of a repository; JSON Schema |
 | [lambda-upload-zip](lambda-upload-zip.md) | What `uploadAsZip` zips: no dotfiles except `.well-known/` (1.8.284) |
 | [hibernation](hibernation.md) | sleep-schedule:* commands and scaleOptions.sleepSchedule (slice; canonical in graphql-server-lambdas) |
+| [lambda-scaling-and-resources](lambda-scaling-and-resources.md) | Slice: scale-up delay option (canonical in graphql-server-lambdas) |

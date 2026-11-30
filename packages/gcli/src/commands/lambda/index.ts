@@ -167,6 +167,10 @@ export function registerLambdaCommands(program: Command) {
       "With --spread machines: 'true' = a replica waits rather than share a machine; 'false' (default) = prefer different machines, never block a scale-up",
     ],
     [
+      '--scaleUpDelaySeconds <seconds>',
+      'newdeploy: how long the CPU must stay above --targetCpu before a replica is added (0-600, default 30)',
+    ],
+    [
       '--sleepSchedule <name>',
       "The project's sleep schedule this lambda follows (see sleep-schedule:list); outside its hours it scales to 0. '' = always on. newdeploy with minScale >= 1 only",
     ],

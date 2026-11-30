@@ -3941,6 +3941,10 @@ cp -r ${SRC_PKG} ${DEPLOY_PKG}
   */
     spreadStrict?: boolean | null;
     /**
+    description: newdeploy: seconds the CPU must stay above targetCpu before a replica is added (default 30)
+  */
+    scaleUpDelaySeconds?: number | null;
+    /**
     description: Name of one of the project's sleep schedules (sleepSchedules): outside its hours this lambda scales to zero. Empty = always on. newdeploy with minScale >= 1 only
   */
     sleepSchedule?: string | null;
