@@ -1,4 +1,4 @@
-## [1.8.296](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.296) (2026-11-28)
+## [1.8.297](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.297) (2026-11-30)
 
 
 ### Bug Fixes
@@ -183,6 +183,7 @@
 * **gcli:** removed archiver as default export ([7ea3f62](https://github.com/Stradivario/gapi/commit/7ea3f6265dc58dc1f37d9177b1c8dd7ca2c91551))
 * **gcli:** run the local AI runner as a systemd user service ([1598b44](https://github.com/Stradivario/gapi/commit/1598b442c8711bfd3bd89321d2eb1f755ac98b57))
 * **gcli:** runner commands bridge a local Ollama to the Lambforge chat ([b41c0b3](https://github.com/Stradivario/gapi/commit/b41c0b37ece02e18be87b632dc4b8e840d5eda28))
+* **gcli:** scaleOptions.scaleUpDelaySeconds + --scaleUpDelaySeconds ([1a14098](https://github.com/Stradivario/gapi/commit/1a140984b8c73ff9ee881402bbce32b05acbb109))
 * **gcli:** scaling options added to yml file ([3c01cdc](https://github.com/Stradivario/gapi/commit/3c01cdc7b3f7d0bce572b1a64af2b718075a93dc))
 * **gcli:** single executable ([8697dc6](https://github.com/Stradivario/gapi/commit/8697dc63dd03f9a4247238f21a3d77e604f0c360))
 * **gcli:** sleep-schedule:list|set|delete|sleep|wake and scaleOptions.sleepSchedule (replace project:hibernation/sleep/wake) ([637844c](https://github.com/Stradivario/gapi/commit/637844c1e27c0124240721c498b76a618a21d0a4))

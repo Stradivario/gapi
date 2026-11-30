@@ -290334,6 +290334,17 @@ var init_sleep_schedule2 = __esm({
 });
 
 // src/commands/lambda/helpers/spread.ts
+function scaleUpDelayOption(cmd, spec) {
+  const value = cmd.scaleUpDelaySeconds ?? spec?.scaleUpDelaySeconds;
+  if (value == null || value === "") return {};
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 0 || n > 600) {
+    throw new Error(
+      `scaleUpDelaySeconds must be a whole number of seconds from 0 to 600 (got '${value}')`
+    );
+  }
+  return { scaleUpDelaySeconds: n };
+}
 function spreadScaleOptions(cmd, spec) {
   const spread = cmd.spread ?? spec?.spread;
   const strict = cmd.spreadStrict ?? spec?.spreadStrict;
@@ -290490,6 +290501,7 @@ var init_helpers2 = __esm({
         functionTimeout: cmd.functionTimeout || payload.scaleOptions?.functionTimeout || 0,
         specializationTimeout: cmd.specializationTimeout || payload.scaleOptions?.specializationTimeout || 0,
         ...spreadScaleOptions(cmd, payload.scaleOptions),
+        ...scaleUpDelayOption(cmd, payload.scaleOptions),
         ...sleepScheduleOption(cmd, payload.scaleOptions)
       }
     });
@@ -323020,6 +323032,7 @@ var init_lambforge_schema = __esm({
               idleTimeout: { type: "integer" },
               spread: { enum: ["machines", "none"] },
               spreadStrict: { type: "boolean" },
+              scaleUpDelaySeconds: { type: "integer", minimum: 0, maximum: 600, description: "newdeploy: seconds the CPU must stay above targetCpu before a replica is added (default 30)" },
               sleepSchedule: { type: "string", pattern: "^$|^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$", description: "Name of a project sleep schedule (gcli sleep-schedule:list) this lambda follows; outside its hours it scales to 0. Empty = always on. newdeploy with minScale >= 1 only" }
             }
           }
@@ -329118,6 +329131,10 @@ function registerLambdaCommands(program2) {
       "With --spread machines: 'true' = a replica waits rather than share a machine; 'false' (default) = prefer different machines, never block a scale-up"
     ],
     [
+      "--scaleUpDelaySeconds <seconds>",
+      "newdeploy: how long the CPU must stay above --targetCpu before a replica is added (0-600, default 30)"
+    ],
+    [
       "--sleepSchedule <name>",
       "The project's sleep schedule this lambda follows (see sleep-schedule:list); outside its hours it scales to 0. '' = always on. newdeploy with minScale >= 1 only"
     ]
@@ -329513,7 +329530,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.295" : "development";
+var version2 = true ? "1.8.296" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
