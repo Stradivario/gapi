@@ -8,7 +8,7 @@ import prettierConfig from 'eslint-config-prettier';
 export default defineConfig([
   globalIgnores(["dist/*"]),
   {
-    files: ['./src/**/*.ts', './src/**/*.tsx'],
+    files: ['./src/**/*.ts', './src/**/*.tsx', './test/**/*.ts'],
     languageOptions: {
       parser: tsParser,
       ecmaVersion: 2018,

@@ -8,7 +8,12 @@ module.exports = {
     __DEV__: true,
   },
   transform: {
-    '\\.(ts|tsx)$': 'ts-jest',
+    // transpile only: the type check is `npm run build` (tsc)
+    '\\.(ts|tsx)$': ['ts-jest', { isolatedModules: true }],
+  },
+  // CI tests before building: use @gapi/core's source, not its dist
+  moduleNameMapper: {
+    '^@gapi/core$': '<rootDir>/../core/src/index.ts',
   },
   testRegex: '/test/.*\\.spec.(ts|tsx|js)$',
   verbose: true,

@@ -34,7 +34,7 @@
   },
   "peerDependencies": {
     "@gapi/core": "^1.8.171",
-    "rxjs": "^7.8.0"
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@types/node": "^25.0.3",

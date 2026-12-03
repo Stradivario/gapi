@@ -35,6 +35,7 @@
     "@angular-devkit/schematics-cli": "^0.13.7",
     "@apollo/gateway": "^0.14.1",
     "@graphql-tools/schema": "^10.0.30",
+    "@lambforge/agents": "^0.0.3",
     "@lambforge/runtime": "^0.0.2",
     "@modelcontextprotocol/sdk": "^1.24.3",
     "@rxdi/compressor": "^0.7.264",
