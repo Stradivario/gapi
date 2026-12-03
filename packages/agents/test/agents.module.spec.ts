@@ -15,7 +15,9 @@ describe('AgentsModule.forRoot config', () => {
 
   it('context: true registers the request handler', () => {
     const m = agentsModuleConfig({ projectId: 'p1', context: true });
-    expect(typeof provided(m, ON_REQUEST_HANDLER).useFactory()).toBe('function');
+    expect(typeof provided(m, ON_REQUEST_HANDLER).useFactory()).toBe(
+      'function',
+    );
   });
 
   it('apiKey + subject adds Query.agentSession', () => {
@@ -29,6 +31,8 @@ describe('AgentsModule.forRoot config', () => {
 
   it('refuses a missing projectId, and an apiKey without subject', () => {
     expect(() => agentsModuleConfig({} as any)).toThrow('projectId');
-    expect(() => agentsModuleConfig({ projectId: 'p1', apiKey: 'lfk_x' })).toThrow('subject');
+    expect(() =>
+      agentsModuleConfig({ projectId: 'p1', apiKey: 'lfk_x' }),
+    ).toThrow('subject');
   });
 });

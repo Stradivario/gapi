@@ -16,13 +16,17 @@ describe('AgentsModule.forRoot in the container', () => {
     const service = Container.get(AgentsService);
     expect(service).toBeInstanceOf(AgentsService);
     expect(() => service.lambforge).toThrow('apiKey');
-    expect(Container.get(AgentAssertionGuard)).toBeInstanceOf(AgentAssertionGuard);
+    expect(Container.get(AgentAssertionGuard)).toBeInstanceOf(
+      AgentAssertionGuard,
+    );
   });
 
   it('the request handler puts the verified agent on the context', async () => {
     const handler = Container.get(ON_REQUEST_HANDLER) as any;
     const next = jest.fn((ctx) => ctx);
-    const ctx = await handler(next, { headers: { authorization: assertion({ pid: 'p1' }) } });
+    const ctx = await handler(next, {
+      headers: { authorization: assertion({ pid: 'p1' }) },
+    });
     expect(ctx.agent.subject).toBe('user-1');
     const guest = await handler(next, { headers: {} });
     expect(guest).toEqual({ agent: null });

@@ -23,7 +23,12 @@ describe('Query.agentSession (apiKey + subject)', () => {
     const controller = Container.get(AgentSessionController);
     // @Query makes the method return the field descriptor; resolve = the original
     const field: any = (controller.agentSession as any)();
-    const out = field.resolve.call(controller, null, { agents: ['Accountant'] }, { user: { id: 'u1', companyId: 'c1' } });
+    const out = field.resolve.call(
+      controller,
+      null,
+      { agents: ['Accountant'] },
+      { user: { id: 'u1', companyId: 'c1' } },
+    );
     const answer: any = await lastValueFrom(out);
     expect(answer.token).toBe('jwt');
     expect(create).toHaveBeenCalledWith({

@@ -35,4 +35,9 @@ export default defineConfig([
       'prettier/prettier': 'error',
     },
   },
+  {
+    // test doubles are loosely typed on purpose
+    files: ['./test/**/*.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
+  },
 ]);

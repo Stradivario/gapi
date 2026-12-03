@@ -6,9 +6,14 @@ export const JWKS_URL = 'https://keys.test/agents/jwks.json';
 const { privateKey, publicKey } = generateKeyPairSync('ec', {
   namedCurve: 'P-256',
 });
-export const JWK = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', use: 'sig' };
+export const JWK = {
+  ...publicKey.export({ format: 'jwk' }),
+  kid: 'k1',
+  use: 'sig',
+};
 
-const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const b64 = (o: unknown) =>
+  Buffer.from(JSON.stringify(o)).toString('base64url');
 
 export function assertion(overrides: Record<string, unknown> = {}, kid = 'k1') {
   const now = Math.floor(Date.now() / 1000);
