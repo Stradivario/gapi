@@ -18,3 +18,12 @@ Canonical doc: graphql-server `docs/features/cli-browser-login.md`.
 - `src/commands/proxy/login-gate.ts`: `mcp:start` before login serves only
   `LambforgeLogin`.
 - Tests: `test/browser-login.spec.ts`, `test/login-urls.spec.ts`.
+
+## No `url.parse()` deprecation warning
+
+Signing in goes through Firebase Auth, whose v7 Node build uses the old
+`xmlhttprequest` polyfill - it calls `url.parse()` on every request (Node
+DEP0169). `build.js` resolves `url` for `xmlhttprequest` and `form-data`
+to `src/shims/legacy-url.ts` (WHATWG `URL`, same legacy shape). A new
+DEP0169: `node --trace-deprecation release/index.js <cmd>`, then add the
+package to `LEGACY_URL_IMPORTERS`.
