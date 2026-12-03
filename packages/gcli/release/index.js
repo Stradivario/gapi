@@ -23,6 +23,7 @@ var __copyProps = (to, from19, except, desc) => {
   }
   return to;
 };
+var __reExport = (target, mod, secondTarget) => (__copyProps(target, mod, "default"), secondTarget && __copyProps(secondTarget, mod, "default"));
 var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
   // If the importer is in node compatibility mode or this is not an ESM
   // file that has been converted to a CommonJS file using a Babel-
@@ -21365,10 +21366,65 @@ var require_lib = __commonJS({
   }
 });
 
+// src/shims/legacy-url.ts
+var legacy_url_exports = {};
+__export(legacy_url_exports, {
+  default: () => legacy_url_default,
+  parse: () => parse
+});
+function parse(input) {
+  const href = String(input ?? "");
+  let u;
+  try {
+    u = new URL(href);
+  } catch {
+    const [beforeHash, hash2] = href.split(/#([^]*)/);
+    const [pathname, search2] = beforeHash.split(/\?([^]*)/);
+    return {
+      protocol: null,
+      slashes: null,
+      auth: null,
+      host: null,
+      port: null,
+      hostname: null,
+      hash: hash2 !== void 0 ? `#${hash2}` : null,
+      search: search2 !== void 0 ? `?${search2}` : null,
+      query: search2 ?? null,
+      pathname: pathname || null,
+      path: beforeHash || null,
+      href
+    };
+  }
+  const auth3 = u.username ? decodeURIComponent(u.username) + (u.password ? `:${decodeURIComponent(u.password)}` : "") : null;
+  const search = u.search || null;
+  return {
+    protocol: u.protocol,
+    slashes: /^[a-z][a-z0-9+.-]*:\/\//i.test(href),
+    auth: auth3,
+    host: u.host || null,
+    port: u.port || null,
+    hostname: u.hostname.replace(/^\[|\]$/g, "") || null,
+    hash: u.hash || null,
+    search,
+    query: search ? search.slice(1) : null,
+    pathname: u.pathname || null,
+    path: `${u.pathname}${u.search}` || null,
+    href: u.href
+  };
+}
+var nodeUrl, legacy_url_default;
+var init_legacy_url = __esm({
+  "src/shims/legacy-url.ts"() {
+    nodeUrl = __toESM(require("node:url"));
+    __reExport(legacy_url_exports, require("node:url"));
+    legacy_url_default = { ...nodeUrl, parse };
+  }
+});
+
 // ../../node_modules/xmlhttprequest/lib/XMLHttpRequest.js
 var require_XMLHttpRequest = __commonJS({
   "../../node_modules/xmlhttprequest/lib/XMLHttpRequest.js"(exports2) {
-    var Url = require("url");
+    var Url = (init_legacy_url(), __toCommonJS(legacy_url_exports));
     var spawn8 = require("child_process").spawn;
     var fs3 = require("fs");
     exports2.XMLHttpRequest = function() {
@@ -228391,7 +228447,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return ts_textChanges_exports.ChangeTracker.with(
           { host, formatContext, preferences },
           (changeTracker) => {
-            const parsed = contents.map((c) => parse3(sourceFile, c));
+            const parsed = contents.map((c) => parse4(sourceFile, c));
             const flattenedLocations = focusLocations && flatten(focusLocations);
             for (const nodes of parsed) {
               placeNodeGroup(
@@ -228404,7 +228460,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
         );
       }
-      function parse3(sourceFile, content) {
+      function parse4(sourceFile, content) {
         const nodeKinds = [
           {
             parse: () => createSourceFile(
@@ -252281,7 +252337,7 @@ var require_strip_it = __commonJS({
       BLOCK_CLOSE_REGEX: /^\*\/(\n?)/,
       LINE_REGEX: /^\/\/(!?).*/
     };
-    var parse3 = (input) => {
+    var parse4 = (input) => {
       const cst = new TextBlock({ type: "root", nodes: [] });
       const stack = [cst];
       const { ESCAPED_CHAR_REGEX, QUOTED_STRING_REGEX, NEWLINE_REGEX, BLOCK_CLOSE_REGEX, BLOCK_OPEN_REGEX, LINE_REGEX } = constants;
@@ -252380,7 +252436,7 @@ var require_strip_it = __commonJS({
       };
       return walk(cst);
     };
-    var strip = (input) => compile(parse3(input));
+    var strip = (input) => compile(parse4(input));
     exports2.strip = strip;
   }
 });
@@ -268992,7 +269048,7 @@ var require_form_data = __commonJS({
     var path2 = require("path");
     var http3 = require("http");
     var https2 = require("https");
-    var parseUrl = require("url").parse;
+    var parseUrl = (init_legacy_url(), __toCommonJS(legacy_url_exports)).parse;
     var fs3 = require("fs");
     var Stream3 = require("stream").Stream;
     var crypto2 = require("crypto");
@@ -269732,9 +269788,9 @@ var require_minimatch = __commonJS({
       }
       return expand(pattern);
     }
-    Minimatch.prototype.parse = parse3;
+    Minimatch.prototype.parse = parse4;
     var SUBPARSE = {};
-    function parse3(pattern, isSub) {
+    function parse4(pattern, isSub) {
       if (pattern.length > 1024 * 64) {
         throw new TypeError("pattern is too long");
       }
@@ -296177,7 +296233,7 @@ var init_errors2 = __esm({
 });
 
 // ../../node_modules/zod/v4/core/parse.js
-var _parse, parse, _parseAsync, parseAsync, _safeParse, safeParse, _safeParseAsync, safeParseAsync, _encode, encode, _decode, decode, _encodeAsync, encodeAsync, _decodeAsync, decodeAsync, _safeEncode, safeEncode, _safeDecode, safeDecode, _safeEncodeAsync, safeEncodeAsync, _safeDecodeAsync, safeDecodeAsync;
+var _parse, parse2, _parseAsync, parseAsync, _safeParse, safeParse, _safeParseAsync, safeParseAsync, _encode, encode, _decode, decode, _encodeAsync, encodeAsync, _decodeAsync, decodeAsync, _safeEncode, safeEncode, _safeDecode, safeDecode, _safeEncodeAsync, safeEncodeAsync, _safeDecodeAsync, safeDecodeAsync;
 var init_parse2 = __esm({
   "../../node_modules/zod/v4/core/parse.js"() {
     init_core();
@@ -296196,7 +296252,7 @@ var init_parse2 = __esm({
       }
       return result.value;
     };
-    parse = /* @__PURE__ */ _parse($ZodRealError);
+    parse2 = /* @__PURE__ */ _parse($ZodRealError);
     _parseAsync = (_Err) => async (schema2, value, _ctx, params) => {
       const ctx = _ctx ? Object.assign(_ctx, { async: true }) : { async: true };
       let result = schema2._zod.run({ value, issues: [] }, ctx);
@@ -298923,10 +298979,10 @@ var init_schemas = __esm({
           throw new Error("implement() must be called with a function");
         }
         return function(...args) {
-          const parsedArgs = inst._def.input ? parse(inst._def.input, args) : args;
+          const parsedArgs = inst._def.input ? parse2(inst._def.input, args) : args;
           const result = Reflect.apply(func, this, parsedArgs);
           if (inst._def.output) {
-            return parse(inst._def.output, result);
+            return parse2(inst._def.output, result);
           }
           return result;
         };
@@ -307316,7 +307372,7 @@ __export(core_exports2, {
   isValidJWT: () => isValidJWT2,
   locales: () => locales_exports,
   meta: () => meta,
-  parse: () => parse,
+  parse: () => parse2,
   parseAsync: () => parseAsync,
   prettifyError: () => prettifyError,
   process: () => process2,
@@ -307623,12 +307679,12 @@ var init_errors3 = __esm({
 });
 
 // ../../node_modules/zod/v4/classic/parse.js
-var parse2, parseAsync2, safeParse3, safeParseAsync2, encode2, decode2, encodeAsync2, decodeAsync2, safeEncode2, safeDecode2, safeEncodeAsync2, safeDecodeAsync2;
+var parse3, parseAsync2, safeParse3, safeParseAsync2, encode2, decode2, encodeAsync2, decodeAsync2, safeEncode2, safeDecode2, safeEncodeAsync2, safeDecodeAsync2;
 var init_parse4 = __esm({
   "../../node_modules/zod/v4/classic/parse.js"() {
     init_core2();
     init_errors3();
-    parse2 = /* @__PURE__ */ _parse(ZodRealError);
+    parse3 = /* @__PURE__ */ _parse(ZodRealError);
     parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
     safeParse3 = /* @__PURE__ */ _safeParse(ZodRealError);
     safeParseAsync2 = /* @__PURE__ */ _safeParseAsync(ZodRealError);
@@ -308304,7 +308360,7 @@ var init_schemas3 = __esm({
         reg.add(inst, meta3);
         return inst;
       });
-      inst.parse = (data, params) => parse2(inst, data, params, { callee: inst.parse });
+      inst.parse = (data, params) => parse3(inst, data, params, { callee: inst.parse });
       inst.safeParse = (data, params) => safeParse3(inst, data, params);
       inst.parseAsync = async (data, params) => parseAsync2(inst, data, params, { callee: inst.parseAsync });
       inst.safeParseAsync = async (data, params) => safeParseAsync2(inst, data, params);
@@ -309628,7 +309684,7 @@ __export(external_exports3, {
   object: () => object2,
   optional: () => optional,
   overwrite: () => _overwrite,
-  parse: () => parse2,
+  parse: () => parse3,
   parseAsync: () => parseAsync2,
   partialRecord: () => partialRecord,
   pipe: () => pipe,
@@ -316127,24 +316183,24 @@ var require_fast_uri = __commonJS({
     function normalize2(uri, options) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
-        serialize(parse3(uri, options), options);
+        serialize(parse4(uri, options), options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse3(serialize(uri, options), options);
+        parse4(serialize(uri, options), options);
       }
       return uri;
     }
     function resolve5(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
-      const resolved = resolveComponent(parse3(baseURI, schemelessOptions), parse3(relativeURI, schemelessOptions), schemelessOptions, true);
+      const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
     function resolveComponent(base, relative4, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse3(serialize(base, options), options);
-        relative4 = parse3(serialize(relative4, options), options);
+        base = parse4(serialize(base, options), options);
+        relative4 = parse4(serialize(relative4, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative4.scheme) {
@@ -316196,13 +316252,13 @@ var require_fast_uri = __commonJS({
     function equal(uriA, uriB, options) {
       if (typeof uriA === "string") {
         uriA = unescape(uriA);
-        uriA = serialize(normalizeComponentEncoding(parse3(uriA, options), true), { ...options, skipEscape: true });
+        uriA = serialize(normalizeComponentEncoding(parse4(uriA, options), true), { ...options, skipEscape: true });
       } else if (typeof uriA === "object") {
         uriA = serialize(normalizeComponentEncoding(uriA, true), { ...options, skipEscape: true });
       }
       if (typeof uriB === "string") {
         uriB = unescape(uriB);
-        uriB = serialize(normalizeComponentEncoding(parse3(uriB, options), true), { ...options, skipEscape: true });
+        uriB = serialize(normalizeComponentEncoding(parse4(uriB, options), true), { ...options, skipEscape: true });
       } else if (typeof uriB === "object") {
         uriB = serialize(normalizeComponentEncoding(uriB, true), { ...options, skipEscape: true });
       }
@@ -316271,7 +316327,7 @@ var require_fast_uri = __commonJS({
       return uriTokens.join("");
     }
     var URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
-    function parse3(uri, opts) {
+    function parse4(uri, opts) {
       const options = Object.assign({}, opts);
       const parsed = {
         scheme: void 0,
@@ -316365,7 +316421,7 @@ var require_fast_uri = __commonJS({
       resolveComponent,
       equal,
       serialize,
-      parse: parse3
+      parse: parse4
     };
     module2.exports = fastUri;
     module2.exports.default = fastUri;
@@ -329530,7 +329586,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.296" : "development";
+var version2 = true ? "1.8.297" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
