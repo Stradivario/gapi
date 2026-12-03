@@ -1,3 +1,4 @@
+import { registerAgentCommands } from './agent';
 import { registerAuthCommands } from './auth';
 import { buildCommands } from './build';
 import { registerClusterCommands } from './cluster';
@@ -36,4 +37,5 @@ export const commands = [
   registerDomainCommands,
   registerRepoCommands,
   registerCostCommands,
+  registerAgentCommands,
 ];

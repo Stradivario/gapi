@@ -1,0 +1,175 @@
+import { lastValueFrom } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
+
+import { parseProjectId } from '~/helpers';
+import { AgentsApi } from '~/services/agents-api';
+import { ui } from '~/services/ui';
+
+import { agentRow, defined, findAgent$, withInputs } from './shared';
+
+interface AgentFlags {
+  project?: string;
+  name?: string;
+  type?: string;
+  description?: string;
+  instructions?: string;
+  instructionsFile?: string;
+  tools?: string[];
+  mcp?: string;
+  model?: string;
+  active?: boolean;
+  json?: boolean;
+}
+
+const print = (json: boolean | undefined, value: unknown, line: () => void) =>
+  json ? ui.print(JSON.stringify(value, null, 2)) : line();
+
+export const list = (cmd: { project?: string; json?: boolean }) =>
+  lastValueFrom(
+    parseProjectId(cmd.project).pipe(
+      switchMap((projectId) => AgentsApi.list(projectId)),
+      tap((agents) =>
+        print(cmd.json, agents, () =>
+          agents.length
+            ? ui.table(agents.map(agentRow))
+            : ui.info('No agents yet - gcli agent:create --help'),
+        ),
+      ),
+    ),
+  );
+
+export const create = (cmd: AgentFlags) =>
+  lastValueFrom(
+    parseProjectId(cmd.project).pipe(
+      switchMap((projectId) =>
+        withInputs(projectId, cmd, ({ instructions, mcpLambdaId }) => {
+          if (!cmd.name || !cmd.type || instructions === undefined) {
+            throw new Error(
+              'agent:create needs --name, --type and --instructions (or --instructions-file)',
+            );
+          }
+          return AgentsApi.create(
+            projectId,
+            defined({
+              name: cmd.name,
+              type: cmd.type,
+              instructions,
+              description: cmd.description,
+              tools: cmd.tools,
+              modelName: cmd.model,
+              mcpLambdaId,
+              isActive: cmd.active,
+            }),
+          );
+        }),
+      ),
+      tap((agent) =>
+        print(cmd.json, agent, () =>
+          ui.success(`Agent "${agent.name}" created (${agent.id})`, 'agent'),
+        ),
+      ),
+    ),
+  );
+
+export const update = (ref: string, cmd: AgentFlags) =>
+  lastValueFrom(
+    parseProjectId(cmd.project).pipe(
+      switchMap((projectId) =>
+        findAgent$(projectId, ref).pipe(
+          switchMap((agent) =>
+            withInputs(projectId, cmd, ({ instructions, mcpLambdaId }) => {
+              const payload = defined({
+                name: cmd.name,
+                type: cmd.type,
+                instructions,
+                description: cmd.description,
+                tools: cmd.tools,
+                modelName: cmd.model,
+                mcpLambdaId,
+                isActive: cmd.active,
+              });
+              if (!Object.keys(payload).length) {
+                throw new Error(
+                  'Nothing to change - see gcli agent:update --help',
+                );
+              }
+              return AgentsApi.update(agent.id, payload);
+            }),
+          ),
+        ),
+      ),
+      tap((agent) =>
+        print(cmd.json, agent, () =>
+          ui.success(`Agent "${agent.name}" updated`, 'agent'),
+        ),
+      ),
+    ),
+  );
+
+export const remove = (ref: string, cmd: { project?: string }) =>
+  lastValueFrom(
+    parseProjectId(cmd.project).pipe(
+      switchMap((projectId) => findAgent$(projectId, ref)),
+      switchMap((agent) =>
+        AgentsApi.remove(agent.id).pipe(
+          tap(() => ui.success(`Agent "${agent.name}" deleted`, 'agent')),
+        ),
+      ),
+    ),
+  );
+
+export const publish = (
+  ref: string,
+  cmd: {
+    project?: string;
+    origin?: string[];
+    identity?: string;
+    welcome?: string;
+    suggestion?: string[];
+    showToolDetails?: boolean;
+    maxMessages?: string;
+    retentionDays?: string;
+    json?: boolean;
+  },
+  published = true,
+) =>
+  lastValueFrom(
+    parseProjectId(cmd.project).pipe(
+      switchMap((projectId) => findAgent$(projectId, ref)),
+      switchMap((agent) =>
+        AgentsApi.embed(
+          agent.id,
+          defined({
+            published,
+            allowedOrigins: cmd.origin,
+            identity: cmd.identity,
+            welcome: cmd.welcome,
+            suggestions: cmd.suggestion,
+            showToolDetails: cmd.showToolDetails,
+            maxMessagesPerConversation: cmd.maxMessages
+              ? Number(cmd.maxMessages)
+              : undefined,
+            retentionDays: cmd.retentionDays
+              ? Number(cmd.retentionDays)
+              : undefined,
+          }),
+        ),
+      ),
+      tap((agent) =>
+        print(cmd.json, agent, () => {
+          ui.success(
+            published
+              ? `Agent "${agent.name}" published (${agent.embed?.identity ?? 'auto'})`
+              : `Agent "${agent.name}" unpublished - visitors can no longer use it`,
+            'agent',
+          );
+          if (published && !(agent.embed?.allowedOrigins ?? []).length) {
+            ui.warn(
+              'No allowed sites yet: browsers are refused until you add --origin https://your.site',
+              'agent',
+            );
+          }
+        }),
+      ),
+    ),
+  );
