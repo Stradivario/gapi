@@ -1,10 +1,12 @@
-## [1.8.298](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.298) (2026-12-03)
+## [1.8.301](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.301) (2026-12-03)
 
 
 ### Bug Fixes
 
 * **ac:** added type safety features ([ab2da32](https://github.com/Stradivario/gapi/commit/ab2da32087f70fb217e55675612dc868c62e32ff))
 * **ac:** typo error ([fc89bfe](https://github.com/Stradivario/gapi/commit/fc89bfe06f064b82a5f9d9630a7df646d46c09f3))
+* **agents:** bolt install - @lambforge/agents in the root dependencies, rxjs ^7.8.2; lint the tests with the TS parser; tests use @gapi/core's source (CI tests before building) ([af7ac7d](https://github.com/Stradivario/gapi/commit/af7ac7d2b56a2338fe0b9986ed1349b9b0496c57))
+* **agents:** lint the tests (prettier; test doubles may use any) ([3714536](https://github.com/Stradivario/gapi/commit/37145367d4c436395cc9f14c635c0011614e78b5))
 * **cli-builder:** added correct generation of system file ([1b082d5](https://github.com/Stradivario/gapi/commit/1b082d54a579f59f33da0a5ba9a7863a5d6bf04d))
 * **cli-builder:** added executable environment variable ([a0737fc](https://github.com/Stradivario/gapi/commit/a0737fc58938bd64b87b6748488ff2f80cf9d4f2))
 * **cli-builder:** added handler for error uncaughtException since the workers are stopping for some reason ([e20fbfc](https://github.com/Stradivario/gapi/commit/e20fbfcfc98b742d3d9a6ede80a0152d4281135f))
@@ -118,6 +120,7 @@
 
 * **ac:** validator is now a separated entity type so it can be referenced from outside of the library scope ([b9ccb94](https://github.com/Stradivario/gapi/commit/b9ccb944224efd0020ca4046127e22729aecd404))
 * add cluster management commands for self-managed nodes ([01b3c12](https://github.com/Stradivario/gapi/commit/01b3c12224fc75f636d570f9fb6d3eaf3cd35972))
+* **agents:** @gapi/agents - verified Lambforge agent identity on the GraphQL context, agentSession for signed-in users ([e7d9bf4](https://github.com/Stradivario/gapi/commit/e7d9bf43cfd3a9219a6413c90524f06cfd798602))
 * **altair:** added new module replacing graphiql called altair ([27c1632](https://github.com/Stradivario/gapi/commit/27c16322e9883d5d6d0b4621303127b3858add6f))
 * **AsyncTemplate:** added async template with parameters ([cec4799](https://github.com/Stradivario/gapi/commit/cec4799973ba30c8955c9167f780ed2ea320056c))
 * **bump:** graphql and other version bumps removed microservices since it is replaced by federation ([d567b82](https://github.com/Stradivario/gapi/commit/d567b8258c6dd974e272c1d26597df38b9d1c8aa))
@@ -160,6 +163,7 @@
 * **gcli:** added multiple scaling options and some documentation inside the cli itself ([0efec0f](https://github.com/Stradivario/gapi/commit/0efec0f8f9221cd73168e6e3be50f6ec4d3376b0))
 * **gcli:** added package command and prepared for rxjs migration by removing toPromise() and throwError accepts function () => error ([84c2cad](https://github.com/Stradivario/gapi/commit/84c2cad586c07e29d5626be714a16dd76f37b090))
 * **gcli:** added Web Assembly esbuild.wasm file so we can compile from webassembly aka browser based ([f2537ef](https://github.com/Stradivario/gapi/commit/f2537ef7565bf2b4090b79fee28e653a7b755ee3))
+* **gcli:** agent:* - project agents, publishing (embedding) and agent keys ([fbbc683](https://github.com/Stradivario/gapi/commit/fbbc6836c5729880045f4e233adcad7282b10a1d))
 * **gcli:** browser login (gcli login without --token, mcp:start LambforgeLogin), cluster:autoscale --profile/--serverTypes/--step, lambda Site address ([acd1970](https://github.com/Stradivario/gapi/commit/acd1970c87cf8583f3bcd1900bc491c1332de2a1))
 * **gcli:** build script added outfile ([1bea705](https://github.com/Stradivario/gapi/commit/1bea7057543c37999ec2bd23983bc8a0401361f0))
 * **gcli:** bundle binary ([e4ad1a0](https://github.com/Stradivario/gapi/commit/e4ad1a075bb468f014d5cc01cda31227775fe04a))
