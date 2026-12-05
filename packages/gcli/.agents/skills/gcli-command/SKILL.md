@@ -58,4 +58,9 @@ node release/index.js <area>:<verb> --help
   commit it from a feature branch unless releasing (`git checkout -- release/index.js`).
 - `README-CLI.md` is generated: `node release/index.js --all-help > README-CLI.md`
   after a build. User-facing docs: a section in `README.md`.
+- `gcli --version` is baked in at BUILD time (`build.js` defines
+  `__GCLI_VERSION__` from package.json). The gapi Publish workflow builds
+  every package BEFORE `npm version patch`, so the bundle printed the
+  previous version (1.8.301 said 1.8.300). `prepublishOnly: npm run build`
+  rebuilds after the bump, right before `npm publish` - keep it.
 - Changelog fragment + feature doc (`changelog` skill).

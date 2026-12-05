@@ -38,8 +38,30 @@ export interface AgentKeyRow {
   revokedAt?: string | null;
 }
 
+/** A project skill (graphql-server plan 52) for `gcli agent:skill:*`. */
+export interface ProjectSkillRow {
+  id: string;
+  name: string;
+  title?: string | null;
+  description?: string | null;
+  instructions?: string | null;
+  examples?: string[] | null;
+  projectDefault?: boolean | null;
+  version?: number | null;
+  usedBy?: number | null;
+  updatedAt?: string | null;
+}
+
+/** One skill of an agent: `always` in its prompt, `auto` loaded on demand. */
+export interface AgentSkillInput {
+  skillId: string;
+  mode?: 'always' | 'auto';
+}
+
 const AGENT = `id name type description instructions tools isActive modelName mcpLambdaId mcpLambdaName
   embed { published identity allowedOrigins welcome publishedAt }`;
+const SKILL =
+  'id name title description instructions examples projectDefault version usedBy updatedAt';
 const KEY =
   'id name kind keyPrefix scopes agents allowedOrigins createdAt expiresAt lastUsedAt revokedAt';
 
@@ -115,5 +137,39 @@ export const AgentsApi = {
       `mutation ($id: String!, $revokeSessions: Boolean) { revokeAgentKey(id: $id, revokeSessions: $revokeSessions) { ${KEY} } }`,
       { id, revokeSessions },
       'revokeAgentKey',
+    ),
+  skills: (projectId: string) =>
+    q<ProjectSkillRow[]>(
+      `query ($projectId: String!) { projectSkills(projectId: $projectId) { ${SKILL} } }`,
+      { projectId },
+      'projectSkills',
+    ).pipe(map((list) => list ?? [])),
+  createSkill: (projectId: string, skill: Record<string, unknown>) =>
+    q<ProjectSkillRow>(
+      `mutation ($projectId: String!, $skill: SkillInput!) { createProjectSkill(projectId: $projectId, skill: $skill) { ${SKILL} } }`,
+      { projectId, skill },
+      'createProjectSkill',
+    ),
+  updateSkill: (id: string, skill: Record<string, unknown>) =>
+    q<ProjectSkillRow>(
+      `mutation ($id: String!, $skill: SkillInput!) { updateProjectSkill(id: $id, skill: $skill) { ${SKILL} } }`,
+      { id, skill },
+      'updateProjectSkill',
+    ),
+  removeSkill: (id: string) =>
+    q<boolean>(
+      `mutation ($id: String!) { deleteProjectSkill(id: $id) }`,
+      { id },
+      'deleteProjectSkill',
+    ),
+  setAgentSkills: (
+    agentId: string,
+    skills: AgentSkillInput[],
+    useProjectSkills?: boolean,
+  ) =>
+    q<boolean>(
+      `mutation ($agentId: String!, $skills: [AgentSkillInput!]!, $useProjectSkills: Boolean) { setAgentSkills(agentId: $agentId, skills: $skills, useProjectSkills: $useProjectSkills) }`,
+      { agentId, skills, useProjectSkills },
+      'setAgentSkills',
     ),
 };

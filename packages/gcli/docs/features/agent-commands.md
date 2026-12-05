@@ -16,12 +16,20 @@ rules apply: project managers, MFA where the dashboard asks for it.
 | `agent:key:list` | prefix, kind, scopes, agents, sites, last use, status (never the key) |
 | `agent:key:create --name [--kind secret\|publishable] [--scope agents:session\|agents:manage]... [--agent a]... [--origin url]... [--expires iso]` | prints the key ONCE; a secret key needs a scope, a publishable key a site |
 | `agent:key:revoke <id> [--revoke-sessions]` | |
+| `agent:skill:list [-p] [--json]` | project skills (plan 52): name, title, project default, agents using it, version |
+| `agent:skill:create --title \| --name --instructions \| --instructions-file [--description] [--example q]... [--project-default]` | `createProjectSkill`; `--description` = when to use it (all an `auto` agent sees) |
+| `agent:skill:update <skill> [same flags]` | only the flags given; every change is a new version (`<skill>` = name or id) |
+| `agent:skill:delete <skill>` | also removes it from its agents |
+| `agent:skill:set <agent> [--skill name[:always\|auto]]... [--no-project-skills]` | `setAgentSkills`: REPLACES the agent's list; no `--skill` = none of its own |
 
 Repeatable flags take `--x a --x b` or `--x a,b`. Code:
-`src/commands/agent/` (`agents.ts`, `keys.ts`, `shared.ts`),
+`src/commands/agent/` (`agents.ts`, `keys.ts`, `skills.ts`, `shared.ts`),
 `src/services/agents-api.ts` (the operations).
 
 Not here (dashboard only, by design): extra MCP servers, identity
 providers.
 
-Test: `npx jest test/agent-commands.spec.ts`.
+Skills are off until an admin enables them for the plan (entitlement):
+the server's refusal is printed as is.
+
+Test: `npx jest test/agent-commands.spec.ts test/agent-skill-commands.spec.ts`.

@@ -85,6 +85,61 @@ export function registerAgentCommands(program: Command) {
       ),
     );
 
+  const skillFlags = (c: Command) =>
+    c
+      .option('-p, --project <project>')
+      .option('--name <name>', 'kebab-case id (default: made from the title)')
+      .option('--title <title>')
+      .option('--description <text>', 'when to use it (all an auto agent sees)')
+      .option('--instructions <text>', 'markdown body')
+      .option('--instructions-file <path>', 'read the body from a file')
+      .option(
+        '--example <question>',
+        'an example question (repeat)',
+        (v: string, p: string[] = []) => [...p, v],
+      )
+      .option('--project-default', 'add it to every agent of the project')
+      .option('--no-project-default', 'only agents that list it')
+      .option('--json');
+
+  program
+    .command('agent:skill:list')
+    .description("List the project's skills (instruction packs agents load)")
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./skills').then((m) => m.listSkills)));
+
+  skillFlags(
+    program.command('agent:skill:create').description('Create a skill'),
+  ).action(lazy(() => import('./skills').then((m) => m.createSkill)));
+
+  skillFlags(
+    program
+      .command('agent:skill:update <skill>')
+      .description('Change a skill (by name or id) - only the flags given'),
+  ).action(lazy(() => import('./skills').then((m) => m.updateSkill)));
+
+  program
+    .command('agent:skill:delete <skill>')
+    .description('Delete a skill (also removes it from its agents)')
+    .option('-p, --project <project>')
+    .action(lazy(() => import('./skills').then((m) => m.removeSkill)));
+
+  program
+    .command('agent:skill:set <agent>')
+    .description(
+      "Set an agent's skills - replaces its list (no --skill = none)",
+    )
+    .option('-p, --project <project>')
+    .option(
+      '--skill <name[:mode]>',
+      'a skill, mode always | auto (default auto); repeat',
+      (v: string, p: string[] = []) => [...p, v],
+    )
+    .option('--project-skills', "also add the project's default skills")
+    .option('--no-project-skills', "leave out the project's default skills")
+    .action(lazy(() => import('./skills').then((m) => m.setAgentSkills)));
+
   program
     .command('agent:key:list')
     .description('List the agent keys of the project')

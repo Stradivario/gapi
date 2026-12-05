@@ -109,6 +109,20 @@ Commands:
   sleep-schedule:wake [options] <name>                 Wake the schedule's lambdas now, until its next sleep time
   project:savings [options]                            What the platform saved this month: fewer / cheaper machines, hours asleep, lambdas sized down automatically
   cluster:pod-placement [options]                      How a Talos cluster's scheduler places new pods: spread (emptiest machine) or fill (pack machines, so the autoscaler can remove empty ones). Changed live, no reboot
+  agent:list [options]                                 List the project's agents
+  agent:create [options]                               Create an agent
+  agent:update [options] <agent>                       Change an agent (by name, type or id) - only the flags given
+  agent:delete [options] <agent>                       Delete an agent
+  agent:publish [options] <agent>                      Let visitors use the agent on your sites (embedding)
+  agent:unpublish [options] <agent>                    Stop visitors from using the agent
+  agent:skill:list [options]                           List the project's skills (instruction packs agents load)
+  agent:skill:create [options]                         Create a skill
+  agent:skill:update [options] <skill>                 Change a skill (by name or id) - only the flags given
+  agent:skill:delete [options] <skill>                 Delete a skill (also removes it from its agents)
+  agent:skill:set [options] <agent>                    Set an agent's skills - replaces its list (no --skill = none)
+  agent:key:list [options]                             List the agent keys of the project
+  agent:key:create [options]                           Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
+  agent:key:revoke [options] <id>                      Revoke an agent key
   help [command]                                       display help for command
 i  
    --- Subcommand: login ---
@@ -205,6 +219,7 @@ Options:
   --specializationTimeout <specializationTimeout>  Timeout for executor to wait for function pod creation
   --spread <spread>                                Where the replicas run (newdeploy): 'machines' = on different machines of the cluster, as evenly as possible; 'none' = the scheduler decides
   --spreadStrict <spreadStrict>                    With --spread machines: 'true' = a replica waits rather than share a machine; 'false' (default) = prefer different machines, never block a scale-up
+  --scaleUpDelaySeconds <seconds>                  newdeploy: how long the CPU must stay above --targetCpu before a replica is added (0-600, default 30)
   --sleepSchedule <name>                           The project's sleep schedule this lambda follows (see sleep-schedule:list); outside its hours it scales to 0. '' = always on. newdeploy with minScale >= 1 only
   -h, --help                                       display help for command
 i  
@@ -253,6 +268,7 @@ Options:
   --specializationTimeout <specializationTimeout>  Timeout for executor to wait for function pod creation
   --spread <spread>                                Where the replicas run (newdeploy): 'machines' = on different machines of the cluster, as evenly as possible; 'none' = the scheduler decides
   --spreadStrict <spreadStrict>                    With --spread machines: 'true' = a replica waits rather than share a machine; 'false' (default) = prefer different machines, never block a scale-up
+  --scaleUpDelaySeconds <seconds>                  newdeploy: how long the CPU must stay above --targetCpu before a replica is added (0-600, default 30)
   --sleepSchedule <name>                           The project's sleep schedule this lambda follows (see sleep-schedule:list); outside its hours it scales to 0. '' = always on. newdeploy with minScale >= 1 only
   -h, --help                                       display help for command
 i  
@@ -374,6 +390,7 @@ Options:
   --specializationTimeout <specializationTimeout>  Timeout for executor to wait for function pod creation
   --spread <spread>                                Where the replicas run (newdeploy): 'machines' = on different machines of the cluster, as evenly as possible; 'none' = the scheduler decides
   --spreadStrict <spreadStrict>                    With --spread machines: 'true' = a replica waits rather than share a machine; 'false' (default) = prefer different machines, never block a scale-up
+  --scaleUpDelaySeconds <seconds>                  newdeploy: how long the CPU must stay above --targetCpu before a replica is added (0-600, default 30)
   --sleepSchedule <name>                           The project's sleep schedule this lambda follows (see sleep-schedule:list); outside its hours it scales to 0. '' = always on. newdeploy with minScale >= 1 only
   -h, --help                                       display help for command
 i  
@@ -1604,3 +1621,193 @@ Options:
   --clusterName <clusterName>  Cluster name instead of --cluster
   --mode <mode>                spread | fill
   -h, --help                   display help for command
+i  
+   --- Subcommand: agent:list ---
+Usage: gcli agent:list [options]
+
+List the project's agents
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:create ---
+Usage: gcli agent:create [options]
+
+Create an agent
+
+Options:
+  -p, --project <project>
+  --name <name>
+  --type <type>               slug, unique in the project (SUPPORT)
+  --description <text>
+  --instructions <text>
+  --instructions-file <path>  read the instructions from a file
+  --tools <names>             tools visitors may use (repeat or comma-separate)
+  --mcp <lambda>              one of the project's MCP-server lambdas (name or
+                              id)
+  --model <model>
+  --active                    turn the agent on
+  --no-active                 turn the agent off
+  --json                      print the agent as JSON
+  -h, --help                  display help for command
+i  
+   --- Subcommand: agent:update ---
+Usage: gcli agent:update [options] <agent>
+
+Change an agent (by name, type or id) - only the flags given
+
+Options:
+  -p, --project <project>
+  --name <name>
+  --type <type>               slug, unique in the project (SUPPORT)
+  --description <text>
+  --instructions <text>
+  --instructions-file <path>  read the instructions from a file
+  --tools <names>             tools visitors may use (repeat or comma-separate)
+  --mcp <lambda>              one of the project's MCP-server lambdas (name or
+                              id)
+  --model <model>
+  --active                    turn the agent on
+  --no-active                 turn the agent off
+  --json                      print the agent as JSON
+  -h, --help                  display help for command
+i  
+   --- Subcommand: agent:delete ---
+Usage: gcli agent:delete [options] <agent>
+
+Delete an agent
+
+Options:
+  -p, --project <project>
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:publish ---
+Usage: gcli agent:publish [options] <agent>
+
+Let visitors use the agent on your sites (embedding)
+
+Options:
+  -p, --project <project>
+  --origin <url>           a site that may use it (repeat)
+  --identity <mode>        auto | signed | forward
+  --welcome <text>
+  --suggestion <text>      a starter question (repeat)
+  --show-tool-details      show visitors which tools ran
+  --max-messages <n>       per conversation (lower than the plan only)
+  --retention-days <n>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:unpublish ---
+Usage: gcli agent:unpublish [options] <agent>
+
+Stop visitors from using the agent
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:skill:list ---
+Usage: gcli agent:skill:list [options]
+
+List the project's skills (instruction packs agents load)
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:skill:create ---
+Usage: gcli agent:skill:create [options]
+
+Create a skill
+
+Options:
+  -p, --project <project>
+  --name <name>               kebab-case id (default: made from the title)
+  --title <title>
+  --description <text>        when to use it (all an auto agent sees)
+  --instructions <text>       markdown body
+  --instructions-file <path>  read the body from a file
+  --example <question>        an example question (repeat)
+  --project-default           add it to every agent of the project
+  --no-project-default        only agents that list it
+  --json
+  -h, --help                  display help for command
+i  
+   --- Subcommand: agent:skill:update ---
+Usage: gcli agent:skill:update [options] <skill>
+
+Change a skill (by name or id) - only the flags given
+
+Options:
+  -p, --project <project>
+  --name <name>               kebab-case id (default: made from the title)
+  --title <title>
+  --description <text>        when to use it (all an auto agent sees)
+  --instructions <text>       markdown body
+  --instructions-file <path>  read the body from a file
+  --example <question>        an example question (repeat)
+  --project-default           add it to every agent of the project
+  --no-project-default        only agents that list it
+  --json
+  -h, --help                  display help for command
+i  
+   --- Subcommand: agent:skill:delete ---
+Usage: gcli agent:skill:delete [options] <skill>
+
+Delete a skill (also removes it from its agents)
+
+Options:
+  -p, --project <project>
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:skill:set ---
+Usage: gcli agent:skill:set [options] <agent>
+
+Set an agent's skills - replaces its list (no --skill = none)
+
+Options:
+  -p, --project <project>
+  --skill <name[:mode]>    a skill, mode always | auto (default auto); repeat
+  --project-skills         also add the project's default skills
+  --no-project-skills      leave out the project's default skills
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:key:list ---
+Usage: gcli agent:key:list [options]
+
+List the agent keys of the project
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:key:create ---
+Usage: gcli agent:key:create [options]
+
+Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
+
+Options:
+  --name <name>
+  -p, --project <project>
+  --kind <kind>            secret | publishable (default: "secret")
+  --scope <scope>          agents:session and/or agents:manage (repeat)
+  --agent <agent>          limit to these agents (repeat; default all)
+  --origin <url>           sites a publishable key works on (repeat)
+  --expires <iso>          expiry time (ISO 8601)
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:key:revoke ---
+Usage: gcli agent:key:revoke [options] <id>
+
+Revoke an agent key
+
+Options:
+  --revoke-sessions  also end the sessions it created
+  -h, --help         display help for command

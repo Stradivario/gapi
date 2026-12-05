@@ -10,6 +10,7 @@
     "start": "gapi start --outDir release --outFile index.js",
     "patch": "npm run build && npm version patch && npm publish --update-readme --access public && npm run delete-dist",
     "delete-dist": "rm -rf dist",
+    "prepublishOnly": "npm run build",
     "clean": "git clean -dxf",
     "lint": "npx eslint . --ext .ts",
     "test": "jest",
