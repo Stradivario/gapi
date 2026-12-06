@@ -67,6 +67,10 @@ export function registerAgentCommands(program: Command) {
     )
     .option('--show-tool-details', 'show visitors which tools ran')
     .option('--max-messages <n>', 'per conversation (lower than the plan only)')
+    .option(
+      '--max-message-length <n>',
+      'longest visitor message in characters (up to the plan and the model)',
+    )
     .option('--retention-days <n>')
     .option('--json')
     .action(lazy(() => import('./agents').then((m) => m.publish)));

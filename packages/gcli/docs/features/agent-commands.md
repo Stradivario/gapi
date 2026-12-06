@@ -11,7 +11,7 @@ rules apply: project managers, MFA where the dashboard asks for it.
 | `agent:create --name --type --instructions \| --instructions-file [--tools a,b] [--mcp <lambda>] [--model] [--description] [--no-active]` | `createProjectAgent`; `--mcp` = an MCP-server lambda by name or id |
 | `agent:update <agent> [same flags]` | only the flags given (`<agent>` = name, type in any case, or id) |
 | `agent:delete <agent>` | |
-| `agent:publish <agent> [--origin url]... [--identity auto\|signed\|forward] [--welcome] [--suggestion]... [--show-tool-details] [--max-messages n] [--retention-days n]` | `updateAgentEmbed(published: true)`; warns when no site is allowed yet (browsers are refused) |
+| `agent:publish <agent> [--origin url]... [--identity auto\|signed\|forward] [--welcome] [--suggestion]... [--show-tool-details] [--max-messages n] [--max-message-length n] [--retention-days n]` | `updateAgentEmbed(published: true)`; warns when no site is allowed yet (browsers are refused). Only an explicit `false` (agent:unpublish) unpublishes: commander passes the Command as a third argument, which used to be sent in the request ("Converting circular structure to JSON") |
 | `agent:unpublish <agent>` | `published: false` |
 | `agent:key:list` | prefix, kind, scopes, agents, sites, last use, status (never the key) |
 | `agent:key:create --name [--kind secret\|publishable] [--scope agents:session\|agents:manage]... [--agent a]... [--origin url]... [--expires iso]` | prints the key ONCE; a secret key needs a scope, a publishable key a site |

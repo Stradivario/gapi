@@ -97,6 +97,22 @@ describe('gcli agent:* (plan 51)', () => {
         maxMessagesPerConversation: 20,
       },
     });
+    // commander passes the Command as a third argument: it must not reach
+    // the request (it is circular - JSON.stringify threw)
+    const command: Record<string, unknown> = {};
+    command.self = command;
+    await publish(
+      'Support',
+      { project: PROJECT, maxMessageLength: '60000' },
+      command,
+    );
+    expect(calls[calls.length - 1].variables).toEqual({
+      agentId: 'b'.repeat(24),
+      embed: { published: true, maxMessageLength: 60000 },
+    });
+    expect(() =>
+      JSON.stringify(calls[calls.length - 1].variables),
+    ).not.toThrow();
     await publish('Support', { project: PROJECT });
     expect(ui.warn).toHaveBeenCalledWith(
       expect.stringMatching(/No allowed sites/),

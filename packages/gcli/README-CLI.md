@@ -1696,6 +1696,7 @@ Options:
   --suggestion <text>      a starter question (repeat)
   --show-tool-details      show visitors which tools ran
   --max-messages <n>       per conversation (lower than the plan only)
+  --max-message-length <n>  longest visitor message in characters (up to the plan and the model)
   --retention-days <n>
   --json
   -h, --help               display help for command

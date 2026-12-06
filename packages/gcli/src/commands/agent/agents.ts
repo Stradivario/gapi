@@ -128,12 +128,18 @@ export const publish = (
     suggestion?: string[];
     showToolDetails?: boolean;
     maxMessages?: string;
+    maxMessageLength?: string;
     retentionDays?: string;
     json?: boolean;
   },
-  published = true,
-) =>
-  lastValueFrom(
+  // commander calls an action as (agent, options, command): only an
+  // explicit `false` (agent:unpublish) unpublishes. Taking the Command as
+  // this flag sent it in the request ("Converting circular structure to
+  // JSON", 2026-12-05).
+  publishedFlag: unknown = true,
+) => {
+  const published = publishedFlag !== false;
+  return lastValueFrom(
     parseProjectId(cmd.project).pipe(
       switchMap((projectId) => findAgent$(projectId, ref)),
       switchMap((agent) =>
@@ -148,6 +154,9 @@ export const publish = (
             showToolDetails: cmd.showToolDetails,
             maxMessagesPerConversation: cmd.maxMessages
               ? Number(cmd.maxMessages)
+              : undefined,
+            maxMessageLength: cmd.maxMessageLength
+              ? Number(cmd.maxMessageLength)
               : undefined,
             retentionDays: cmd.retentionDays
               ? Number(cmd.retentionDays)
@@ -173,3 +182,4 @@ export const publish = (
       ),
     ),
   );
+};
