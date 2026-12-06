@@ -14,3 +14,6 @@
   third argument: the request carries `published: true` and serializes).
 - **Debug:** "Converting circular structure to JSON" from another command =
   the same pattern - an action whose extra parameter receives the Command.
+- **Verification:** `test/agent-commands.spec.ts` passed; released with gcli
+  1.8.303 on 2026-12-06. (Line added afterwards: the fragment was committed
+  without it.)
