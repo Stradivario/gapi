@@ -102,6 +102,11 @@ export function registerAgentCommands(program: Command) {
         'an example question (repeat)',
         (v: string, p: string[] = []) => [...p, v],
       )
+      .option(
+        '--knowledge <collection>',
+        'a knowledge collection opened with the skill (repeat)',
+        (v: string, p: string[] = []) => [...p, v],
+      )
       .option('--project-default', 'add it to every agent of the project')
       .option('--no-project-default', 'only agents that list it')
       .option('--json');
@@ -145,6 +150,96 @@ export function registerAgentCommands(program: Command) {
     .action(lazy(() => import('./skills').then((m) => m.setAgentSkills)));
 
   program
+    .command('agent:skill:push <path...>')
+    .description(
+      'Create or update skills from SKILL.md files (or folders of <name>/SKILL.md), matched by name',
+    )
+    .option('-p, --project <project>')
+    .option('--dry-run', 'show what would change, change nothing')
+    .option('--json')
+    .action(lazy(() => import('./skills').then((m) => m.pushSkills)));
+
+  program
+    .command('agent:skill:pull <skill> [file]')
+    .description(
+      'Print a skill as SKILL.md, or write it to a .md file / a folder',
+    )
+    .option('-p, --project <project>')
+    .action(lazy(() => import('./skills').then((m) => m.pullSkill)));
+
+  program
+    .command('agent:knowledge:list')
+    .description(
+      "List the project's knowledge collections (default = the project memory)",
+    )
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./knowledge').then((m) => m.listCollections)));
+
+  program
+    .command('agent:knowledge:create')
+    .description('Create a knowledge collection')
+    .option('-p, --project <project>')
+    .option(
+      '--name <name>',
+      'kebab-case id, never renamed (default from the title)',
+    )
+    .option('--title <title>')
+    .option('--description <text>')
+    .option('--json')
+    .action(lazy(() => import('./knowledge').then((m) => m.createCollection)));
+
+  program
+    .command('agent:knowledge:delete <collection>')
+    .description(
+      'Delete a collection and its items (also removed from agents and skills)',
+    )
+    .option('-p, --project <project>')
+    .action(lazy(() => import('./knowledge').then((m) => m.deleteCollection)));
+
+  program
+    .command('agent:knowledge:items <collection>')
+    .description('List the items of a collection')
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./knowledge').then((m) => m.listItems)));
+
+  program
+    .command('agent:knowledge:push <collection> <path...>')
+    .description(
+      'Sync a collection from files: markdown sections, JSON [{title, text}], text files - only changed items are re-embedded',
+    )
+    .option('-p, --project <project>')
+    .option('--no-prune', 'keep items that are not in the files')
+    .option('--create', 'create the collection when it does not exist')
+    .option('--title <title>', 'title of a collection made by --create')
+    .option(
+      '--description <text>',
+      'description of a collection made by --create',
+    )
+    .option('--dry-run', 'show the items, send nothing')
+    .option('--json')
+    .action(lazy(() => import('./knowledge').then((m) => m.pushKnowledge)));
+
+  program
+    .command('agent:knowledge:search <query>')
+    .description('Search collections the way an agent would')
+    .option('-p, --project <project>')
+    .option('--collection <name>', 'a collection to search (repeat)', collect)
+    .option('--limit <n>', '1-10, default 5')
+    .option('--json')
+    .action(lazy(() => import('./knowledge').then((m) => m.searchKnowledge)));
+
+  program
+    .command('agent:knowledge:set <agent>')
+    .description(
+      'Set the collections an agent searches - replaces its list (no --collection = none)',
+    )
+    .option('-p, --project <project>')
+    .option('--collection <name>', 'a collection (repeat)', collect)
+    .action(lazy(() => import('./knowledge').then((m) => m.setAgentKnowledge)));
+
+  program
     .command('agent:key:list')
     .description('List the agent keys of the project')
     .option('-p, --project <project>')
@@ -161,7 +256,7 @@ export function registerAgentCommands(program: Command) {
     .option('--kind <kind>', 'secret | publishable', 'secret')
     .option(
       '--scope <scope>',
-      'agents:session and/or agents:manage (repeat)',
+      'agents:session, agents:manage, skills:manage, knowledge:manage (repeat)',
       collect,
     )
     .option(

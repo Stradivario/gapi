@@ -47,9 +47,40 @@ export interface ProjectSkillRow {
   instructions?: string | null;
   examples?: string[] | null;
   projectDefault?: boolean | null;
+  /** knowledge collections opened with the skill (S2) */
+  knowledge?: string[] | null;
   version?: number | null;
   usedBy?: number | null;
   updatedAt?: string | null;
+}
+
+/** A knowledge collection (plan 52 S2) for `gcli agent:knowledge:*`. */
+export interface KnowledgeCollectionRow {
+  id: string;
+  name: string;
+  title?: string | null;
+  description?: string | null;
+  builtIn?: boolean | null;
+  items?: number | null;
+  usedByAgents?: number | null;
+  usedBySkills?: number | null;
+  updatedAt?: string | null;
+}
+
+export interface KnowledgeItemRow {
+  id: string;
+  collection: string;
+  title: string;
+  text: string;
+  label?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface KnowledgeSyncResult {
+  added: number;
+  updated: number;
+  removed: number;
+  unchanged: number;
 }
 
 /** One skill of an agent: `always` in its prompt, `auto` loaded on demand. */
@@ -61,7 +92,9 @@ export interface AgentSkillInput {
 const AGENT = `id name type description instructions tools isActive modelName mcpLambdaId mcpLambdaName
   embed { published identity allowedOrigins welcome publishedAt }`;
 const SKILL =
-  'id name title description instructions examples projectDefault version usedBy updatedAt';
+  'id name title description instructions examples projectDefault knowledge version usedBy updatedAt';
+const COLLECTION =
+  'id name title description builtIn items usedByAgents usedBySkills updatedAt';
 const KEY =
   'id name kind keyPrefix scopes agents allowedOrigins createdAt expiresAt lastUsedAt revokedAt';
 
@@ -171,5 +204,68 @@ export const AgentsApi = {
       `mutation ($agentId: String!, $skills: [AgentSkillInput!]!, $useProjectSkills: Boolean) { setAgentSkills(agentId: $agentId, skills: $skills, useProjectSkills: $useProjectSkills) }`,
       { agentId, skills, useProjectSkills },
       'setAgentSkills',
+    ),
+  collections: (projectId: string) =>
+    q<KnowledgeCollectionRow[]>(
+      `query ($projectId: String!) { knowledgeCollections(projectId: $projectId) { ${COLLECTION} } }`,
+      { projectId },
+      'knowledgeCollections',
+    ).pipe(map((list) => list ?? [])),
+  createCollection: (
+    projectId: string,
+    collection: { name?: string; title?: string; description?: string },
+  ) =>
+    q<KnowledgeCollectionRow>(
+      `mutation ($projectId: String!, $collection: KnowledgeCollectionInput!) { createKnowledgeCollection(projectId: $projectId, collection: $collection) { ${COLLECTION} } }`,
+      { projectId, collection },
+      'createKnowledgeCollection',
+    ),
+  deleteCollection: (projectId: string, name: string) =>
+    q<boolean>(
+      `mutation ($projectId: String!, $name: String!) { deleteKnowledgeCollection(projectId: $projectId, name: $name) }`,
+      { projectId, name },
+      'deleteKnowledgeCollection',
+    ),
+  items: (projectId: string, collection: string) =>
+    q<KnowledgeItemRow[]>(
+      `query ($projectId: String!, $collection: String!) { knowledgeItems(projectId: $projectId, collection: $collection) { id collection title text label updatedAt } }`,
+      { projectId, collection },
+      'knowledgeItems',
+    ).pipe(map((list) => list ?? [])),
+  syncItems: (
+    projectId: string,
+    collection: string,
+    items: { title: string; text: string }[],
+    prune: boolean,
+  ) =>
+    q<KnowledgeSyncResult>(
+      `mutation ($projectId: String!, $collection: String!, $items: [KnowledgeItemInput!]!, $prune: Boolean) { syncKnowledgeItems(projectId: $projectId, collection: $collection, items: $items, prune: $prune) { added updated removed unchanged } }`,
+      { projectId, collection, items, prune },
+      'syncKnowledgeItems',
+    ),
+  search: (
+    projectId: string,
+    query: string,
+    collections: string[],
+    limit?: number,
+  ) =>
+    q<
+      {
+        id: string;
+        collection: string;
+        title: string;
+        text: string;
+        score: number;
+      }[]
+    >(
+      `query ($projectId: String!, $query: String!, $collections: [String!]!, $limit: Int) { searchKnowledge(projectId: $projectId, query: $query, collections: $collections, limit: $limit) { id collection title text score } }`,
+      { projectId, query, collections, limit },
+      'searchKnowledge',
+    ).pipe(map((list) => list ?? [])),
+  setAgentKnowledge: (agentId: string, collections: string[]) =>
+    q<boolean>(
+      `mutation ($agentId: String!, $collections: [String!]!) { setAgentKnowledge(agentId: $agentId, collections: $collections) }`,
+      { agentId, collections },
+      'setAgentKnowledge',
     ),
 };

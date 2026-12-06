@@ -1,129 +1,138 @@
 Usage: gcli [options] [command]
 
 Options:
-  -V, --version                                        output the version number
-  -h, --help                                           display help for command
+  -V, --version                                          output the version number
+  -h, --help                                             display help for command
 
 Commands:
-  login [options]                                      Log in. Without --token: prints a link, opens your browser and waits for you to approve it on lambforge.com
-  lambda:list [options]                                List of all lambdas for project
-  lambda:get [options]                                 Get lambda by id
+  login [options]                                        Log in. Without --token: prints a link, opens your browser and waits for you to approve it on lambforge.com
+  lambda:list [options]                                  List of all lambdas for project
+  lambda:get [options]                                   Get lambda by id
   lambda:create [options]
   lambda:update [options]
-  lambda:delete [options]                              Get lambda by id
-  lambda:log [options]                                 Get lambda log
-  lambda:build:log [options]                           Get build log
-  lambda:test [options]                                Test lambda
+  lambda:delete [options]                                Get lambda by id
+  lambda:log [options]                                   Get lambda log
+  lambda:build:log [options]                             Get build log
+  lambda:test [options]                                  Test lambda
   lambda:package [options]
-  project:list                                         List of all projects
-  project:use <project>                                Adds default project to be used all around the CLI
-  project:clear                                        Clears default project to be used all around the CLI
-  build [options]                                      Build bundle using esbuild https://esbuild.github.io 
-  environment:list [options]                           List of all environments for project
-  environment:create [options]                         Create environment for project
-  environment:update [options]                         Update environment for project
-  environment:delete [options]                         Delete environment for project
-  environment:get [options]                            Get environment for project
-  mcp:start [options]                                  Start mcp proxy server
-  start [options]                                      Start bundle using esbuild https://esbuild.github.io 
-  cron:create [options]                                Create cron
-  cron:delete [options]                                Delete cron
-  cron:list [options]                                  List of all cron jobs for project
-  mq-trigger:list [options]                            List the message-queue triggers of a project
-  mq-trigger:create [options]                          Run a lambda for every message on a RabbitMQ queue
-  mq-trigger:update [options]                          Change a message-queue trigger (same flags as create)
-  mq-trigger:apply [options]                           Create or update the message-queue triggers listed under triggers.mq in lambforge.yaml
-  mq-trigger:delete [options]                          Delete a message-queue trigger
-  cluster:create [options]                             Provision a private Talos cluster, or with --virtual a virtual cluster, for a project (runs in the background; use --wait to block)
-  cluster:apply [options]                              Make a private cluster match the `cluster:` section of lambforge.yaml: creates it if missing, then applies topology, workers, control planes, load balancer and autoscaling
-  cluster:list [options]                               List every private cluster this project has (it may have several - dev/stage/prod, ...)
-  cluster:teardown [options]                           Tear down one of a project's clusters (runs in the background - use --wait to block)
-  cluster:kubeconfig [options]                         Print (or save) a cluster's raw kubeconfig YAML - only available once it's 'ready'
-  cluster:status [options]                             Every cluster's status, agent, nodes, CPU/memory load, autoscaling and open issues (or one with --cluster)
-  cluster:attach [options]                             Attach a machine you own (booted from the Talos ISO, on this network) to a Talos cluster as an extra worker - its install disk is WIPED
-  cluster:nodes [options]                              Every node of a cluster: its Hetzner control planes and workers and the machines attached to it
-  cluster:pause [options]                              Pause an attached machine (cordon): nothing new runs there, running work stays
-  cluster:resume [options]                             Let new work run on a paused machine again (uncordon)
-  cluster:node-storage [options]                       Let an attached machine carry volumes on its own disk (it restarts once), or stop with --off
-  cluster:reset-machine [options]                      Bring a detached machine back to maintenance mode to attach it again (wipes its config and data, keeps the boot loader)
-  cluster:talosconfig [options]                        A short-lived talosconfig for one of your Talos clusters (admin of its machines with talosctl) - printed, or saved with -o
-  cluster:detach [options]                             Drain and remove an attached machine from a cluster (reset the machine afterwards)
-  cluster:health [options]                             A cluster's health as a dashboard: CPU/memory requested and used (of what the cluster may use), nodes and open issues
-  cluster:scale-events [options]                       Manual and autoscaler scale history, newest first
-  cluster:cost [options]                               Month-to-date cost and the monthly estimate of the project's private clusters
-  cluster:scale [options]                              Set the number of worker nodes (1-10) of a multi-node cluster - billed per node-hour
-  cluster:scale:control-planes [options]               Set the number of control-plane nodes (1, 3 or 5)
-  cluster:autoscale [options]                          Change the worker autoscaling policy - only the flags you pass change
-  cluster:plan [options]                               Why pods are pending and what the pods-mode autoscaler would do: a verdict per pod, the nodes it would create, consolidation
-  cluster:multi-node [options]                         Convert a single-node cluster to dedicated worker nodes (required for autoscaling)
-  cluster:single-node [options]                        Convert a multi-node cluster back to a single node (removes the worker nodes)
-  cluster:load-balancer [options]                      Add or remove the cluster's load balancer (billed per hour while enabled). On a virtual cluster this is its dedicated LB - its own IP; the platform subdomain keeps working either way
-  rabbitmq:create [options]                            Provision a RabbitMQ broker for a project (a project may have several)
-  rabbitmq:list [options]                              List every RabbitMQ broker for a project
-  queue:declare [options]                              Declare queues on a RabbitMQ broker of the project (skips the ones it has)
-  rabbitmq:delete [options]                            Delete a RabbitMQ broker
-  plugin:list                                          List every plugin available in the marketplace catalog
-  plugin:installed [options]                           List plugins installed for a project (may include the same plugin on several clusters)
-  plugin:install [options]                             Install a marketplace plugin for a project
-  plugin:uninstall [options]                           Uninstall a plugin from a project (--cluster picks which installation, if it's on several)
-  runner:start [options]                               Connect this machine's model servers (Ollama, Strata or any OpenAI-compatible server) to the Lambforge chat as a local AI runner (outbound connection only - works behind NAT, nothing is exposed)
-  runner:daemon:install|runner:start:daemon [options]  Run the runner in the background as a systemd user service: starts with your session, restarts on failure (Linux)
-  runner:daemon:status [options]                       Show the runner service status (systemctl --user status)
-  runner:daemon:start [options]                        Start the installed runner service, and report whether it stays up
-  runner:daemon:stop [options]                         Stop the runner service (it stays installed and starts at your next login)
-  runner:daemon:restart [options]                      Restart the runner service (e.g. after `gcli login` to another server)
-  runner:daemon:logs [options]                         Follow the runner service log (journalctl --user -f)
-  runner:daemon:uninstall [options]                    Stop and remove the runner service (the runner stays registered)
-  runner:list                                          List your local AI runners and the models they serve
-  runner:models [options]                              Choose which of a runner's models appear in the chat model picker (no flags: list them)
-  runner:delete [options]                              Delete a local AI runner and revoke its token
-  workspace:start [options]                            Connect the current directory to the Lambforge chat as a local workspace: the AI agents can read/edit its files and run commands here (outbound connection only - works behind NAT)
-  workspace:list [options]                             List your local workspaces (online status, directory, processes)
-  workspace:delete [options]                           Delete a local workspace and revoke its token (default: the one registered for this directory)
-  workflow:list [options]                              List the project workflows
-  workflow:get [options]                               Print a workflow as YAML (the format workflow:apply reads), or write it with -o
-  workflow:generate [options]                          Draft a workflow with AI from plain language (or change one with --name / --from). Prints or writes YAML; saves only with --apply
-  workflow:apply [options]                             Create or update a workflow from a YAML/JSON file (workflow: {name, description, definition})
-  workflow:validate [options]                          Check a workflow file against the cluster (lambdas exist, graph is valid)
-  workflow:delete [options]                            Delete a workflow and all of its runs
-  workflow:run [options]                               Start a run; the JSON input is the first step request body. --wait follows it to the end
-  workflow:runs [options]                              List a workflow runs, newest first
-  workflow:status [options]                            Show a run: its step events, error and output (--follow until it ends)
-  workflow:cancel [options]                            Cancel a running run
-  workflow:trigger:add [options]                       Start runs from an HTTP URL (--http; the JSON body is the input) or a schedule (--cron). Needs runtime 1.26+ on the cluster
-  workflow:trigger:list [options]                      List a workflow HTTP and schedule triggers
-  workflow:trigger:remove [options]                    Remove a workflow trigger
-  domain:list [options]                                List the domains and platform names of a project
-  domain:apply [options]                               Claim, add and route the domains listed under domains: in lambforge.yaml
-  validate [options] [path]                            Check every lambforge.yaml of the repository (unknown keys, wrong types, clashing names); --online also against the live platform API
-  plan [options] [path]                                Compare every lambforge.yaml of the repository with what runs in the project: in sync, will change, missing, unmanaged
-  apply [options] [path]                               Make every lambforge.yaml of the repository true: shows the plan, asks, then creates / updates environments, lambdas (waiting for each build), time + queue triggers and domains. Never deletes.
-  export [options] <lambda>                            Generate a lambforge.yaml from a running lambda (function, environment, time trigger, domains) - secret and config names only
-  lambda:resources [options]                           What each lambda really uses next to what it reserves, and the right-sized CPU / memory (raise / lower / keep, cost now vs recommended); --auto keeps one sized automatically
-  plugin:resources [options]                           What each installed plugin (Redis, MongoDB, NATS, ...) really uses per instance, and the right-sized CPU / memory; --apply sets it
-  plugin:auto-grow [options] <plugin>                  Whether the plugin's volume grows to the next size by itself at 90 % full (on by default) or only warns
-  sleep-schedule:list [options]                        The project's sleep schedules: hours, days, time zone, paused, state and the lambdas following each (scaleOptions.sleepSchedule)
-  sleep-schedule:set [options] <name>                  Create or change a named sleep schedule (only the flags given change; applies at once). Outside its hours the lambdas following it scale to 0 (plugins keep running)
-  sleep-schedule:delete [options] <name>               Delete a sleep schedule (refused while lambdas follow it - change their scaleOptions.sleepSchedule first)
-  sleep-schedule:sleep [options] <name>                Put the schedule's lambdas to sleep now, until its next wake time
-  sleep-schedule:wake [options] <name>                 Wake the schedule's lambdas now, until its next sleep time
-  project:savings [options]                            What the platform saved this month: fewer / cheaper machines, hours asleep, lambdas sized down automatically
-  cluster:pod-placement [options]                      How a Talos cluster's scheduler places new pods: spread (emptiest machine) or fill (pack machines, so the autoscaler can remove empty ones). Changed live, no reboot
-  agent:list [options]                                 List the project's agents
-  agent:create [options]                               Create an agent
-  agent:update [options] <agent>                       Change an agent (by name, type or id) - only the flags given
-  agent:delete [options] <agent>                       Delete an agent
-  agent:publish [options] <agent>                      Let visitors use the agent on your sites (embedding)
-  agent:unpublish [options] <agent>                    Stop visitors from using the agent
-  agent:skill:list [options]                           List the project's skills (instruction packs agents load)
-  agent:skill:create [options]                         Create a skill
-  agent:skill:update [options] <skill>                 Change a skill (by name or id) - only the flags given
-  agent:skill:delete [options] <skill>                 Delete a skill (also removes it from its agents)
-  agent:skill:set [options] <agent>                    Set an agent's skills - replaces its list (no --skill = none)
-  agent:key:list [options]                             List the agent keys of the project
-  agent:key:create [options]                           Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
-  agent:key:revoke [options] <id>                      Revoke an agent key
-  help [command]                                       display help for command
+  project:list                                           List of all projects
+  project:use <project>                                  Adds default project to be used all around the CLI
+  project:clear                                          Clears default project to be used all around the CLI
+  build [options]                                        Build bundle using esbuild https://esbuild.github.io 
+  environment:list [options]                             List of all environments for project
+  environment:create [options]                           Create environment for project
+  environment:update [options]                           Update environment for project
+  environment:delete [options]                           Delete environment for project
+  environment:get [options]                              Get environment for project
+  mcp:start [options]                                    Start mcp proxy server
+  start [options]                                        Start bundle using esbuild https://esbuild.github.io 
+  cron:create [options]                                  Create cron
+  cron:delete [options]                                  Delete cron
+  cron:list [options]                                    List of all cron jobs for project
+  mq-trigger:list [options]                              List the message-queue triggers of a project
+  mq-trigger:create [options]                            Run a lambda for every message on a RabbitMQ queue
+  mq-trigger:update [options]                            Change a message-queue trigger (same flags as create)
+  mq-trigger:apply [options]                             Create or update the message-queue triggers listed under triggers.mq in lambforge.yaml
+  mq-trigger:delete [options]                            Delete a message-queue trigger
+  cluster:create [options]                               Provision a private Talos cluster, or with --virtual a virtual cluster, for a project (runs in the background; use --wait to block)
+  cluster:apply [options]                                Make a private cluster match the `cluster:` section of lambforge.yaml: creates it if missing, then applies topology, workers, control planes, load balancer and autoscaling
+  cluster:list [options]                                 List every private cluster this project has (it may have several - dev/stage/prod, ...)
+  cluster:teardown [options]                             Tear down one of a project's clusters (runs in the background - use --wait to block)
+  cluster:kubeconfig [options]                           Print (or save) a cluster's raw kubeconfig YAML - only available once it's 'ready'
+  cluster:status [options]                               Every cluster's status, agent, nodes, CPU/memory load, autoscaling and open issues (or one with --cluster)
+  cluster:attach [options]                               Attach a machine you own (booted from the Talos ISO, on this network) to a Talos cluster as an extra worker - its install disk is WIPED
+  cluster:nodes [options]                                Every node of a cluster: its Hetzner control planes and workers and the machines attached to it
+  cluster:pause [options]                                Pause an attached machine (cordon): nothing new runs there, running work stays
+  cluster:resume [options]                               Let new work run on a paused machine again (uncordon)
+  cluster:node-storage [options]                         Let an attached machine carry volumes on its own disk (it restarts once), or stop with --off
+  cluster:reset-machine [options]                        Bring a detached machine back to maintenance mode to attach it again (wipes its config and data, keeps the boot loader)
+  cluster:talosconfig [options]                          A short-lived talosconfig for one of your Talos clusters (admin of its machines with talosctl) - printed, or saved with -o
+  cluster:detach [options]                               Drain and remove an attached machine from a cluster (reset the machine afterwards)
+  cluster:health [options]                               A cluster's health as a dashboard: CPU/memory requested and used (of what the cluster may use), nodes and open issues
+  cluster:scale-events [options]                         Manual and autoscaler scale history, newest first
+  cluster:cost [options]                                 Month-to-date cost and the monthly estimate of the project's private clusters
+  cluster:scale [options]                                Set the number of worker nodes (1-10) of a multi-node cluster - billed per node-hour
+  cluster:scale:control-planes [options]                 Set the number of control-plane nodes (1, 3 or 5)
+  cluster:autoscale [options]                            Change the worker autoscaling policy - only the flags you pass change
+  cluster:plan [options]                                 Why pods are pending and what the pods-mode autoscaler would do: a verdict per pod, the nodes it would create, consolidation
+  cluster:multi-node [options]                           Convert a single-node cluster to dedicated worker nodes (required for autoscaling)
+  cluster:single-node [options]                          Convert a multi-node cluster back to a single node (removes the worker nodes)
+  cluster:load-balancer [options]                        Add or remove the cluster's load balancer (billed per hour while enabled). On a virtual cluster this is its dedicated LB - its own IP; the platform subdomain keeps working either way
+  rabbitmq:create [options]                              Provision a RabbitMQ broker for a project (a project may have several)
+  rabbitmq:list [options]                                List every RabbitMQ broker for a project
+  queue:declare [options]                                Declare queues on a RabbitMQ broker of the project (skips the ones it has)
+  rabbitmq:delete [options]                              Delete a RabbitMQ broker
+  plugin:list                                            List every plugin available in the marketplace catalog
+  plugin:installed [options]                             List plugins installed for a project (may include the same plugin on several clusters)
+  plugin:install [options]                               Install a marketplace plugin for a project
+  plugin:uninstall [options]                             Uninstall a plugin from a project (--cluster picks which installation, if it's on several)
+  runner:start [options]                                 Connect this machine's model servers (Ollama, Strata or any OpenAI-compatible server) to the Lambforge chat as a local AI runner (outbound connection only - works behind NAT, nothing is exposed)
+  runner:daemon:install|runner:start:daemon [options]    Run the runner in the background as a systemd user service: starts with your session, restarts on failure (Linux)
+  runner:daemon:status [options]                         Show the runner service status (systemctl --user status)
+  runner:daemon:start [options]                          Start the installed runner service, and report whether it stays up
+  runner:daemon:stop [options]                           Stop the runner service (it stays installed and starts at your next login)
+  runner:daemon:restart [options]                        Restart the runner service (e.g. after `gcli login` to another server)
+  runner:daemon:logs [options]                           Follow the runner service log (journalctl --user -f)
+  runner:daemon:uninstall [options]                      Stop and remove the runner service (the runner stays registered)
+  runner:list                                            List your local AI runners and the models they serve
+  runner:models [options]                                Choose which of a runner's models appear in the chat model picker (no flags: list them)
+  runner:delete [options]                                Delete a local AI runner and revoke its token
+  workspace:start [options]                              Connect the current directory to the Lambforge chat as a local workspace: the AI agents can read/edit its files and run commands here (outbound connection only - works behind NAT)
+  workspace:list [options]                               List your local workspaces (online status, directory, processes)
+  workspace:delete [options]                             Delete a local workspace and revoke its token (default: the one registered for this directory)
+  workflow:list [options]                                List the project workflows
+  workflow:get [options]                                 Print a workflow as YAML (the format workflow:apply reads), or write it with -o
+  workflow:generate [options]                            Draft a workflow with AI from plain language (or change one with --name / --from). Prints or writes YAML; saves only with --apply
+  workflow:apply [options]                               Create or update a workflow from a YAML/JSON file (workflow: {name, description, definition})
+  workflow:validate [options]                            Check a workflow file against the cluster (lambdas exist, graph is valid)
+  workflow:delete [options]                              Delete a workflow and all of its runs
+  workflow:run [options]                                 Start a run; the JSON input is the first step request body. --wait follows it to the end
+  workflow:runs [options]                                List a workflow runs, newest first
+  workflow:status [options]                              Show a run: its step events, error and output (--follow until it ends)
+  workflow:cancel [options]                              Cancel a running run
+  workflow:trigger:add [options]                         Start runs from an HTTP URL (--http; the JSON body is the input) or a schedule (--cron). Needs runtime 1.26+ on the cluster
+  workflow:trigger:list [options]                        List a workflow HTTP and schedule triggers
+  workflow:trigger:remove [options]                      Remove a workflow trigger
+  domain:list [options]                                  List the domains and platform names of a project
+  domain:apply [options]                                 Claim, add and route the domains listed under domains: in lambforge.yaml
+  validate [options] [path]                              Check every lambforge.yaml of the repository (unknown keys, wrong types, clashing names); --online also against the live platform API
+  plan [options] [path]                                  Compare every lambforge.yaml of the repository with what runs in the project: in sync, will change, missing, unmanaged
+  apply [options] [path]                                 Make every lambforge.yaml of the repository true: shows the plan, asks, then creates / updates environments, lambdas (waiting for each build), time + queue triggers and domains. Never deletes.
+  export [options] <lambda>                              Generate a lambforge.yaml from a running lambda (function, environment, time trigger, domains) - secret and config names only
+  lambda:resources [options]                             What each lambda really uses next to what it reserves, and the right-sized CPU / memory (raise / lower / keep, cost now vs recommended); --auto keeps one sized automatically
+  plugin:resources [options]                             What each installed plugin (Redis, MongoDB, NATS, ...) really uses per instance, and the right-sized CPU / memory; --apply sets it
+  plugin:auto-grow [options] <plugin>                    Whether the plugin's volume grows to the next size by itself at 90 % full (on by default) or only warns
+  sleep-schedule:list [options]                          The project's sleep schedules: hours, days, time zone, paused, state and the lambdas following each (scaleOptions.sleepSchedule)
+  sleep-schedule:set [options] <name>                    Create or change a named sleep schedule (only the flags given change; applies at once). Outside its hours the lambdas following it scale to 0 (plugins keep running)
+  sleep-schedule:delete [options] <name>                 Delete a sleep schedule (refused while lambdas follow it - change their scaleOptions.sleepSchedule first)
+  sleep-schedule:sleep [options] <name>                  Put the schedule's lambdas to sleep now, until its next wake time
+  sleep-schedule:wake [options] <name>                   Wake the schedule's lambdas now, until its next sleep time
+  project:savings [options]                              What the platform saved this month: fewer / cheaper machines, hours asleep, lambdas sized down automatically
+  cluster:pod-placement [options]                        How a Talos cluster's scheduler places new pods: spread (emptiest machine) or fill (pack machines, so the autoscaler can remove empty ones). Changed live, no reboot
+  agent:list [options]                                   List the project's agents
+  agent:create [options]                                 Create an agent
+  agent:update [options] <agent>                         Change an agent (by name, type or id) - only the flags given
+  agent:delete [options] <agent>                         Delete an agent
+  agent:publish [options] <agent>                        Let visitors use the agent on your sites (embedding)
+  agent:unpublish [options] <agent>                      Stop visitors from using the agent
+  agent:skill:list [options]                             List the project's skills (instruction packs agents load)
+  agent:skill:create [options]                           Create a skill
+  agent:skill:update [options] <skill>                   Change a skill (by name or id) - only the flags given
+  agent:skill:delete [options] <skill>                   Delete a skill (also removes it from its agents)
+  agent:skill:set [options] <agent>                      Set an agent's skills - replaces its list (no --skill = none)
+  agent:skill:push [options] <path...>                   Create or update skills from SKILL.md files (or folders of <name>/SKILL.md), matched by name
+  agent:skill:pull [options] <skill> [file]              Print a skill as SKILL.md, or write it to a .md file / a folder
+  agent:knowledge:list [options]                         List the project's knowledge collections (default = the project memory)
+  agent:knowledge:create [options]                       Create a knowledge collection
+  agent:knowledge:delete [options] <collection>          Delete a collection and its items (also removed from agents and skills)
+  agent:knowledge:items [options] <collection>           List the items of a collection
+  agent:knowledge:push [options] <collection> <path...>  Sync a collection from files: markdown sections, JSON [{title, text}], text files - only changed items are re-embedded
+  agent:knowledge:search [options] <query>               Search collections the way an agent would
+  agent:knowledge:set [options] <agent>                  Set the collections an agent searches - replaces its list (no --collection = none)
+  agent:key:list [options]                               List the agent keys of the project
+  agent:key:create [options]                             Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
+  agent:key:revoke [options] <id>                        Revoke an agent key
+  help [command]                                         display help for command
 i  
    --- Subcommand: login ---
 Usage: gcli login [options]
@@ -1690,16 +1699,17 @@ Let visitors use the agent on your sites (embedding)
 
 Options:
   -p, --project <project>
-  --origin <url>           a site that may use it (repeat)
-  --identity <mode>        auto | signed | forward
+  --origin <url>            a site that may use it (repeat)
+  --identity <mode>         auto | signed | forward
   --welcome <text>
-  --suggestion <text>      a starter question (repeat)
-  --show-tool-details      show visitors which tools ran
-  --max-messages <n>       per conversation (lower than the plan only)
-  --max-message-length <n>  longest visitor message in characters (up to the plan and the model)
+  --suggestion <text>       a starter question (repeat)
+  --show-tool-details       show visitors which tools ran
+  --max-messages <n>        per conversation (lower than the plan only)
+  --max-message-length <n>  longest visitor message in characters (up to the
+                            plan and the model)
   --retention-days <n>
   --json
-  -h, --help               display help for command
+  -h, --help                display help for command
 i  
    --- Subcommand: agent:unpublish ---
 Usage: gcli agent:unpublish [options] <agent>
@@ -1734,6 +1744,8 @@ Options:
   --instructions <text>       markdown body
   --instructions-file <path>  read the body from a file
   --example <question>        an example question (repeat)
+  --knowledge <collection>    a knowledge collection opened with the skill
+                              (repeat)
   --project-default           add it to every agent of the project
   --no-project-default        only agents that list it
   --json
@@ -1752,6 +1764,8 @@ Options:
   --instructions <text>       markdown body
   --instructions-file <path>  read the body from a file
   --example <question>        an example question (repeat)
+  --knowledge <collection>    a knowledge collection opened with the skill
+                              (repeat)
   --project-default           add it to every agent of the project
   --no-project-default        only agents that list it
   --json
@@ -1778,6 +1792,106 @@ Options:
   --no-project-skills      leave out the project's default skills
   -h, --help               display help for command
 i  
+   --- Subcommand: agent:skill:push ---
+Usage: gcli agent:skill:push [options] <path...>
+
+Create or update skills from SKILL.md files (or folders of <name>/SKILL.md), matched by name
+
+Options:
+  -p, --project <project>
+  --dry-run                show what would change, change nothing
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:skill:pull ---
+Usage: gcli agent:skill:pull [options] <skill> [file]
+
+Print a skill as SKILL.md, or write it to a .md file / a folder
+
+Options:
+  -p, --project <project>
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:knowledge:list ---
+Usage: gcli agent:knowledge:list [options]
+
+List the project's knowledge collections (default = the project memory)
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:knowledge:create ---
+Usage: gcli agent:knowledge:create [options]
+
+Create a knowledge collection
+
+Options:
+  -p, --project <project>
+  --name <name>            kebab-case id, never renamed (default from the
+                           title)
+  --title <title>
+  --description <text>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:knowledge:delete ---
+Usage: gcli agent:knowledge:delete [options] <collection>
+
+Delete a collection and its items (also removed from agents and skills)
+
+Options:
+  -p, --project <project>
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:knowledge:items ---
+Usage: gcli agent:knowledge:items [options] <collection>
+
+List the items of a collection
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:knowledge:push ---
+Usage: gcli agent:knowledge:push [options] <collection> <path...>
+
+Sync a collection from files: markdown sections, JSON [{title, text}], text files - only changed items are re-embedded
+
+Options:
+  -p, --project <project>
+  --no-prune               keep items that are not in the files
+  --create                 create the collection when it does not exist
+  --title <title>          title of a collection made by --create
+  --description <text>     description of a collection made by --create
+  --dry-run                show the items, send nothing
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:knowledge:search ---
+Usage: gcli agent:knowledge:search [options] <query>
+
+Search collections the way an agent would
+
+Options:
+  -p, --project <project>
+  --collection <name>      a collection to search (repeat)
+  --limit <n>              1-10, default 5
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:knowledge:set ---
+Usage: gcli agent:knowledge:set [options] <agent>
+
+Set the collections an agent searches - replaces its list (no --collection = none)
+
+Options:
+  -p, --project <project>
+  --collection <name>      a collection (repeat)
+  -h, --help               display help for command
+i  
    --- Subcommand: agent:key:list ---
 Usage: gcli agent:key:list [options]
 
@@ -1797,7 +1911,8 @@ Options:
   --name <name>
   -p, --project <project>
   --kind <kind>            secret | publishable (default: "secret")
-  --scope <scope>          agents:session and/or agents:manage (repeat)
+  --scope <scope>          agents:session, agents:manage, skills:manage,
+                           knowledge:manage (repeat)
   --agent <agent>          limit to these agents (repeat; default all)
   --origin <url>           sites a publishable key works on (repeat)
   --expires <iso>          expiry time (ISO 8601)
