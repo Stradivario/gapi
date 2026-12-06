@@ -14,7 +14,8 @@ rules apply: project managers, MFA where the dashboard asks for it.
 | `agent:publish <agent> [--origin url]... [--identity auto\|signed\|forward] [--welcome] [--suggestion]... [--show-tool-details] [--max-messages n] [--max-message-length n] [--retention-days n]` | `updateAgentEmbed(published: true)`; warns when no site is allowed yet (browsers are refused). Only an explicit `false` (agent:unpublish) unpublishes: commander passes the Command as a third argument, which used to be sent in the request ("Converting circular structure to JSON") |
 | `agent:unpublish <agent>` | `published: false` |
 | `agent:key:list` | prefix, kind, scopes, agents, sites, last use, status (never the key) |
-| `agent:key:create --name [--kind secret\|publishable] [--scope agents:session\|agents:manage\|skills:manage\|knowledge:manage]... [--agent a]... [--origin url]... [--expires iso]` | prints the key ONCE; a secret key needs a scope, a publishable key a site |
+| `agent:key:create --name [--kind secret\|publishable] [--scope agents:session\|agents:manage\|skills:manage\|knowledge:manage\|embeddings:create]... [--agent a]... [--origin url]... [--expires iso]` | prints the key ONCE; a secret key needs a scope, a publishable key a site |
+| `agent:key:update <id> [--add-scope s]... [--remove-scope s]... [--scope s]... [--name n]` | changes what an existing key may do; the key string stays the same (a server keeps its secret) |
 | `agent:key:revoke <id> [--revoke-sessions]` | |
 | `agent:skill:list [-p] [--json]` | project skills (plan 52): name, title, project default, agents using it, version |
 | `agent:skill:create --title \| --name --instructions \| --instructions-file [--description] [--example q]... [--project-default]` | `createProjectSkill`; `--description` = when to use it (all an `auto` agent sees) |

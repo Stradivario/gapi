@@ -256,7 +256,7 @@ export function registerAgentCommands(program: Command) {
     .option('--kind <kind>', 'secret | publishable', 'secret')
     .option(
       '--scope <scope>',
-      'agents:session, agents:manage, skills:manage, knowledge:manage (repeat)',
+      'agents:session, agents:manage, skills:manage, knowledge:manage, embeddings:create (repeat)',
       collect,
     )
     .option(
@@ -272,6 +272,23 @@ export function registerAgentCommands(program: Command) {
     .option('--expires <iso>', 'expiry time (ISO 8601)')
     .option('--json')
     .action(lazy(() => import('./keys').then((m) => m.createKey)));
+
+  program
+    .command('agent:key:update <id>')
+    .description(
+      'Change what an existing agent key may do (the key itself stays the same)',
+    )
+    .option('-p, --project <project>')
+    .option('--name <name>', 'a new name')
+    .option('--scope <scope>', 'the full new scope list (repeat)', collect)
+    .option(
+      '--add-scope <scope>',
+      'add a scope, e.g. embeddings:create (repeat)',
+      collect,
+    )
+    .option('--remove-scope <scope>', 'remove a scope (repeat)', collect)
+    .option('--json')
+    .action(lazy(() => import('./keys').then((m) => m.updateKey)));
 
   program
     .command('agent:key:revoke <id>')

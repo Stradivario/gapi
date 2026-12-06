@@ -171,6 +171,13 @@ export const AgentsApi = {
       { id, revokeSessions },
       'revokeAgentKey',
     ),
+  /** The full new scope list and/or a new name; the key itself stays the same. */
+  updateKey: (id: string, input: { name?: string; scopes?: string[] }) =>
+    q<AgentKeyRow>(
+      `mutation ($id: String!, $name: String, $scopes: [String]) { updateAgentKey(id: $id, name: $name, scopes: $scopes) { ${KEY} } }`,
+      { id, ...input },
+      'updateAgentKey',
+    ),
   skills: (projectId: string) =>
     q<ProjectSkillRow[]>(
       `query ($projectId: String!) { projectSkills(projectId: $projectId) { ${SKILL} } }`,

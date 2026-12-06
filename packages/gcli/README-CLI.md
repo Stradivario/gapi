@@ -131,6 +131,7 @@ Commands:
   agent:knowledge:set [options] <agent>                  Set the collections an agent searches - replaces its list (no --collection = none)
   agent:key:list [options]                               List the agent keys of the project
   agent:key:create [options]                             Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
+  agent:key:update [options] <id>                        Change what an existing agent key may do (the key itself stays the same)
   agent:key:revoke [options] <id>                        Revoke an agent key
   help [command]                                         display help for command
 i  
@@ -1912,10 +1913,24 @@ Options:
   -p, --project <project>
   --kind <kind>            secret | publishable (default: "secret")
   --scope <scope>          agents:session, agents:manage, skills:manage,
-                           knowledge:manage (repeat)
+                           knowledge:manage, embeddings:create (repeat)
   --agent <agent>          limit to these agents (repeat; default all)
   --origin <url>           sites a publishable key works on (repeat)
   --expires <iso>          expiry time (ISO 8601)
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:key:update ---
+Usage: gcli agent:key:update [options] <id>
+
+Change what an existing agent key may do (the key itself stays the same)
+
+Options:
+  -p, --project <project>
+  --name <name>            a new name
+  --scope <scope>          the full new scope list (repeat)
+  --add-scope <scope>      add a scope, e.g. embeddings:create (repeat)
+  --remove-scope <scope>   remove a scope (repeat)
   --json
   -h, --help               display help for command
 i  

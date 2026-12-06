@@ -1,11 +1,26 @@
 import { lastValueFrom } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
 
 import { parseProjectId } from '~/helpers';
 import { AgentsApi } from '~/services/agents-api';
 import { ui } from '~/services/ui';
 
-const SCOPES = ['agents:manage', 'agents:session'];
+export const SCOPES = [
+  'agents:session',
+  'agents:manage',
+  'skills:manage',
+  'knowledge:manage',
+  'embeddings:create',
+];
+
+const checkScopes = (scopes: string[]) => {
+  const bad = scopes.filter((s) => !SCOPES.includes(s));
+  if (bad.length)
+    throw new Error(
+      `Unknown scope ${bad.join(', ')} - use ${SCOPES.join(' / ')}`,
+    );
+};
 
 export const listKeys = (cmd: { project?: string; json?: boolean }) =>
   lastValueFrom(
@@ -48,11 +63,7 @@ export const createKey = (cmd: {
       '--kind is secret (server, lfk_) or publishable (browser, lfp_)',
     );
   }
-  const bad = (cmd.scope ?? []).filter((s) => !SCOPES.includes(s));
-  if (bad.length)
-    throw new Error(
-      `Unknown scope ${bad.join(', ')} - use ${SCOPES.join(' / ')}`,
-    );
+  checkScopes(cmd.scope ?? []);
   if (kind === 'secret' && !(cmd.scope ?? []).length) {
     throw new Error(`A secret key needs --scope (${SCOPES.join(' and/or ')})`);
   }
@@ -89,6 +100,73 @@ export const createKey = (cmd: {
             'agent-key',
           );
         }
+      }),
+    ),
+  );
+};
+
+/**
+ * Change what an existing key may do (and/or its name). The key string stays
+ * the same - the server using it keeps its secret. --scope replaces the
+ * list; --add-scope / --remove-scope change the current one.
+ */
+export const updateKey = (
+  id: string,
+  cmd: {
+    project?: string;
+    name?: string;
+    scope?: string[];
+    addScope?: string[];
+    removeScope?: string[];
+    json?: boolean;
+  },
+) => {
+  const changes = [cmd.scope, cmd.addScope, cmd.removeScope].filter(
+    (s) => s?.length,
+  );
+  if (!changes.length && !cmd.name) {
+    throw new Error(
+      'Nothing to change - give --scope, --add-scope, --remove-scope or --name',
+    );
+  }
+  checkScopes([
+    ...(cmd.scope ?? []),
+    ...(cmd.addScope ?? []),
+    ...(cmd.removeScope ?? []),
+  ]);
+  const needsCurrent =
+    !cmd.scope?.length && !!(cmd.addScope?.length || cmd.removeScope?.length);
+  const current$ = needsCurrent
+    ? parseProjectId(cmd.project).pipe(
+        switchMap((projectId) => AgentsApi.keys(projectId)),
+        map((keys) => {
+          const key = keys.find((k) => k.id === id);
+          if (!key)
+            throw new Error(
+              `No agent key ${id} in this project - gcli agent:key:list`,
+            );
+          return (key.scopes ?? []).filter((s): s is string => !!s);
+        }),
+      )
+    : of(cmd.scope ?? []);
+  return lastValueFrom(
+    current$.pipe(
+      map((scopes) =>
+        changes.length
+          ? [...new Set([...scopes, ...(cmd.addScope ?? [])])].filter(
+              (s) => !(cmd.removeScope ?? []).includes(s),
+            )
+          : undefined,
+      ),
+      switchMap((scopes) =>
+        AgentsApi.updateKey(id, { name: cmd.name, scopes }),
+      ),
+      tap((k) => {
+        if (cmd.json) return ui.print(JSON.stringify(k, null, 2));
+        ui.success(
+          `Agent key "${k.name}" updated - scopes: ${(k.scopes ?? []).join(', ')} (the key itself is unchanged)`,
+          'agent-key',
+        );
       }),
     ),
   );
