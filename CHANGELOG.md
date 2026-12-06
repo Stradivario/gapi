@@ -1,4 +1,4 @@
-## [1.8.302](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.302) (2026-12-05)
+## [1.8.303](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.303) (2026-12-06)
 
 
 ### Bug Fixes
@@ -50,6 +50,7 @@
 * **gcli:** added config extraction from the current api url ([1afdf6f](https://github.com/Stradivario/gapi/commit/1afdf6fc5cfadecab5fcc19a417d3939cb60c9dd))
 * **gcli:** added missing envSecrets in lambda fragment ([c14b9e5](https://github.com/Stradivario/gapi/commit/c14b9e5aaaca1c09e85e1acd228ede8d79b66646))
 * **gcli:** added secrets instead of secret due to api change in lamb forge ([9b4b2fe](https://github.com/Stradivario/gapi/commit/9b4b2fe0d1180b946897581bcf2355d84a0fecc5))
+* **gcli:** agent:publish crash (Command object sent as the published flag); --max-message-length ([f8f8861](https://github.com/Stradivario/gapi/commit/f8f88610a421140d7f37548b4be4c1a24c709b6f))
 * **gcli:** apply deploys from the unit folder (absolute path joined twice) ([7c3c0ad](https://github.com/Stradivario/gapi/commit/7c3c0ad0f49399dadbde7ff62d6b016a56470a2b))
 * **gcli:** async code refactored to rxjs [ci-skip] ([42cf603](https://github.com/Stradivario/gapi/commit/42cf6039547de01381c20db48bda760f3906987f))
 * **gcli:** authorization token passed also to upload lambda logic ([26e5126](https://github.com/Stradivario/gapi/commit/26e512698fd471fb73ecf302e857631609eecc8e))

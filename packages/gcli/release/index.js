@@ -38861,40 +38861,44 @@ var init_agents = __esm({
         )
       )
     );
-    publish = (ref, cmd, published = true) => (0, import_rxjs6.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
-        (0, import_operators6.switchMap)((projectId) => findAgent$(projectId, ref)),
-        (0, import_operators6.switchMap)(
-          (agent) => AgentsApi.embed(
-            agent.id,
-            defined({
-              published,
-              allowedOrigins: cmd.origin,
-              identity: cmd.identity,
-              welcome: cmd.welcome,
-              suggestions: cmd.suggestion,
-              showToolDetails: cmd.showToolDetails,
-              maxMessagesPerConversation: cmd.maxMessages ? Number(cmd.maxMessages) : void 0,
-              retentionDays: cmd.retentionDays ? Number(cmd.retentionDays) : void 0
-            })
-          )
-        ),
-        (0, import_operators6.tap)(
-          (agent) => print(cmd.json, agent, () => {
-            ui.success(
-              published ? `Agent "${agent.name}" published (${agent.embed?.identity ?? "auto"})` : `Agent "${agent.name}" unpublished - visitors can no longer use it`,
-              "agent"
-            );
-            if (published && !(agent.embed?.allowedOrigins ?? []).length) {
-              ui.warn(
-                "No allowed sites yet: browsers are refused until you add --origin https://your.site",
+    publish = (ref, cmd, publishedFlag = true) => {
+      const published = publishedFlag !== false;
+      return (0, import_rxjs6.lastValueFrom)(
+        parseProjectId(cmd.project).pipe(
+          (0, import_operators6.switchMap)((projectId) => findAgent$(projectId, ref)),
+          (0, import_operators6.switchMap)(
+            (agent) => AgentsApi.embed(
+              agent.id,
+              defined({
+                published,
+                allowedOrigins: cmd.origin,
+                identity: cmd.identity,
+                welcome: cmd.welcome,
+                suggestions: cmd.suggestion,
+                showToolDetails: cmd.showToolDetails,
+                maxMessagesPerConversation: cmd.maxMessages ? Number(cmd.maxMessages) : void 0,
+                maxMessageLength: cmd.maxMessageLength ? Number(cmd.maxMessageLength) : void 0,
+                retentionDays: cmd.retentionDays ? Number(cmd.retentionDays) : void 0
+              })
+            )
+          ),
+          (0, import_operators6.tap)(
+            (agent) => print(cmd.json, agent, () => {
+              ui.success(
+                published ? `Agent "${agent.name}" published (${agent.embed?.identity ?? "auto"})` : `Agent "${agent.name}" unpublished - visitors can no longer use it`,
                 "agent"
               );
-            }
-          })
+              if (published && !(agent.embed?.allowedOrigins ?? []).length) {
+                ui.warn(
+                  "No allowed sites yet: browsers are refused until you add --origin https://your.site",
+                  "agent"
+                );
+              }
+            })
+          )
         )
-      )
-    );
+      );
+    };
   }
 });
 
@@ -329363,7 +329367,10 @@ function registerAgentCommands(program2) {
     "--suggestion <text>",
     "a starter question (repeat)",
     (v, p = []) => [...p, v]
-  ).option("--show-tool-details", "show visitors which tools ran").option("--max-messages <n>", "per conversation (lower than the plan only)").option("--retention-days <n>").option("--json").action(lazy(() => Promise.resolve().then(() => (init_agents(), agents_exports)).then((m2) => m2.publish)));
+  ).option("--show-tool-details", "show visitors which tools ran").option("--max-messages <n>", "per conversation (lower than the plan only)").option(
+    "--max-message-length <n>",
+    "longest visitor message in characters (up to the plan and the model)"
+  ).option("--retention-days <n>").option("--json").action(lazy(() => Promise.resolve().then(() => (init_agents(), agents_exports)).then((m2) => m2.publish)));
   program2.command("agent:unpublish <agent>").description("Stop visitors from using the agent").option("-p, --project <project>").option("--json").action(
     lazy(
       () => Promise.resolve().then(() => (init_agents(), agents_exports)).then(
@@ -330256,7 +330263,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.302" : "development";
+var version2 = true ? "1.8.303" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
