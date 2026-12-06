@@ -27,12 +27,25 @@ describe('gcli agent:key:update', () => {
               id: KEY,
               name: 'server',
               scopes: ['agents:session', 'knowledge:manage'],
+              agents: ['a1'],
             },
+          ],
+        });
+      if (query.includes('listProjectAgents'))
+        return of({
+          listProjectAgents: [
+            { id: 'a1', name: 'Legal summarizer', type: 'LEGAL_SUMMARIZER' },
+            { id: 'a2', name: 'Reminder writer', type: 'REMINDER_WRITER' },
           ],
         });
       if (query.includes('updateAgentKey'))
         return of({
-          updateAgentKey: { id: KEY, name: 'server', scopes: variables.scopes },
+          updateAgentKey: {
+            id: KEY,
+            name: 'server',
+            scopes: variables.scopes,
+            agents: variables.agents,
+          },
         });
       return of({});
     }) as never);
@@ -84,5 +97,42 @@ describe('gcli agent:key:update', () => {
         scope: ['embeddings:create', 'skills:manage'],
       }),
     ).resolves.toBeDefined();
+  });
+
+  // Accountant 2026-12-07: a second agent on the key its server already has
+  it('--add-agent by type keeps the current agents and scopes', async () => {
+    await updateKey(KEY, { project: PROJECT, addAgent: ['REMINDER_WRITER'] });
+    expect(update()?.variables).toMatchObject({
+      id: KEY,
+      agents: ['a1', 'a2'],
+    });
+    expect(update()?.variables.scopes).toBeUndefined();
+  });
+
+  it('--agent replaces the list, --remove-agent by name, --all-agents = []', async () => {
+    await updateKey(KEY, {
+      project: PROJECT,
+      agent: ['a2', 'Legal summarizer'],
+    });
+    expect(update()?.variables.agents).toEqual(['a2', 'a1']);
+    calls = [];
+    await updateKey(KEY, {
+      project: PROJECT,
+      addAgent: ['a2'],
+      removeAgent: ['Legal summarizer'],
+    });
+    expect(update()?.variables.agents).toEqual(['a2']);
+    calls = [];
+    await updateKey(KEY, { project: PROJECT, allAgents: true });
+    expect(update()?.variables.agents).toEqual([]);
+  });
+
+  it('refuses an unknown agent and an empty result', async () => {
+    await expect(
+      updateKey(KEY, { project: PROJECT, addAgent: ['nobody'] }),
+    ).rejects.toThrow('No agent "nobody"');
+    await expect(
+      updateKey(KEY, { project: PROJECT, removeAgent: ['a1'] }),
+    ).rejects.toThrow('leaves no agent');
   });
 });

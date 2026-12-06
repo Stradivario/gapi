@@ -276,7 +276,7 @@ export function registerAgentCommands(program: Command) {
   program
     .command('agent:key:update <id>')
     .description(
-      'Change what an existing agent key may do (the key itself stays the same)',
+      'Change what an existing agent key may do and which agents it may use (the key itself stays the same)',
     )
     .option('-p, --project <project>')
     .option('--name <name>', 'a new name')
@@ -287,6 +287,18 @@ export function registerAgentCommands(program: Command) {
       collect,
     )
     .option('--remove-scope <scope>', 'remove a scope (repeat)', collect)
+    .option(
+      '--agent <agent>',
+      'the full new agent list - id, name or type (repeat)',
+      collect,
+    )
+    .option(
+      '--add-agent <agent>',
+      'let the key use one more agent, e.g. REMINDER_WRITER (repeat)',
+      collect,
+    )
+    .option('--remove-agent <agent>', 'take an agent away (repeat)', collect)
+    .option('--all-agents', 'every published agent of the project')
     .option('--json')
     .action(lazy(() => import('./keys').then((m) => m.updateKey)));
 

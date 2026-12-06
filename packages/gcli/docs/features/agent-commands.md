@@ -15,7 +15,7 @@ rules apply: project managers, MFA where the dashboard asks for it.
 | `agent:unpublish <agent>` | `published: false` |
 | `agent:key:list` | prefix, kind, scopes, agents, sites, last use, status (never the key) |
 | `agent:key:create --name [--kind secret\|publishable] [--scope agents:session\|agents:manage\|skills:manage\|knowledge:manage\|embeddings:create]... [--agent a]... [--origin url]... [--expires iso]` | prints the key ONCE; a secret key needs a scope, a publishable key a site |
-| `agent:key:update <id> [--add-scope s]... [--remove-scope s]... [--scope s]... [--name n]` | changes what an existing key may do; the key string stays the same (a server keeps its secret) |
+| `agent:key:update <id> [--add-scope s]... [--remove-scope s]... [--scope s]... [--add-agent a]... [--remove-agent a]... [--agent a]... [--all-agents] [--name n]` | changes what an existing key may do and which agents it may use (id, name or type); the key string stays the same (a server keeps its secret) |
 | `agent:key:revoke <id> [--revoke-sessions]` | |
 | `agent:skill:list [-p] [--json]` | project skills (plan 52): name, title, project default, agents using it, version |
 | `agent:skill:create --title \| --name --instructions \| --instructions-file [--description] [--example q]... [--project-default]` | `createProjectSkill`; `--description` = when to use it (all an `auto` agent sees) |

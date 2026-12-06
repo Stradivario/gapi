@@ -131,7 +131,7 @@ Commands:
   agent:knowledge:set [options] <agent>                  Set the collections an agent searches - replaces its list (no --collection = none)
   agent:key:list [options]                               List the agent keys of the project
   agent:key:create [options]                             Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
-  agent:key:update [options] <id>                        Change what an existing agent key may do (the key itself stays the same)
+  agent:key:update [options] <id>                        Change what an existing agent key may do and which agents it may use (the key itself stays the same)
   agent:key:revoke [options] <id>                        Revoke an agent key
   help [command]                                         display help for command
 i  
@@ -1923,7 +1923,7 @@ i
    --- Subcommand: agent:key:update ---
 Usage: gcli agent:key:update [options] <id>
 
-Change what an existing agent key may do (the key itself stays the same)
+Change what an existing agent key may do and which agents it may use (the key itself stays the same)
 
 Options:
   -p, --project <project>
@@ -1931,6 +1931,11 @@ Options:
   --scope <scope>          the full new scope list (repeat)
   --add-scope <scope>      add a scope, e.g. embeddings:create (repeat)
   --remove-scope <scope>   remove a scope (repeat)
+  --agent <agent>          the full new agent list - id, name or type (repeat)
+  --add-agent <agent>      let the key use one more agent, e.g. REMINDER_WRITER
+                           (repeat)
+  --remove-agent <agent>   take an agent away (repeat)
+  --all-agents             every published agent of the project
   --json
   -h, --help               display help for command
 i  

@@ -1,5 +1,5 @@
 import { lastValueFrom } from 'rxjs';
-import { of } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
 import { parseProjectId } from '~/helpers';
@@ -110,6 +110,23 @@ export const createKey = (cmd: {
  * the same - the server using it keeps its secret. --scope replaces the
  * list; --add-scope / --remove-scope change the current one.
  */
+/** An agent of the project by id, name or type (case-insensitive). */
+const agentIdOf = (
+  agents: { id: string; name?: string; type?: string }[],
+  ref: string,
+) => {
+  const r = ref.trim().toLowerCase();
+  const a = agents.find(
+    (x) =>
+      x.id === ref ||
+      (x.name ?? '').toLowerCase() === r ||
+      (x.type ?? '').toLowerCase() === r,
+  );
+  if (!a)
+    throw new Error(`No agent "${ref}" in this project - gcli agent:list`);
+  return a.id;
+};
+
 export const updateKey = (
   id: string,
   cmd: {
@@ -118,26 +135,44 @@ export const updateKey = (
     scope?: string[];
     addScope?: string[];
     removeScope?: string[];
+    /** the full new agent list (id / name / type) */
+    agent?: string[];
+    addAgent?: string[];
+    removeAgent?: string[];
+    /** every published agent of the project */
+    allAgents?: boolean;
     json?: boolean;
   },
 ) => {
   const changes = [cmd.scope, cmd.addScope, cmd.removeScope].filter(
     (s) => s?.length,
   );
-  if (!changes.length && !cmd.name) {
+  const agentChanges =
+    !!cmd.allAgents ||
+    [cmd.agent, cmd.addAgent, cmd.removeAgent].some((s) => s?.length);
+  if (!changes.length && !agentChanges && !cmd.name) {
     throw new Error(
-      'Nothing to change - give --scope, --add-scope, --remove-scope or --name',
+      'Nothing to change - give --scope, --add-scope, --remove-scope, --agent, --add-agent, --remove-agent, --all-agents or --name',
     );
+  }
+  if (cmd.allAgents && [cmd.agent, cmd.addAgent].some((s) => s?.length)) {
+    throw new Error('--all-agents cannot go with --agent / --add-agent');
   }
   checkScopes([
     ...(cmd.scope ?? []),
     ...(cmd.addScope ?? []),
     ...(cmd.removeScope ?? []),
   ]);
-  const needsCurrent =
-    !cmd.scope?.length && !!(cmd.addScope?.length || cmd.removeScope?.length);
-  const current$ = needsCurrent
-    ? parseProjectId(cmd.project).pipe(
+  const needsKey =
+    (!cmd.scope?.length &&
+      !!(cmd.addScope?.length || cmd.removeScope?.length)) ||
+    (!cmd.agent?.length &&
+      !cmd.allAgents &&
+      !!(cmd.addAgent?.length || cmd.removeAgent?.length));
+  const needsAgents = agentChanges && !cmd.allAgents;
+  const project$ = parseProjectId(cmd.project);
+  const key$ = needsKey
+    ? project$.pipe(
         switchMap((projectId) => AgentsApi.keys(projectId)),
         map((keys) => {
           const key = keys.find((k) => k.id === id);
@@ -145,26 +180,65 @@ export const updateKey = (
             throw new Error(
               `No agent key ${id} in this project - gcli agent:key:list`,
             );
-          return (key.scopes ?? []).filter((s): s is string => !!s);
+          return key;
         }),
       )
-    : of(cmd.scope ?? []);
+    : of(null);
+  const agents$ = needsAgents
+    ? project$.pipe(switchMap((projectId) => AgentsApi.list(projectId)))
+    : of([]);
   return lastValueFrom(
-    current$.pipe(
-      map((scopes) =>
-        changes.length
-          ? [...new Set([...scopes, ...(cmd.addScope ?? [])])].filter(
-              (s) => !(cmd.removeScope ?? []).includes(s),
-            )
-          : undefined,
+    forkJoin([key$, agents$]).pipe(
+      map(([key, agents]) => {
+        const scopes = changes.length
+          ? [
+              ...new Set([
+                ...(cmd.scope?.length
+                  ? cmd.scope
+                  : (key?.scopes ?? []).filter((s): s is string => !!s)),
+                ...(cmd.addScope ?? []),
+              ]),
+            ].filter((s) => !(cmd.removeScope ?? []).includes(s))
+          : undefined;
+        let agentIds: string[] | undefined;
+        if (cmd.allAgents) agentIds = [];
+        else if (agentChanges) {
+          const ids = (refs?: string[]) =>
+            (refs ?? []).map((r) => agentIdOf(agents, r));
+          const base = cmd.agent?.length
+            ? ids(cmd.agent)
+            : ((key?.agents ?? []) as string[]).filter(Boolean);
+          if (!cmd.agent?.length && !base.length && cmd.removeAgent?.length) {
+            throw new Error(
+              'The key may use every published agent - list the ones it keeps with --agent',
+            );
+          }
+          const remove = ids(cmd.removeAgent);
+          agentIds = [...new Set([...base, ...ids(cmd.addAgent)])].filter(
+            (a) => !remove.includes(a),
+          );
+          if (!agentIds.length) {
+            throw new Error(
+              'That leaves no agent - use --all-agents for every published agent, or agent:key:revoke',
+            );
+          }
+        }
+        return { scopes, agentIds, agents };
+      }),
+      switchMap(({ scopes, agentIds, agents }) =>
+        AgentsApi.updateKey(id, {
+          name: cmd.name,
+          scopes,
+          agents: agentIds,
+        }).pipe(map((k) => ({ k, agents }))),
       ),
-      switchMap((scopes) =>
-        AgentsApi.updateKey(id, { name: cmd.name, scopes }),
-      ),
-      tap((k) => {
+      tap(({ k, agents }) => {
         if (cmd.json) return ui.print(JSON.stringify(k, null, 2));
+        const names = ((k.agents ?? []) as string[]).map(
+          (a) => agents.find((x) => x.id === a)?.name ?? a,
+        );
         ui.success(
-          `Agent key "${k.name}" updated - scopes: ${(k.scopes ?? []).join(', ')} (the key itself is unchanged)`,
+          `Agent key "${k.name}" updated - scopes: ${(k.scopes ?? []).join(', ')}; agents: ${names.length ? names.join(', ') : 'every published agent'} (the key itself is unchanged)`,
           'agent-key',
         );
       }),
