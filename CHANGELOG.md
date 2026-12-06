@@ -1,4 +1,4 @@
-## [1.8.304](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.304) (2026-12-06)
+## [1.8.305](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.305) (2026-12-06)
 
 
 ### Bug Fixes
@@ -165,6 +165,7 @@
 * **gcli:** added package command and prepared for rxjs migration by removing toPromise() and throwError accepts function () => error ([84c2cad](https://github.com/Stradivario/gapi/commit/84c2cad586c07e29d5626be714a16dd76f37b090))
 * **gcli:** added Web Assembly esbuild.wasm file so we can compile from webassembly aka browser based ([f2537ef](https://github.com/Stradivario/gapi/commit/f2537ef7565bf2b4090b79fee28e653a7b755ee3))
 * **gcli:** agent:* - project agents, publishing (embedding) and agent keys ([fbbc683](https://github.com/Stradivario/gapi/commit/fbbc6836c5729880045f4e233adcad7282b10a1d))
+* **gcli:** agent:key:update (change a key's scopes, same key); create accepts skills/knowledge/embeddings scopes ([68b32dc](https://github.com/Stradivario/gapi/commit/68b32dc4783eb045dda74c55bca408da50f7e871))
 * **gcli:** agent:skill commands; --version shows the published version ([4ba857a](https://github.com/Stradivario/gapi/commit/4ba857a2dd0da2edcac2fa9f19b27401461b35e9))
 * **gcli:** agent:skill:push/pull (SKILL.md), --knowledge, agent:knowledge:* (push syncs a collection from files) ([4b72bda](https://github.com/Stradivario/gapi/commit/4b72bda3e6d1630c2c2c8aca5b286624123f76a2))
 * **gcli:** browser login (gcli login without --token, mcp:start LambforgeLogin), cluster:autoscale --profile/--serverTypes/--step, lambda Site address ([acd1970](https://github.com/Stradivario/gapi/commit/acd1970c87cf8583f3bcd1900bc491c1332de2a1))
