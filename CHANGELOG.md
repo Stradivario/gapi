@@ -1,4 +1,4 @@
-## [1.8.305](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.305) (2026-12-06)
+## [1.8.306](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.306) (2026-12-07)
 
 
 ### Bug Fixes
@@ -77,6 +77,7 @@
 * **gcli:** plan --json prints plain JSON ([4b01879](https://github.com/Stradivario/gapi/commit/4b01879ade62bea00054d81c7396e1d221bdf08c))
 * **gcli:** plan/apply see every !switch / !if variant; apply builds before deploying ([da1ab65](https://github.com/Stradivario/gapi/commit/da1ab655ba8d6a24e1801311b92ab6c9990285f9))
 * **gcli:** re-build ([fc68cee](https://github.com/Stradivario/gapi/commit/fc68cee7c7d6f81aef54010899903ba8d4e685c1))
+* **gcli:** read/write file observables are lazy - unhandled ENOENT failed the Publish tests without ~/.graphql-server/project ([d6a3f52](https://github.com/Stradivario/gapi/commit/d6a3f52747bb7237d192e9544e87584c64e2ef18))
 * **gcli:** removed console.log ([2889fb3](https://github.com/Stradivario/gapi/commit/2889fb30019c9a2b23360387fe0d5c8ff9e2f4a8))
 * **gcli:** removed packages from dependencies since we don't want them when installing ([3efb328](https://github.com/Stradivario/gapi/commit/3efb328cd7734d14381d4c3248a28e325ee2fff4))
 * **gcli:** removed unused assignment to a wrong binary instead of native binaries now esbuild resolves automatically for which OS will be bundled ([191716a](https://github.com/Stradivario/gapi/commit/191716a8a08df3d0de71253c95e08cb2fc3831eb))
@@ -165,6 +166,7 @@
 * **gcli:** added package command and prepared for rxjs migration by removing toPromise() and throwError accepts function () => error ([84c2cad](https://github.com/Stradivario/gapi/commit/84c2cad586c07e29d5626be714a16dd76f37b090))
 * **gcli:** added Web Assembly esbuild.wasm file so we can compile from webassembly aka browser based ([f2537ef](https://github.com/Stradivario/gapi/commit/f2537ef7565bf2b4090b79fee28e653a7b755ee3))
 * **gcli:** agent:* - project agents, publishing (embedding) and agent keys ([fbbc683](https://github.com/Stradivario/gapi/commit/fbbc6836c5729880045f4e233adcad7282b10a1d))
+* **gcli:** agent:key:update --add-agent / --remove-agent / --agent / --all-agents (same key) ([3670003](https://github.com/Stradivario/gapi/commit/3670003d21f28f943122e4b22713c35869cc0677))
 * **gcli:** agent:key:update (change a key's scopes, same key); create accepts skills/knowledge/embeddings scopes ([68b32dc](https://github.com/Stradivario/gapi/commit/68b32dc4783eb045dda74c55bca408da50f7e871))
 * **gcli:** agent:skill commands; --version shows the published version ([4ba857a](https://github.com/Stradivario/gapi/commit/4ba857a2dd0da2edcac2fa9f19b27401461b35e9))
 * **gcli:** agent:skill:push/pull (SKILL.md), --knowledge, agent:knowledge:* (push syncs a collection from files) ([4b72bda](https://github.com/Stradivario/gapi/commit/4b72bda3e6d1630c2c2c8aca5b286624123f76a2))
@@ -181,6 +183,7 @@
 * **gcli:** gcli apply - plan, confirm, then apply every lambforge.yaml ([f53fea5](https://github.com/Stradivario/gapi/commit/f53fea53fbd98972558fdd2e8abbf5feac841f1a))
 * **gcli:** implement legacy URL shim to resolve url.parse() deprecation warning ([971c50e](https://github.com/Stradivario/gapi/commit/971c50e9b8ed9662d00771664cd9777a8344e7d3))
 * **gcli:** lambda:create / lambda:update apply triggers.time from lambforge.yaml ([e74b79f](https://github.com/Stradivario/gapi/commit/e74b79fa19b6adc42c98f1fa30aa97e037aeac50))
+* **gcli:** lambda:logs reads the platform log store (-f, --since, --level, --grep) [ci-skip] ([f6049dc](https://github.com/Stradivario/gapi/commit/f6049dc61992a2cce4eb194b99971f1ba75b37db))
 * **gcli:** lambforge.yaml environment.health - schema, plan/apply drift, export ([7aaff34](https://github.com/Stradivario/gapi/commit/7aaff349c51602c1f4433b969ea89d14ec0ee54f))
 * **gcli:** logging is now on a single place introduced new configuration lambforge.yaml and start bundling capabilities using esbuild really amazing commitgit add .! ([064cd2a](https://github.com/Stradivario/gapi/commit/064cd2a7bb1b33951869961624df81f3b4c097ad))
 * **gcli:** new output in every command, build as one step ([a10109c](https://github.com/Stradivario/gapi/commit/a10109ca448dadeb7942900ddfee742cc90523d1))
