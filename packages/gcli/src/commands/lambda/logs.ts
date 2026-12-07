@@ -79,7 +79,9 @@ const resolveTarget = (cmd: LogsCommand): Observable<Target> => {
     ),
     concatMap((name) =>
       !name
-        ? throwError(() => 'unable-to-load-lambda-logs: give --name or --lambda')
+        ? throwError(
+            () => 'unable-to-load-lambda-logs: give --name or --lambda',
+          )
         : parseProjectId(cmd.project).pipe(
             catchError((error) =>
               throwError(() =>
