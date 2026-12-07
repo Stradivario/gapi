@@ -3634,6 +3634,10 @@ export
     description: The private cluster this environment should run on; omit for the shared cluster. Immutable after creation.
   */
     clusterId?: string | null;
+    /**
+    description: Request ids on log lines (LAMBFORGE_LOG_REQUEST_ID); unset = off.
+  */
+    logRequestId?: boolean | null;
 }
 
 

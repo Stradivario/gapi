@@ -120,6 +120,7 @@ const ENV_FIELDS = [
   'maxMemory',
   'region',
   'health',
+  'logRequestId',
 ];
 
 export function environmentChanges(wanted: Loose, live: Loose): Change[] {

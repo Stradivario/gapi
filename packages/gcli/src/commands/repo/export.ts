@@ -39,6 +39,7 @@ const ENV_KEYS = [
   'maxMemory',
   'region',
   'health',
+  'logRequestId',
 ];
 
 const names = (list: unknown) =>

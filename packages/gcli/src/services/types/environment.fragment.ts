@@ -12,6 +12,7 @@ maxMemory
 region
 clusterId
 clusterName
+logRequestId
 health {
   readiness { http tcp failAfter }
   liveness { http tcp failAfter }
