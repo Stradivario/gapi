@@ -206,11 +206,22 @@ export function registerLambdaCommands(program: Command) {
 
   program
     .command('lambda:log')
-    .description('Get lambda log')
+    .alias('lambda:logs')
+    .description(
+      "A lambda's runtime logs (kept 14 days), oldest first; -f follows new lines",
+    )
     .option('-l, --lambda <lambda>', 'get by lambda id')
     .option('-n, --name <name>', 'get by lambda name')
-    .option('-p, --project <project>', 'get by lambda name')
-    .option('-s, --spec <spec>', 'get by lambda name')
+    .option('-p, --project <project>', 'the project of --name')
+    .option('-s, --spec <spec>', 'take the name from this lambforge.yaml')
+    .option('-f, --follow', 'keep printing new lines (every 3 s)')
+    .option(
+      '--since <since>',
+      'how far back: 15m, 1h (default), 24h, 7d or an ISO time',
+    )
+    .option('--level <level>', 'minimum level: debug, info, warn, error')
+    .option('-g, --grep <text>', 'only lines containing this text')
+    .option('--limit <limit>', 'lines to print first (default 200, max 1000)')
     .option(
       '-cid, --clusterId <clusterId>',
       'disambiguates which lambda to fetch logs for when --name matches more than one across different clusters',

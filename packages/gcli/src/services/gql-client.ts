@@ -330,26 +330,45 @@ export class GraphqlClienAPI {
     }).pipe(map((res) => res.updateLambda));
   }
 
-  public static getLambdaLogs(lambdaId: string) {
-    return this.query<IQuery>({
+  /** A project's runtime logs from the platform log store, newest first
+      (feature logs, graphql-server plan 59). */
+  public static searchLogs(args: SearchLogsArgs) {
+    return this.query<{ searchLogs: LogPage }>({
       query: gql`
-        query getLambdaLogs($lambdaId: String!) {
-          getLambdaLogs(lambdaId: $lambdaId) {
-            data
+        query SearchLogs(
+          $projectId: String!
+          $lambdaName: String
+          $clusterId: String
+          $text: String
+          $level: LogLevel
+          $from: String
+          $after: String
+          $limit: Int
+        ) {
+          searchLogs(
+            projectId: $projectId
+            lambdaName: $lambdaName
+            clusterId: $clusterId
+            text: $text
+            level: $level
+            from: $from
+            after: $after
+            limit: $limit
+          ) {
+            lines {
+              time
+              level
+              lambda
+              pod
+              message
+            }
+            nextBefore
+            newest
           }
         }
       `,
-      variables: { lambdaId },
-    }).pipe(
-      map((res) => res.getLambdaLogs),
-      map(
-        (logs) =>
-          ({
-            ...logs,
-            data: LZWService.decompress(logs.data),
-          }) as IFissionLogsType,
-      ),
-    );
+      variables: { ...args },
+    }).pipe(map((res) => res.searchLogs));
   }
 
   public static getLambdaLogsByName(
@@ -2079,4 +2098,31 @@ export class GraphqlClienAPI {
       apiKey,
     });
   }
+}
+
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+export interface LogLine {
+  time: string;
+  level?: LogLevel | null;
+  lambda?: string | null;
+  pod?: string | null;
+  message: string;
+}
+
+export interface LogPage {
+  lines: LogLine[];
+  nextBefore?: string | null;
+  newest?: string | null;
+}
+
+export interface SearchLogsArgs {
+  projectId: string;
+  lambdaName?: string | null;
+  clusterId?: string | null;
+  text?: string | null;
+  level?: LogLevel | null;
+  from?: string | null;
+  after?: string | null;
+  limit?: number;
 }
