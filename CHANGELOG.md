@@ -1,4 +1,4 @@
-## [1.8.307](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.307) (2026-12-08)
+## [1.8.308](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.308) (2026-12-08)
 
 
 ### Bug Fixes

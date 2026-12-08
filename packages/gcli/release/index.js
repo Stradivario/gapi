@@ -36111,6 +36111,7 @@ error
 enabled
 scalingProfile
 serverTypes
+anyAvailableType
 scaleUpStep
 mode
 consolidation
@@ -259174,12 +259175,15 @@ var init_autoscale = __esm({
       if (cmd.replaceCheaper !== void 0) {
         input.replaceCheaper = cmd.replaceCheaper;
       }
+      if (cmd.anyAvailableType !== void 0) {
+        input.anyAvailableType = cmd.anyAvailableType;
+      }
       if (cmd.serverTypes !== void 0) {
         input.serverTypes = ["", "none"].includes(cmd.serverTypes.trim()) ? [] : cmd.serverTypes.split(",").map((t2) => t2.trim().toLowerCase()).filter(Boolean);
       }
       if (!Object.keys(input).length) {
         throw new Error(
-          "Nothing to change: pass --enable/--disable and/or --mode, --consolidation/--no-consolidation, --replace-cheaper/--no-replace-cheaper, --minNodeAge, --profile, --serverTypes, --step, --min, --max, --cpuUp, --memUp, --cpuDown, --memDown, --samples, --cooldown (gcli cluster:status shows the current policy)"
+          "Nothing to change: pass --enable/--disable and/or --mode, --consolidation/--no-consolidation, --replace-cheaper/--no-replace-cheaper, --any-available-type/--no-any-available-type, --minNodeAge, --profile, --serverTypes, --step, --min, --max, --cpuUp, --memUp, --cpuDown, --memDown, --samples, --cooldown (gcli cluster:status shows the current policy)"
         );
       }
       return input;
@@ -259199,6 +259203,7 @@ var init_autoscale = __esm({
           mode: a.mode,
           consolidation: a.consolidation,
           replaceCheaper: a.replaceCheaper,
+          anyAvailableType: a.anyAvailableType,
           profile: a.scalingProfile,
           workerTypes: a.serverTypes?.length ? a.serverTypes.join(",") : "(cluster type)",
           step: a.scaleUpStep,
@@ -330678,6 +330683,12 @@ function registerClusterCommands(program2) {
     "--no-replace-cheaper",
     "pods mode: never replace a worker by a cheaper type"
   ).option(
+    "--any-available-type",
+    "when none of --serverTypes can be provisioned, use the cheapest available type of the same architecture at least as big"
+  ).option(
+    "--no-any-available-type",
+    "only the types in --serverTypes (default)"
+  ).option(
     "--minNodeAge <minutes>",
     "pods mode: never remove a worker younger than this (5-1440)"
   ).action(lazy(() => Promise.resolve().then(() => (init_autoscale(), autoscale_exports)).then((m2) => m2.default)));
@@ -331363,7 +331374,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.307" : "development";
+var version2 = true ? "1.8.308" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
