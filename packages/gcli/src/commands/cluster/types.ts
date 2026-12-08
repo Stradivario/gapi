@@ -28,6 +28,7 @@ enabled
 scalingProfile
 serverTypes
 anyAvailableType
+otherLocations
 scaleUpStep
 mode
 consolidation
@@ -213,6 +214,9 @@ export interface ClusterAutoscalePolicy {
   /** when none of serverTypes can be provisioned, any in-stock type of the
       same architecture at least as big (default false). */
   anyAvailableType?: boolean;
+  /** a type out of stock in the cluster location may be created in another
+      location of the same network zone (default false). */
+  otherLocations?: boolean;
   minNodeAgeMinutes?: number;
   /** pods mode: extra node pools (replaces the list). */
   pools?: ClusterNodePool[];

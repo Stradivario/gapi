@@ -319,6 +319,14 @@ export function registerClusterCommands(program: Command) {
       'only the types in --serverTypes (default)',
     )
     .option(
+      '--other-locations',
+      'when a type is out of stock in the cluster location, create the worker in another location of the same network zone (fsn1/nbg1/hel1)',
+    )
+    .option(
+      '--no-other-locations',
+      'workers only in the cluster location (default)',
+    )
+    .option(
       '--minNodeAge <minutes>',
       'pods mode: never remove a worker younger than this (5-1440)',
     )
