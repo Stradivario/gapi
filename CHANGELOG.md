@@ -1,4 +1,4 @@
-## [1.8.308](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.308) (2026-12-08)
+## [1.8.309](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.309) (2026-12-08)
 
 
 ### Bug Fixes
@@ -173,6 +173,7 @@
 * **gcli:** browser login (gcli login without --token, mcp:start LambforgeLogin), cluster:autoscale --profile/--serverTypes/--step, lambda Site address ([acd1970](https://github.com/Stradivario/gapi/commit/acd1970c87cf8583f3bcd1900bc491c1332de2a1))
 * **gcli:** build script added outfile ([1bea705](https://github.com/Stradivario/gapi/commit/1bea7057543c37999ec2bd23983bc8a0401361f0))
 * **gcli:** bundle binary ([e4ad1a0](https://github.com/Stradivario/gapi/commit/e4ad1a075bb468f014d5cc01cda31227775fe04a))
+* **gcli:** cluster:autoscale --other-locations ([d6cb88d](https://github.com/Stradivario/gapi/commit/d6cb88d5a46f9230dd64a49299d5ff1c07c90518))
 * **gcli:** cluster:health and cluster:status as a terminal dashboard (meters of what the cluster may use, nodes, issues, --watch, --json) ([d3a53fc](https://github.com/Stradivario/gapi/commit/d3a53fc958c890d3141729c35d249c3d8633a382))
 * **gcli:** cluster:plan; cluster:autoscale --mode/--consolidation/--minNodeAge; pools in cluster YAML (plan 17) ([9b1dfc7](https://github.com/Stradivario/gapi/commit/9b1dfc743652279fb88b9c1eedef27745f6e02fe))
 * **gcli:** cost optimization commands (plan 50) - lambda:resources, plugin:resources, plugin:auto-grow, project:hibernation/sleep/wake/savings, cluster:pod-placement, autoscale --replace-cheaper ([f2c7e32](https://github.com/Stradivario/gapi/commit/f2c7e327cf9c40da7c3266cdf5902577351a3c05))

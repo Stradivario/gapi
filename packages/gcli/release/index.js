@@ -36112,6 +36112,7 @@ enabled
 scalingProfile
 serverTypes
 anyAvailableType
+otherLocations
 scaleUpStep
 mode
 consolidation
@@ -259178,12 +259179,15 @@ var init_autoscale = __esm({
       if (cmd.anyAvailableType !== void 0) {
         input.anyAvailableType = cmd.anyAvailableType;
       }
+      if (cmd.otherLocations !== void 0) {
+        input.otherLocations = cmd.otherLocations;
+      }
       if (cmd.serverTypes !== void 0) {
         input.serverTypes = ["", "none"].includes(cmd.serverTypes.trim()) ? [] : cmd.serverTypes.split(",").map((t2) => t2.trim().toLowerCase()).filter(Boolean);
       }
       if (!Object.keys(input).length) {
         throw new Error(
-          "Nothing to change: pass --enable/--disable and/or --mode, --consolidation/--no-consolidation, --replace-cheaper/--no-replace-cheaper, --any-available-type/--no-any-available-type, --minNodeAge, --profile, --serverTypes, --step, --min, --max, --cpuUp, --memUp, --cpuDown, --memDown, --samples, --cooldown (gcli cluster:status shows the current policy)"
+          "Nothing to change: pass --enable/--disable and/or --mode, --consolidation/--no-consolidation, --replace-cheaper/--no-replace-cheaper, --any-available-type/--no-any-available-type, --other-locations/--no-other-locations, --minNodeAge, --profile, --serverTypes, --step, --min, --max, --cpuUp, --memUp, --cpuDown, --memDown, --samples, --cooldown (gcli cluster:status shows the current policy)"
         );
       }
       return input;
@@ -259204,6 +259208,7 @@ var init_autoscale = __esm({
           consolidation: a.consolidation,
           replaceCheaper: a.replaceCheaper,
           anyAvailableType: a.anyAvailableType,
+          otherLocations: a.otherLocations,
           profile: a.scalingProfile,
           workerTypes: a.serverTypes?.length ? a.serverTypes.join(",") : "(cluster type)",
           step: a.scaleUpStep,
@@ -330689,6 +330694,12 @@ function registerClusterCommands(program2) {
     "--no-any-available-type",
     "only the types in --serverTypes (default)"
   ).option(
+    "--other-locations",
+    "when a type is out of stock in the cluster location, create the worker in another location of the same network zone (fsn1/nbg1/hel1)"
+  ).option(
+    "--no-other-locations",
+    "workers only in the cluster location (default)"
+  ).option(
     "--minNodeAge <minutes>",
     "pods mode: never remove a worker younger than this (5-1440)"
   ).action(lazy(() => Promise.resolve().then(() => (init_autoscale(), autoscale_exports)).then((m2) => m2.default)));
@@ -331374,7 +331385,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.308" : "development";
+var version2 = true ? "1.8.309" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
