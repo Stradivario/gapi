@@ -877,6 +877,7 @@ export class GraphqlClienAPI {
       singleNode?: boolean;
       withLoadBalancer?: boolean;
       controlPlanes?: number;
+      fissionOptions?: Record<string, unknown>;
     },
   ) {
     return this.query<IMutation>({
@@ -891,6 +892,7 @@ export class GraphqlClienAPI {
           $singleNode: Boolean
           $withLoadBalancer: Boolean
           $controlPlanes: Int
+          $fissionOptions: FissionOptionsInput
         ) {
           provisionProjectCluster(
             projectId: $projectId
@@ -902,6 +904,7 @@ export class GraphqlClienAPI {
             singleNode: $singleNode
             withLoadBalancer: $withLoadBalancer
             controlPlanes: $controlPlanes
+            fissionOptions: $fissionOptions
           ) {
             ${ClusterFragment}
           }

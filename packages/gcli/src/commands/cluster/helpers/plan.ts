@@ -38,6 +38,13 @@ export interface ClusterDesired {
      only changes what is listed for an attached machine - today `storage`;
      it never attaches or detaches one. */
   machines?: MachineDesired[];
+  /* The runtime's control plane (fission-high-availability). Set when the
+     cluster is created; change later with `gcli cluster:runtime`. */
+  runtime?: {
+    highAvailability?: boolean;
+    reservedResources?: boolean;
+    systemPriority?: boolean;
+  };
 }
 
 /** The current state `cluster:apply` reads (projectClusters). */

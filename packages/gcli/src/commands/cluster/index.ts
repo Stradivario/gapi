@@ -28,6 +28,18 @@ export function registerClusterCommands(program: Command) {
       '--dedicated-lb',
       'With --virtual: give its router its own load balancer IP (billed per hour); without it lambdas are served on the platform subdomain',
     )
+    .option(
+      '--high-availability',
+      'Runtime control plane in 3 copies spread across machines (executor, router, builder, webhook, controllers)',
+    )
+    .option(
+      '--no-reserve-resources',
+      'Do not reserve CPU/memory for the runtime control plane (default: the recommended reservations)',
+    )
+    .option(
+      '--no-system-priority',
+      'Do not give the runtime control plane priority over lambda pods (default: it has it)',
+    )
     .option('--wait', 'Block until the cluster is ready (or errors)')
     .action(lazy(() => import('./create').then((m) => m.default)));
 
@@ -344,4 +356,20 @@ export function registerClusterCommands(program: Command) {
     .option('--disable', 'Remove the load balancer')
     .option('--wait', 'Block until the cluster settles')
     .action(lazy(() => import('./load-balancer').then((m) => m.default)));
+
+  target(
+    program
+      .command('cluster:runtime')
+      .description(
+        "Show or change the cluster runtime's control plane: high availability (3 copies spread across machines), reserved CPU/memory, priority over lambda pods. Only the flags given change; re-applies the runtime in the background",
+      ),
+  )
+    .option('--high-availability', '3 copies of the control plane')
+    .option('--no-high-availability', 'Back to 1 copy (router 2)')
+    .option('--reserve-resources', 'Reserve the recommended CPU/memory')
+    .option('--no-reserve-resources', 'Reserve nothing')
+    .option('--system-priority', 'Control plane outranks lambda pods')
+    .option('--no-system-priority', 'Same priority as lambda pods')
+    .option('--wait', 'Block until the cluster settles')
+    .action(lazy(() => import('./runtime').then((m) => m.default)));
 }

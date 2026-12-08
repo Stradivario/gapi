@@ -20,6 +20,11 @@ export default async (
     wait?: boolean;
     virtual?: boolean;
     dedicatedLb?: boolean;
+    highAvailability?: boolean;
+    /** commander --no-reserve-resources: default true */
+    reserveResources?: boolean;
+    /** commander --no-system-priority: default true */
+    systemPriority?: boolean;
   } & Partial<ClusterYamlSpec>,
 ) => {
   const result = await lastValueFrom(
@@ -53,6 +58,20 @@ export default async (
               singleNode: cmd.singleNode ?? data.singleNode,
               withLoadBalancer: data.loadBalancer,
               controlPlanes: data.controlPlanes,
+              // spec `runtime:`; a typed flag wins (commander gives the
+              // --no-* flags a default of true, so only false is "typed")
+              fissionOptions: {
+                highAvailability:
+                  cmd.highAvailability || data.runtime?.highAvailability,
+                reservedResources:
+                  cmd.reserveResources === false
+                    ? false
+                    : (data.runtime?.reservedResources ?? true),
+                systemPriority:
+                  cmd.systemPriority === false
+                    ? false
+                    : (data.runtime?.systemPriority ?? true),
+              },
             })
         ).pipe(map((cluster) => ({ projectId, cluster }))),
       ),
