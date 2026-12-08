@@ -40,6 +40,7 @@ const ENV_KEYS = [
   'region',
   'health',
   'logRequestId',
+  'logRequests',
 ];
 
 const names = (list: unknown) =>

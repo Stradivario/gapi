@@ -121,6 +121,7 @@ const ENV_FIELDS = [
   'region',
   'health',
   'logRequestId',
+  'logRequests',
 ];
 
 export function environmentChanges(wanted: Loose, live: Loose): Change[] {

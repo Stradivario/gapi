@@ -13,6 +13,7 @@ region
 clusterId
 clusterName
 logRequestId
+logRequests
 health {
   readiness { http tcp failAfter }
   liveness { http tcp failAfter }

@@ -3638,6 +3638,7 @@ export
     description: Request ids on log lines (LAMBFORGE_LOG_REQUEST_ID); unset = off.
   */
     logRequestId?: boolean | null;
+    logRequests?: boolean | null;
 }
 
 
