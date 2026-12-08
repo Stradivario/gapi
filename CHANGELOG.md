@@ -1,4 +1,4 @@
-## [1.8.306](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.306) (2026-12-07)
+## [1.8.307](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.307) (2026-12-08)
 
 
 ### Bug Fixes
@@ -178,6 +178,7 @@
 * **gcli:** cost optimization commands (plan 50) - lambda:resources, plugin:resources, plugin:auto-grow, project:hibernation/sleep/wake/savings, cluster:pod-placement, autoscale --replace-cheaper ([f2c7e32](https://github.com/Stradivario/gapi/commit/f2c7e327cf9c40da7c3266cdf5902577351a3c05))
 * **gcli:** domains: in lambforge.yaml - domain:apply, domain:list, applied on every deploy ([3a1173e](https://github.com/Stradivario/gapi/commit/3a1173e41b02c6a9d9108ac79c26e9b8ab3be82e))
 * **gcli:** environment crud operations added ([5c4bde8](https://github.com/Stradivario/gapi/commit/5c4bde864e328e97c21f616af5911e3ce0208edf))
+* **gcli:** environment logRequestId in fragment, export and drift [ci-skip] ([aad2ae7](https://github.com/Stradivario/gapi/commit/aad2ae768994f17f246906ea27d42f2f3b80e43a))
 * **gcli:** federation and envSecret are adopted to the cli ([244b451](https://github.com/Stradivario/gapi/commit/244b4515ae93fddbc9aace6cef917181982f9f06))
 * **gcli:** firebase-style output, deploys wait for the build ([1d689c5](https://github.com/Stradivario/gapi/commit/1d689c5e00bc29836f8db6f4b1a6b2d0f11674c6))
 * **gcli:** gcli apply - plan, confirm, then apply every lambforge.yaml ([f53fea5](https://github.com/Stradivario/gapi/commit/f53fea53fbd98972558fdd2e8abbf5feac841f1a))
