@@ -27,6 +27,7 @@ export const ClusterAutoscaleFragment = `
 enabled
 scalingProfile
 serverTypes
+anyAvailableType
 scaleUpStep
 mode
 consolidation
@@ -209,6 +210,9 @@ export interface ClusterAutoscalePolicy {
   /** pods mode (plan 50 B4): swap a worker for one cheaper machine that
       holds all its pods. Default true. */
   replaceCheaper?: boolean;
+  /** when none of serverTypes can be provisioned, any in-stock type of the
+      same architecture at least as big (default false). */
+  anyAvailableType?: boolean;
   minNodeAgeMinutes?: number;
   /** pods mode: extra node pools (replaces the list). */
   pools?: ClusterNodePool[];

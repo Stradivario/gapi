@@ -29,6 +29,8 @@ export interface AutoscaleOptions extends ClusterTargetOptions {
   consolidation?: boolean;
   /** commander: --replace-cheaper / --no-replace-cheaper */
   replaceCheaper?: boolean;
+  /** commander: --any-available-type / --no-any-available-type */
+  anyAvailableType?: boolean;
   minNodeAge?: string;
 }
 
@@ -91,6 +93,9 @@ export const toAutoscaleInput = (
   if (cmd.replaceCheaper !== undefined) {
     input.replaceCheaper = cmd.replaceCheaper;
   }
+  if (cmd.anyAvailableType !== undefined) {
+    input.anyAvailableType = cmd.anyAvailableType;
+  }
   if (cmd.serverTypes !== undefined) {
     // "" (or "none") clears the list: workers use the cluster's own type
     input.serverTypes = ['', 'none'].includes(cmd.serverTypes.trim())
@@ -102,7 +107,7 @@ export const toAutoscaleInput = (
   }
   if (!Object.keys(input).length) {
     throw new Error(
-      'Nothing to change: pass --enable/--disable and/or --mode, --consolidation/--no-consolidation, --replace-cheaper/--no-replace-cheaper, --minNodeAge, --profile, --serverTypes, --step, --min, --max, --cpuUp, --memUp, --cpuDown, --memDown, --samples, --cooldown (gcli cluster:status shows the current policy)',
+      'Nothing to change: pass --enable/--disable and/or --mode, --consolidation/--no-consolidation, --replace-cheaper/--no-replace-cheaper, --any-available-type/--no-any-available-type, --minNodeAge, --profile, --serverTypes, --step, --min, --max, --cpuUp, --memUp, --cpuDown, --memDown, --samples, --cooldown (gcli cluster:status shows the current policy)',
     );
   }
   return input;
@@ -124,6 +129,7 @@ export default async (cmd: AutoscaleOptions) => {
       mode: a.mode,
       consolidation: a.consolidation,
       replaceCheaper: a.replaceCheaper,
+      anyAvailableType: a.anyAvailableType,
       profile: a.scalingProfile,
       workerTypes: a.serverTypes?.length
         ? a.serverTypes.join(',')

@@ -311,6 +311,14 @@ export function registerClusterCommands(program: Command) {
       'pods mode: never replace a worker by a cheaper type',
     )
     .option(
+      '--any-available-type',
+      'when none of --serverTypes can be provisioned, use the cheapest available type of the same architecture at least as big',
+    )
+    .option(
+      '--no-any-available-type',
+      'only the types in --serverTypes (default)',
+    )
+    .option(
       '--minNodeAge <minutes>',
       'pods mode: never remove a worker younger than this (5-1440)',
     )
