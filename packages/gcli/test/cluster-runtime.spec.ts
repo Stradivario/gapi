@@ -10,11 +10,11 @@ jest.mock('../src/helpers', () => ({
   resolveClusterId: jest.fn(),
 }));
 
-import { parseProjectId, resolveClusterId } from '../src/helpers';
 import runtime, {
   runtimeChanges,
   toInput,
 } from '../src/commands/cluster/runtime';
+import { parseProjectId, resolveClusterId } from '../src/helpers';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 
 describe('cluster:runtime', () => {
@@ -55,7 +55,10 @@ describe('cluster:runtime', () => {
             {
               id: 'c1',
               options: {
-                fission: { archivePrunerEnabled: true, router: { replicas: 2 } },
+                fission: {
+                  archivePrunerEnabled: true,
+                  router: { replicas: 2 },
+                },
               },
             },
           ],
