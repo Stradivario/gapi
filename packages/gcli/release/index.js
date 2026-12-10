@@ -12249,7 +12249,7 @@ var require_of = __commonJS({
     exports2.of = void 0;
     var args_1 = require_args();
     var from_1 = require_from();
-    function of30() {
+    function of31() {
       var args = [];
       for (var _i = 0; _i < arguments.length; _i++) {
         args[_i] = arguments[_i];
@@ -12257,7 +12257,7 @@ var require_of = __commonJS({
       var scheduler = args_1.popScheduler(args);
       return from_1.from(args, scheduler);
     }
-    exports2.of = of30;
+    exports2.of = of31;
   }
 });
 
@@ -24420,7 +24420,7 @@ var require_auth = __commonJS({
         var b = a && (a[mf] ? "phone" : null);
         if (b && a && a[nf]) {
           K(this, "uid", a[nf]);
-          K(this, "displayName", a[of30] || null);
+          K(this, "displayName", a[of31] || null);
           var c = null;
           a[pf] && (c = new Date(a[pf]).toUTCString());
           K(this, "enrollmentTime", c);
@@ -24438,7 +24438,7 @@ var require_auth = __commonJS({
         }
         return b;
       }
-      var of30 = "displayName", pf = "enrolledAt", nf = "mfaEnrollmentId", mf = "phoneInfo";
+      var of31 = "displayName", pf = "enrolledAt", nf = "mfaEnrollmentId", mf = "phoneInfo";
       function rf(a) {
         lf.call(this, a);
         K(this, "phoneNumber", a[mf]);
@@ -27819,7 +27819,7 @@ var require_auth = __commonJS({
           var e2 = null, f3 = {};
           if (d) {
             d.uid && (f3[nf] = d.uid);
-            d.displayName && (f3[of30] = d.displayName);
+            d.displayName && (f3[of31] = d.displayName);
             d.enrollmentTime && (f3[pf] = new Date(d.enrollmentTime).toISOString());
             d.phoneNumber && (f3[mf] = d.phoneNumber);
             try {
@@ -260528,8 +260528,12 @@ var init_delete_environment = __esm({
     init_load_spec();
     delete_environment_default = (cmd) => (0, import_rxjs48.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
+        /* --name names the environment to delete and wins over any spec: it
+           was ignored before, so `environment:delete --name x` in a folder
+           with a lambforge.yaml deleted THAT file's environment instead
+           (a live shared one, 2026-12-09). Without --name the spec decides. */
         (0, import_operators33.switchMap)(
-          (projectId) => loadSpec(cmd.spec ?? "env.yaml").pipe(
+          (projectId) => cmd.name ? (0, import_rxjs48.of)({ projectId, name: cmd.name }) : loadSpec(cmd.spec ?? "env.yaml").pipe(
             (0, import_operators33.map)((data) => ({
               projectId,
               ...data?.environment ?? data
@@ -330816,7 +330820,10 @@ function registerEnvironmentCommands(program2) {
     "-cn, --clusterName <clusterName>",
     "Same as --clusterId but by the cluster's human-readable name; --clusterId wins if both are given"
   ).action(lazy(() => Promise.resolve().then(() => (init_update_environment(), update_environment_exports)).then((m2) => m2.default)));
-  program2.command("environment:delete").description("Delete environment for project").option("-p, --project <project>").option("-n, --name <name>").option("-f, --force").option("-spec, --spec <spec>").option(
+  program2.command("environment:delete").description("Delete environment for project").option("-p, --project <project>").option(
+    "-n, --name <name>",
+    "The environment to delete; without it the spec (--spec, else env.yaml) names it"
+  ).option("-f, --force").option("-spec, --spec <spec>").option(
     "-cid, --clusterId <clusterId>",
     "Disambiguates which environment to delete when --name matches more than one across different clusters"
   ).option(
@@ -331385,7 +331392,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.309" : "development";
+var version2 = true ? "1.8.310" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));

@@ -1,4 +1,4 @@
-## [1.8.309](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.309) (2026-12-08)
+## [1.8.310](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.310) (2026-12-10)
 
 
 ### Bug Fixes
@@ -64,6 +64,7 @@
 * **gcli:** deploys follow the build status and deployStatus ([d8a8e73](https://github.com/Stradivario/gapi/commit/d8a8e735a9b52e74000628a118abf6dd482c0318))
 * **gcli:** documentation fix [ci-skip] ([8fd6a46](https://github.com/Stradivario/gapi/commit/8fd6a46c8cc2b417d8edc1121ef4178b7e7e7e29))
 * **gcli:** environment update ([b1815c5](https://github.com/Stradivario/gapi/commit/b1815c599163dc8aeade8409f2941a3a3c4191db))
+* **gcli:** environment:delete honours --name instead of deleting the environment of the folder's spec ([897d4d0](https://github.com/Stradivario/gapi/commit/897d4d030f64382c2002550b3cab5bb70f1e54a5))
 * **gcli:** esbuild marked as external but installable inside dependencies ([e8d6b72](https://github.com/Stradivario/gapi/commit/e8d6b72f217123da5e2445fe8987cbeda4fd371c))
 * **gcli:** esbuild was not included into the npm package ([3e30711](https://github.com/Stradivario/gapi/commit/3e30711da0a38856ea82bf0cf60f6d2612a3c5de))
 * **gcli:** GraphQL errors print as the server's message, not the raw JSON list ([3e10b6d](https://github.com/Stradivario/gapi/commit/3e10b6d6b00094f0359c09aaac6a29d44c0d598e))
