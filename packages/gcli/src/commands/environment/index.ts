@@ -67,7 +67,10 @@ export function registerEnvironmentCommands(program: Command) {
     .command('environment:delete')
     .description('Delete environment for project')
     .option('-p, --project <project>')
-    .option('-n, --name <name>')
+    .option(
+      '-n, --name <name>',
+      'The environment to delete; without it the spec (--spec, else env.yaml) names it',
+    )
     .option('-f, --force')
     .option('-spec, --spec <spec>')
     .option(

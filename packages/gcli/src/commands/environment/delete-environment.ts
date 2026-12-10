@@ -1,4 +1,4 @@
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
 import { parseProjectId, resolveClusterId } from '~/helpers';
@@ -18,13 +18,19 @@ export default (cmd: {
 }) =>
   lastValueFrom(
     parseProjectId(cmd.project).pipe(
+      /* --name names the environment to delete and wins over any spec: it
+         was ignored before, so `environment:delete --name x` in a folder
+         with a lambforge.yaml deleted THAT file's environment instead
+         (a live shared one, 2026-12-09). Without --name the spec decides. */
       switchMap((projectId) =>
-        loadSpec(cmd.spec ?? 'env.yaml').pipe(
-          map((data) => ({
-            projectId,
-            ...(data?.environment ?? data),
-          })),
-        ),
+        cmd.name
+          ? of({ projectId, name: cmd.name })
+          : loadSpec(cmd.spec ?? 'env.yaml').pipe(
+              map((data) => ({
+                projectId,
+                ...(data?.environment ?? data),
+              })),
+            ),
       ),
       switchMap(({ projectId, name }) =>
         resolveClusterId(projectId, {
