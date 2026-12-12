@@ -95,7 +95,14 @@
         "user": { "type": "string" },
         "password": { "type": "string" },
         "region": { "type": "string" },
-        "storage": { "type": "object" },
+        "storage": {
+          "type": "object",
+          "description": "A disk for the broker's messages",
+          "properties": {
+            "enabled": { "type": "boolean", "description": "Keep messages on a disk" },
+            "size": { "type": "string", "enum": ["X_SMALL", "SMALL", "MEDIUM", "LARGE", "X_LARGE"], "description": "Disk size" }
+          }
+        },
         "clusterId": { "type": "string" }
       }
     },
