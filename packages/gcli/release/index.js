@@ -257423,8 +257423,8 @@ var init_cluster_change = __esm({
     init_helpers();
     init_log();
     init_poll_until_ready();
-    resolveClusterTarget = async (cmd) => (0, import_rxjs19.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+    resolveClusterTarget = async (cmd, options = {}) => (0, import_rxjs19.lastValueFrom)(
+      (options.change ? projectIdForChange(cmd.project) : parseProjectId(cmd.project)).pipe(
         (0, import_operators16.switchMap)(
           (projectId) => resolveClusterId(projectId, {
             clusterId: cmd.cluster,
@@ -257850,7 +257850,7 @@ var init_node_storage = __esm({
       if (!Number.isFinite(minutes) || minutes < 1 || minutes > 120) {
         throw new Error("--timeout is in minutes, 1 to 120");
       }
-      const { clusterId } = await resolveClusterTarget(cmd);
+      const { clusterId } = await resolveClusterTarget(cmd, { change: true });
       const node = await (0, import_rxjs20.lastValueFrom)(
         GraphqlClienAPI.setClusterNodeStorage(clusterId, name2, !cmd.off)
       );
@@ -258621,7 +258621,7 @@ var init_attach2 = __esm({
     });
     attach_default = async (cmd) => {
       const opts = parseAttachOptions(cmd);
-      const { clusterId } = await resolveClusterTarget(cmd);
+      const { clusterId } = await resolveClusterTarget(cmd, { change: true });
       const info = await (0, import_rxjs26.lastValueFrom)(
         GraphqlClienAPI.clusterAttachInfo(clusterId)
       );
@@ -258794,7 +258794,7 @@ var init_pause = __esm({
       if (!name2) {
         throw new Error("--name is required (see gcli cluster:nodes)");
       }
-      const { clusterId } = await resolveClusterTarget(cmd);
+      const { clusterId } = await resolveClusterTarget(cmd, { change: true });
       const node = await (0, import_rxjs28.lastValueFrom)(
         GraphqlClienAPI.setClusterNodePaused(clusterId, name2, paused)
       );
@@ -258840,7 +258840,7 @@ var init_reset_machine = __esm({
           "--node-ip is required: the machine's address on your network"
         );
       }
-      const { clusterId } = await resolveClusterTarget(cmd);
+      const { clusterId } = await resolveClusterTarget(cmd, { change: true });
       const node = (await (0, import_rxjs29.lastValueFrom)(GraphqlClienAPI.clusterNodes(clusterId, true))).find((n) => n.name === name2);
       if (node?.source === "hetzner") {
         throw new Error(
@@ -258980,7 +258980,7 @@ var init_detach = __esm({
       if (!name2) {
         throw new Error("--name is required (see gcli cluster:nodes)");
       }
-      const { clusterId } = await resolveClusterTarget(cmd);
+      const { clusterId } = await resolveClusterTarget(cmd, { change: true });
       if (!cmd.yes) {
         const answer = await new Promise((resolve6) => {
           const rl = (0, import_readline3.createInterface)({
@@ -259174,7 +259174,9 @@ var init_scale = __esm({
     init_cluster_change();
     scale_default = async (cmd) => {
       const workers = parseIntOption("workers", cmd.workers, 1, 10);
-      const { projectId, clusterId } = await resolveClusterTarget(cmd);
+      const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+        change: true
+      });
       return runClusterChange(
         "scaleProjectCluster",
         projectId,
@@ -259202,7 +259204,9 @@ var init_scale_control_planes = __esm({
           "--count must be 1, 3 or 5 (an odd number keeps etcd quorum)"
         );
       }
-      const { projectId, clusterId } = await resolveClusterTarget(cmd);
+      const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+        change: true
+      });
       return runClusterChange(
         "scaleControlPlanesProjectCluster",
         projectId,
@@ -259298,7 +259302,9 @@ var init_autoscale = __esm({
     };
     autoscale_default = async (cmd) => {
       const input = toAutoscaleInput(cmd);
-      const { projectId, clusterId } = await resolveClusterTarget(cmd);
+      const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+        change: true
+      });
       const cluster = await (0, import_rxjs35.lastValueFrom)(
         GraphqlClienAPI.updateProjectClusterAutoscale(projectId, clusterId, input)
       );
@@ -259393,7 +259399,9 @@ var init_multi_node = __esm({
     init_cluster_change();
     multi_node_default = async (cmd) => {
       const workers = parseIntOption("workers", cmd.workers, 1, 10);
-      const { projectId, clusterId } = await resolveClusterTarget(cmd);
+      const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+        change: true
+      });
       return runClusterChange(
         "migrateToMultiNodeProjectCluster",
         projectId,
@@ -259419,7 +259427,9 @@ var init_single_node = __esm({
     init_gql_client();
     init_cluster_change();
     single_node_default = async (cmd) => {
-      const { projectId, clusterId } = await resolveClusterTarget(cmd);
+      const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+        change: true
+      });
       return runClusterChange(
         "revertToSingleNodeProjectCluster",
         projectId,
@@ -259444,7 +259454,9 @@ var init_load_balancer = __esm({
       if (!!cmd.enable === !!cmd.disable) {
         throw new Error("Pass exactly one of --enable or --disable");
       }
-      const { projectId, clusterId } = await resolveClusterTarget(cmd);
+      const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+        change: true
+      });
       return runClusterChange(
         cmd.enable ? "enableLoadBalancerProjectCluster" : "disableLoadBalancerProjectCluster",
         projectId,
@@ -259524,8 +259536,10 @@ tenantcontroller { ${RESOURCES} }
       return changes;
     };
     runtime_default = async (cmd) => {
-      const { projectId, clusterId } = await resolveClusterTarget(cmd);
       const changes = runtimeChanges(cmd);
+      const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+        change: Object.keys(changes).length > 0
+      });
       const current$ = GraphqlClienAPI.query({
         query: `query projectClusterRuntime($projectId: String!) {
       projectClusters(projectId: $projectId) { id options { fission { ${OPTIONS_FRAGMENT} } } }
@@ -331530,7 +331544,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.311" : "development";
+var version2 = true ? "1.8.312" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
