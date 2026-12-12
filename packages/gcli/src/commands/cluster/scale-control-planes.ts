@@ -16,7 +16,9 @@ export default async (
       '--count must be 1, 3 or 5 (an odd number keeps etcd quorum)',
     );
   }
-  const { projectId, clusterId } = await resolveClusterTarget(cmd);
+  const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+    change: true,
+  });
   return runClusterChange(
     'scaleControlPlanesProjectCluster',
     projectId,

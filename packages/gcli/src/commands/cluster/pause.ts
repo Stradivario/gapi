@@ -18,7 +18,7 @@ const setPaused = (paused: boolean) => async (cmd: PauseOptions) => {
   if (!name) {
     throw new Error('--name is required (see gcli cluster:nodes)');
   }
-  const { clusterId } = await resolveClusterTarget(cmd);
+  const { clusterId } = await resolveClusterTarget(cmd, { change: true });
   const node = await lastValueFrom(
     GraphqlClienAPI.setClusterNodePaused(clusterId, name, paused),
   );

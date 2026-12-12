@@ -31,7 +31,12 @@ logs. Commands that **change** something call `projectForChange` /
 create/update/delete, cron and mq triggers, `domain:apply`, plugin
 install/uninstall, rabbitmq create/delete/declare-queue,
 cluster create/apply/teardown and `repo:apply`, which reads the pin from the
-repository root. They also:
+repository root. The cluster commands that go through
+`resolveClusterTarget(cmd, { change: true })` are covered as well: scale,
+scale:control-planes, autoscale, single-node, multi-node, load-balancer,
+attach, detach, pause, reset-machine, node-storage, and runtime when it is
+given changes. The cluster reads (nodes, plan, health, scale-events,
+talosconfig, pod-placement) only resolve the project. They also:
 
 - **stop** when `--project` is not the folder's project;
 - **stop** when the folder's `project.name` is not the real project's name.
@@ -82,8 +87,6 @@ anything: the API answers `missing-lambda`.
 
 ## Known limits
 
-- `agent:*`, `sleep-schedule:*`, `workflow:*` and the cluster commands
-  behind `resolveClusterTarget` follow the new order but do not check for
-  conflicts yet. The cluster commands are left out because the same helper
-  also serves reads.
+- `agent:*`, `sleep-schedule:*` and `workflow:*` follow the new order but
+  do not check for conflicts yet.
 - `lambda:new` is still a stub, so nothing writes `project:` for you yet.

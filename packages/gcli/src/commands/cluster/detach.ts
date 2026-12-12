@@ -19,7 +19,7 @@ export default async (
   if (!name) {
     throw new Error('--name is required (see gcli cluster:nodes)');
   }
-  const { clusterId } = await resolveClusterTarget(cmd);
+  const { clusterId } = await resolveClusterTarget(cmd, { change: true });
   if (!cmd.yes) {
     const answer = await new Promise<string>((resolve) => {
       const rl = createInterface({

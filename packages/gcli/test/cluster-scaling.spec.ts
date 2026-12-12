@@ -13,6 +13,7 @@ jest.mock('../src/services/gql-client', () => ({
 
 jest.mock('../src/helpers', () => ({
   parseProjectId: jest.fn(),
+  projectIdForChange: jest.fn(),
   resolveClusterId: jest.fn(),
 }));
 
@@ -24,7 +25,11 @@ import loadBalancer from '../src/commands/cluster/load-balancer';
 import scale from '../src/commands/cluster/scale';
 import scaleControlPlanes from '../src/commands/cluster/scale-control-planes';
 import { overviewRow } from '../src/commands/cluster/status';
-import { parseProjectId, resolveClusterId } from '../src/helpers';
+import {
+  parseProjectId,
+  projectIdForChange,
+  resolveClusterId,
+} from '../src/helpers';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 
 const api = GraphqlClienAPI as unknown as Record<string, jest.Mock>;
@@ -41,6 +46,7 @@ describe('[cluster scaling commands]', () => {
   beforeEach(() => {
     Object.values(api).forEach((m) => m.mockReset());
     (parseProjectId as jest.Mock).mockReturnValue(of('proj-1'));
+    (projectIdForChange as jest.Mock).mockReturnValue(of('proj-1'));
     (resolveClusterId as jest.Mock).mockReturnValue(of('c1'));
     jest.spyOn(console, 'table').mockImplementation(() => undefined);
     jest.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -127,6 +133,8 @@ describe('[cluster scaling commands]', () => {
   });
 
   it('cluster:scale calls scaleProjectCluster with the resolved cluster', async () => {
+    (parseProjectId as jest.Mock).mockClear();
+    (projectIdForChange as jest.Mock).mockClear();
     api.scaleProjectCluster.mockReturnValue(of(settled()));
     const result = await scale({ clusterName: 'prod', workers: '3' });
     expect(resolveClusterId).toHaveBeenCalledWith('proj-1', {
@@ -135,6 +143,9 @@ describe('[cluster scaling commands]', () => {
     });
     expect(api.scaleProjectCluster).toHaveBeenCalledWith('proj-1', 'c1', 3);
     expect(result.status).toBe('scaling');
+    // a change goes through the project guard (feature project-guard)
+    expect(projectIdForChange).toHaveBeenCalled();
+    expect(parseProjectId).not.toHaveBeenCalled();
   });
 
   it('cluster:scale validates before calling the API', async () => {

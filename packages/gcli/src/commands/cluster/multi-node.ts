@@ -13,7 +13,9 @@ export default async (
   cmd: ClusterTargetOptions & { workers?: string; wait?: boolean },
 ) => {
   const workers = parseIntOption('workers', cmd.workers, 1, 10);
-  const { projectId, clusterId } = await resolveClusterTarget(cmd);
+  const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+    change: true,
+  });
   return runClusterChange(
     'migrateToMultiNodeProjectCluster',
     projectId,

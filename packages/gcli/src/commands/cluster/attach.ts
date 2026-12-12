@@ -40,7 +40,7 @@ const ask = (question: string) =>
  */
 export default async (cmd: AttachOptions) => {
   const opts = parseAttachOptions(cmd);
-  const { clusterId } = await resolveClusterTarget(cmd);
+  const { clusterId } = await resolveClusterTarget(cmd, { change: true });
 
   const info = await lastValueFrom(
     GraphqlClienAPI.clusterAttachInfo(clusterId),

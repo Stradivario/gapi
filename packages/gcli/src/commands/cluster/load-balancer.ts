@@ -17,7 +17,9 @@ export default async (
   if (!!cmd.enable === !!cmd.disable) {
     throw new Error('Pass exactly one of --enable or --disable');
   }
-  const { projectId, clusterId } = await resolveClusterTarget(cmd);
+  const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+    change: true,
+  });
   return runClusterChange(
     cmd.enable
       ? 'enableLoadBalancerProjectCluster'

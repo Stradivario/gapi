@@ -121,7 +121,9 @@ export const toAutoscaleInput = (
 /** gcli cluster:autoscale --cluster <id> [--enable|--disable] [--min n] ... */
 export default async (cmd: AutoscaleOptions) => {
   const input = toAutoscaleInput(cmd);
-  const { projectId, clusterId } = await resolveClusterTarget(cmd);
+  const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+    change: true,
+  });
   const cluster = await lastValueFrom(
     GraphqlClienAPI.updateProjectClusterAutoscale(projectId, clusterId, input),
   );

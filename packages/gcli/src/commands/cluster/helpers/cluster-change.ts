@@ -1,7 +1,11 @@
 import { lastValueFrom, Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
-import { parseProjectId, resolveClusterId } from '~/helpers';
+import {
+  parseProjectId,
+  projectIdForChange,
+  resolveClusterId,
+} from '~/helpers';
 import { Logger } from '~/services/log';
 
 import { ClusterChange } from '../types';
@@ -14,10 +18,19 @@ export interface ClusterTargetOptions {
 }
 
 /** projectId + clusterId from --project/--cluster/--clusterName (a cluster
-    is required: these commands always act on one cluster). */
-export const resolveClusterTarget = async (cmd: ClusterTargetOptions) =>
+    is required: these commands always act on one cluster). `change`: the
+    command changes the cluster, so the project guard applies - it prints the
+    project and stops on a project that is not the folder's (feature
+    project-guard); reads only resolve the project. */
+export const resolveClusterTarget = async (
+  cmd: ClusterTargetOptions,
+  options: { change?: boolean } = {},
+) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    (options.change
+      ? projectIdForChange(cmd.project)
+      : parseProjectId(cmd.project)
+    ).pipe(
       switchMap((projectId) =>
         resolveClusterId(projectId, {
           clusterId: cmd.cluster,

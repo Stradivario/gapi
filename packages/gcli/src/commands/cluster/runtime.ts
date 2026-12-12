@@ -81,8 +81,10 @@ export const runtimeChanges = (cmd: RuntimeOptions): Options => {
 };
 
 export default async (cmd: RuntimeOptions) => {
-  const { projectId, clusterId } = await resolveClusterTarget(cmd);
   const changes = runtimeChanges(cmd);
+  const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+    change: Object.keys(changes).length > 0,
+  });
   const current$ = GraphqlClienAPI.query<{
     projectClusters: { id: string; options?: { fission?: Options } }[];
   }>({

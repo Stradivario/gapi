@@ -70,7 +70,7 @@ export default async (
   if (!Number.isFinite(minutes) || minutes < 1 || minutes > 120) {
     throw new Error('--timeout is in minutes, 1 to 120');
   }
-  const { clusterId } = await resolveClusterTarget(cmd);
+  const { clusterId } = await resolveClusterTarget(cmd, { change: true });
   const node = await lastValueFrom(
     GraphqlClienAPI.setClusterNodeStorage(clusterId, name, !cmd.off),
   );

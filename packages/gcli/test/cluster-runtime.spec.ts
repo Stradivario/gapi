@@ -7,6 +7,7 @@ jest.mock('../src/services/gql-client', () => ({
 }));
 jest.mock('../src/helpers', () => ({
   parseProjectId: jest.fn(),
+  projectIdForChange: jest.fn(),
   resolveClusterId: jest.fn(),
 }));
 
@@ -14,12 +15,17 @@ import runtime, {
   runtimeChanges,
   toInput,
 } from '../src/commands/cluster/runtime';
-import { parseProjectId, resolveClusterId } from '../src/helpers';
+import {
+  parseProjectId,
+  projectIdForChange,
+  resolveClusterId,
+} from '../src/helpers';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 
 describe('cluster:runtime', () => {
   beforeEach(() => {
     (parseProjectId as jest.Mock).mockReturnValue(of('p1'));
+    (projectIdForChange as jest.Mock).mockReturnValue(of('p1'));
     (resolveClusterId as jest.Mock).mockReturnValue(of('c1'));
   });
 

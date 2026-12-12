@@ -9,7 +9,9 @@ import {
 /** gcli cluster:single-node --cluster <id> [--wait]
     Multi-node -> single node (removes the worker nodes). */
 export default async (cmd: ClusterTargetOptions & { wait?: boolean }) => {
-  const { projectId, clusterId } = await resolveClusterTarget(cmd);
+  const { projectId, clusterId } = await resolveClusterTarget(cmd, {
+    change: true,
+  });
   return runClusterChange(
     'revertToSingleNodeProjectCluster',
     projectId,

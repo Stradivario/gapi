@@ -45,7 +45,7 @@ export default async (cmd: ResetOptions) => {
       "--node-ip is required: the machine's address on your network",
     );
   }
-  const { clusterId } = await resolveClusterTarget(cmd);
+  const { clusterId } = await resolveClusterTarget(cmd, { change: true });
 
   const node = (
     await lastValueFrom(GraphqlClienAPI.clusterNodes(clusterId, true))
