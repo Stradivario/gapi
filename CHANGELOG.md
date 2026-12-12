@@ -1,4 +1,4 @@
-## [1.8.312](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.312) (2026-12-12)
+## [1.8.313](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.313) (2026-12-12)
 
 
 ### Bug Fixes
@@ -195,6 +195,7 @@
 * **gcli:** options.bundler.isolated - bundle only from the package's own node_modules ([afe5ac5](https://github.com/Stradivario/gapi/commit/afe5ac56ec3952386a96e0c2576778d2c932a6ad))
 * **gcli:** project guard - the project comes from lambforge.yaml before project:use; changing commands stop on another project (--force-project) ([cf8c06a](https://github.com/Stradivario/gapi/commit/cf8c06ab9041c0591d1514ff9094681998c180c8))
 * **gcli:** project guard for cluster commands that change a cluster ([fa7a28e](https://github.com/Stradivario/gapi/commit/fa7a28e552dfa57400b2cface707f6651ecbeee8))
+* **gcli:** project guard on every command that changes a project (agents, sleep schedules, workflows, resources, workspace:start) ([2f14281](https://github.com/Stradivario/gapi/commit/2f1428193912189314b5b1fae1ab2cf24606fabe))
 * **gcli:** queue:declare, mq-trigger:apply and queues / triggers.mq in lambforge.yaml ([cf567e0](https://github.com/Stradivario/gapi/commit/cf567e021b296dc60d7c6e31967a98c9dd0a10d5))
 * **gcli:** readme.md added correct link [ci-skip] ([ff79521](https://github.com/Stradivario/gapi/commit/ff7952137b93a50e57ca51f15d3dbd71565c348d))
 * **gcli:** removed archiver as default export ([7ea3f62](https://github.com/Stradivario/gapi/commit/7ea3f6265dc58dc1f37d9177b1c8dd7ca2c91551))

@@ -12269,7 +12269,7 @@ var require_throwError = __commonJS({
     exports2.throwError = void 0;
     var Observable_1 = require_Observable();
     var isFunction_1 = require_isFunction();
-    function throwError15(errorOrErrorFactory, scheduler) {
+    function throwError16(errorOrErrorFactory, scheduler) {
       var errorFactory = isFunction_1.isFunction(errorOrErrorFactory) ? errorOrErrorFactory : function() {
         return errorOrErrorFactory;
       };
@@ -12280,7 +12280,7 @@ var require_throwError = __commonJS({
         return scheduler.schedule(init, 0, subscriber);
       } : init);
     }
-    exports2.throwError = throwError15;
+    exports2.throwError = throwError16;
   }
 });
 
@@ -14277,13 +14277,13 @@ var require_catchError = __commonJS({
     var innerFrom_1 = require_innerFrom();
     var OperatorSubscriber_1 = require_OperatorSubscriber();
     var lift_1 = require_lift();
-    function catchError23(selector) {
+    function catchError24(selector) {
       return lift_1.operate(function(source, subscriber) {
         var innerSub = null;
         var syncUnsub = false;
         var handledResult;
         innerSub = source.subscribe(OperatorSubscriber_1.createOperatorSubscriber(subscriber, void 0, void 0, function(err) {
-          handledResult = innerFrom_1.innerFrom(selector(err, catchError23(selector)(source)));
+          handledResult = innerFrom_1.innerFrom(selector(err, catchError24(selector)(source)));
           if (innerSub) {
             innerSub.unsubscribe();
             innerSub = null;
@@ -14299,7 +14299,7 @@ var require_catchError = __commonJS({
         }
       });
     }
-    exports2.catchError = catchError23;
+    exports2.catchError = catchError24;
   }
 });
 
@@ -41651,8 +41651,8 @@ function resolveProject(projectId, startDir = process.cwd()) {
     )
   );
 }
-function parseProjectId(projectId) {
-  return resolveProject(projectId).pipe((0, import_operators3.map)((picked) => picked.id));
+function parseProjectId(projectId, startDir = process.cwd()) {
+  return resolveProject(projectId, startDir).pipe((0, import_operators3.map)((picked) => picked.id));
 }
 function projectForChange(projectId, startDir = process.cwd()) {
   return resolveProject(projectId, startDir).pipe(
@@ -41981,7 +41981,7 @@ var init_agents = __esm({
       )
     );
     create = (cmd) => (0, import_rxjs6.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators6.switchMap)(
           (projectId) => withInputs(projectId, cmd, ({ instructions, mcpLambdaId }) => {
             if (!cmd.name || !cmd.type || instructions === void 0) {
@@ -42014,7 +42014,7 @@ var init_agents = __esm({
       )
     );
     update = (ref, cmd) => (0, import_rxjs6.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators6.switchMap)(
           (projectId) => findAgent$(projectId, ref).pipe(
             (0, import_operators6.switchMap)(
@@ -42049,7 +42049,7 @@ var init_agents = __esm({
       )
     );
     remove = (ref, cmd) => (0, import_rxjs6.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators6.switchMap)((projectId) => findAgent$(projectId, ref)),
         (0, import_operators6.switchMap)(
           (agent) => AgentsApi.remove(agent.id).pipe(
@@ -42061,7 +42061,7 @@ var init_agents = __esm({
     publish = (ref, cmd, publishedFlag = true) => {
       const published = publishedFlag !== false;
       return (0, import_rxjs6.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        projectIdForChange(cmd.project).pipe(
           (0, import_operators6.switchMap)((projectId) => findAgent$(projectId, ref)),
           (0, import_operators6.switchMap)(
             (agent) => AgentsApi.embed(
@@ -42286,7 +42286,7 @@ var init_skills = __esm({
       )
     );
     createSkill = (cmd) => (0, import_rxjs7.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators7.switchMap)(
           (projectId) => payload$(cmd).pipe(
             (0, import_operators7.switchMap)((skill) => {
@@ -42312,7 +42312,7 @@ var init_skills = __esm({
       )
     );
     updateSkill = (ref, cmd) => (0, import_rxjs7.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators7.switchMap)((projectId) => findSkill$(projectId, ref)),
         (0, import_operators7.switchMap)(
           (existing) => payload$(cmd).pipe(
@@ -42339,7 +42339,7 @@ var init_skills = __esm({
       )
     );
     removeSkill = (ref, cmd) => (0, import_rxjs7.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators7.switchMap)((projectId) => findSkill$(projectId, ref)),
         (0, import_operators7.switchMap)(
           (skill) => AgentsApi.removeSkill(skill.id).pipe(
@@ -42354,7 +42354,7 @@ var init_skills = __esm({
       )
     );
     setAgentSkills = (agentRef, cmd) => (0, import_rxjs7.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators7.switchMap)(
           (projectId) => findAgent$(projectId, agentRef).pipe(
             (0, import_operators7.switchMap)(
@@ -42401,7 +42401,7 @@ var init_skills = __esm({
       (0, import_operators7.map)((list3) => list3.filter((f3) => !!f3))
     );
     pushSkills = (paths, cmd) => (0, import_rxjs7.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators7.switchMap)(
           (projectId) => (0, import_rxjs7.from)(paths).pipe(
             (0, import_operators7.concatMap)((p) => skillFiles$(p)),
@@ -42772,7 +42772,7 @@ var init_knowledge = __esm({
       )
     );
     createCollection = (cmd) => (0, import_rxjs8.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators8.switchMap)((projectId) => {
           if (!cmd.title && !cmd.name) {
             throw new Error("agent:knowledge:create needs --title or --name");
@@ -42796,7 +42796,7 @@ var init_knowledge = __esm({
       )
     );
     deleteCollection = (name2, cmd) => (0, import_rxjs8.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators8.switchMap)((projectId) => AgentsApi.deleteCollection(projectId, name2)),
         (0, import_operators8.tap)(
           (removed) => removed ? ui.success(
@@ -42825,7 +42825,7 @@ var init_knowledge = __esm({
       )
     );
     pushKnowledge = (collection, paths, cmd) => (0, import_rxjs8.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators8.switchMap)(
           (projectId) => knowledgeFiles$(paths).pipe(
             (0, import_operators8.switchMap)((files) => {
@@ -42928,7 +42928,7 @@ var init_knowledge = __esm({
       )
     );
     setAgentKnowledge = (agentRef, cmd) => (0, import_rxjs8.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      projectIdForChange(cmd.project).pipe(
         (0, import_operators8.switchMap)((projectId) => findAgent$(projectId, agentRef)),
         (0, import_operators8.switchMap)(
           (agent) => AgentsApi.setAgentKnowledge(agent.id, cmd.collection ?? []).pipe(
@@ -43017,7 +43017,7 @@ var init_keys = __esm({
         );
       }
       return (0, import_rxjs9.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        projectIdForChange(cmd.project).pipe(
           (0, import_operators9.switchMap)(
             (projectId) => AgentsApi.createKey({
               projectId,
@@ -43077,7 +43077,7 @@ var init_keys = __esm({
       ]);
       const needsKey = !cmd.scope?.length && !!(cmd.addScope?.length || cmd.removeScope?.length) || !cmd.agent?.length && !cmd.allAgents && !!(cmd.addAgent?.length || cmd.removeAgent?.length);
       const needsAgents = agentChanges && !cmd.allAgents;
-      const project$ = parseProjectId(cmd.project);
+      const project$ = projectIdForChange(cmd.project);
       const key$ = needsKey ? project$.pipe(
         (0, import_operators9.switchMap)((projectId) => AgentsApi.keys(projectId)),
         (0, import_operators9.map)((keys) => {
@@ -259886,7 +259886,7 @@ var init_lambda_resources = __esm({
       }
       const days = cmd.days ? Number(cmd.days) : void 0;
       return (0, import_rxjs38.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        (cmd.auto || cmd.fixed ? projectIdForChange(cmd.project) : parseProjectId(cmd.project)).pipe(
           (0, import_operators23.switchMap)(
             (projectId) => CostAPI.lambdaRecommendations(projectId, days).pipe(
               (0, import_operators23.map)(
@@ -259962,7 +259962,7 @@ var init_plugin_resources = __esm({
       if (cmd.apply && !cmd.name) throw new Error("--apply needs --name <plugin>");
       const days = cmd.days ? Number(cmd.days) : void 0;
       return (0, import_rxjs39.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        (cmd.apply ? projectIdForChange(cmd.project) : parseProjectId(cmd.project)).pipe(
           (0, import_operators24.switchMap)(
             (projectId) => CostAPI.pluginRecommendations(projectId, days).pipe(
               (0, import_operators24.map)(
@@ -260020,7 +260020,7 @@ var init_plugin_resources = __esm({
     autoGrow = (plugin, cmd) => {
       if (!!cmd.on === !!cmd.off) throw new Error("Pass --on or --off");
       return (0, import_rxjs39.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        projectIdForChange(cmd.project).pipe(
           (0, import_operators24.switchMap)(
             (projectId) => CostAPI.updatePluginSettings(projectId, plugin, cmd.clusterId, {
               autoGrowStorage: !!cmd.on
@@ -260067,7 +260067,7 @@ var init_sleep_schedule = __esm({
     set = (name2, cmd) => {
       const input = toSleepScheduleInput(name2, cmd);
       return (0, import_rxjs40.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        projectIdForChange(cmd.project).pipe(
           (0, import_operators25.switchMap)((projectId) => CostAPI.saveSleepSchedule(projectId, input)),
           (0, import_operators25.tap)((s2) => {
             if (!cmd.json) ui.success(`${s2.name} saved`, SCOPE);
@@ -260079,7 +260079,7 @@ var init_sleep_schedule = __esm({
     remove2 = (name2, cmd) => {
       const scheduleName = checkScheduleName(name2);
       return (0, import_rxjs40.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        projectIdForChange(cmd.project).pipe(
           (0, import_operators25.switchMap)(
             (projectId) => CostAPI.deleteSleepSchedule(projectId, scheduleName)
           ),
@@ -260092,7 +260092,7 @@ var init_sleep_schedule = __esm({
     sleepNow = (name2, cmd) => {
       const scheduleName = checkScheduleName(name2);
       return (0, import_rxjs40.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        projectIdForChange(cmd.project).pipe(
           (0, import_operators25.switchMap)(
             (projectId) => CostAPI.sleepScheduleNow(projectId, scheduleName)
           ),
@@ -260110,7 +260110,7 @@ var init_sleep_schedule = __esm({
     wakeNow = (name2, cmd) => {
       const scheduleName = checkScheduleName(name2);
       return (0, import_rxjs40.lastValueFrom)(
-        parseProjectId(cmd.project).pipe(
+        projectIdForChange(cmd.project).pipe(
           (0, import_operators25.switchMap)(
             (projectId) => CostAPI.wakeScheduleNow(projectId, scheduleName)
           ),
@@ -325508,7 +325508,7 @@ var init_plan4 = __esm({
       )
     });
     plan_default2 = (path2, cmd) => (0, import_rxjs71.lastValueFrom)(
-      parseProjectId(cmd.project).pipe(
+      parseProjectId(cmd.project, repoRoot(path2 ?? process.cwd())).pipe(
         (0, import_operators56.switchMap)((projectId) => {
           const units = discover(repoRoot(path2 ?? process.cwd())).filter(
             (u) => !u.error
@@ -328064,7 +328064,9 @@ var init_helpers4 = __esm({
         })
       );
     };
-    withProject = (project, fn) => (0, import_rxjs86.lastValueFrom)(parseProjectId(project).pipe((0, import_operators68.switchMap)(fn)));
+    withProject = (project, fn, options = {}) => (0, import_rxjs86.lastValueFrom)(
+      (options.change ? projectIdForChange(project) : parseProjectId(project)).pipe((0, import_operators68.switchMap)(fn))
+    );
     readWorkflowFile = (path2) => {
       if (!path2) {
         throw new Error("--file is required (a workflow YAML or JSON file)");
@@ -328225,7 +328227,8 @@ var init_apply5 = __esm({
             description: cmd.description ?? file2.description
           })
         )
-      )
+      ),
+      { change: true }
     );
   }
 });
@@ -328356,7 +328359,8 @@ var init_delete5 = __esm({
       (projectId) => resolveWorkflow(projectId, cmd.name).pipe(
         (0, import_operators74.switchMap)((w) => GraphqlClienAPI.deleteWorkflow(projectId, w.id)),
         (0, import_operators74.tap)((w) => Logger.info(`Deleted workflow ${w.name} and its runs`))
-      )
+      ),
+      { change: true }
     );
   }
 });
@@ -328398,7 +328402,8 @@ var init_run = __esm({
             )
           )
         )
-      )
+      ),
+      { change: true }
     );
   }
 });
@@ -328541,17 +328546,21 @@ var init_cancel = __esm({
     init_gql_client();
     init_log();
     init_helpers4();
-    cancel_default = (cmd) => withProject(cmd.project, (projectId) => {
-      if (!cmd.run) {
-        throw new Error("--run is required (see workflow:runs)");
-      }
-      return resolveWorkflow(projectId, cmd.name).pipe(
-        (0, import_operators78.switchMap)(
-          (w) => GraphqlClienAPI.cancelWorkflowRun(projectId, w.id, cmd.run)
-        ),
-        (0, import_operators78.tap)((run2) => Logger.info(`Run ${run2.name}: ${run2.phase}`))
-      );
-    });
+    cancel_default = (cmd) => withProject(
+      cmd.project,
+      (projectId) => {
+        if (!cmd.run) {
+          throw new Error("--run is required (see workflow:runs)");
+        }
+        return resolveWorkflow(projectId, cmd.name).pipe(
+          (0, import_operators78.switchMap)(
+            (w) => GraphqlClienAPI.cancelWorkflowRun(projectId, w.id, cmd.run)
+          ),
+          (0, import_operators78.tap)((run2) => Logger.info(`Run ${run2.name}: ${run2.phase}`))
+        );
+      },
+      { change: true }
+    );
   }
 });
 
@@ -328597,7 +328606,8 @@ var init_trigger_add = __esm({
             }
           }
         })
-      )
+      ),
+      { change: true }
     );
   }
 });
@@ -328655,7 +328665,8 @@ var init_trigger_remove = __esm({
             `Trigger removed from ${w.name} (${w.triggers?.length ?? 0} left)`
           )
         )
-      )
+      ),
+      { change: true }
     );
   }
 });
@@ -330316,12 +330327,13 @@ __export(start_exports4, {
   WORKSPACE_VERSION: () => WORKSPACE_VERSION,
   default: () => start_default2
 });
-var import_promises15, import_path14, import_rxjs94, WORKSPACE_VERSION, csv, resolveWorkspace, start_default2;
+var import_promises15, import_path14, import_rxjs94, import_operators84, WORKSPACE_VERSION, csv, resolveWorkspace, start_default2;
 var init_start4 = __esm({
   "src/commands/workspace/start.ts"() {
     import_promises15 = require("fs/promises");
     import_path14 = require("path");
     import_rxjs94 = __toESM(require_cjs());
+    import_operators84 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
@@ -330352,12 +330364,16 @@ var init_start4 = __esm({
       if (saved && (!cmd.project || cmd.project === saved.projectId)) {
         return saved;
       }
-      const projectId = await (0, import_rxjs94.lastValueFrom)(parseProjectId(cmd.project)).catch(
-        () => {
-          throw new Error(
-            "No project selected. Pass --project <projectId> or run `gcli project:use <projectId>` first."
-          );
-        }
+      const projectId = await (0, import_rxjs94.lastValueFrom)(
+        projectIdForChange(cmd.project, root).pipe(
+          (0, import_operators84.catchError)(
+            (e2) => (0, import_rxjs94.throwError)(
+              () => e2 === "no-id-provided" || e2 === "not-valid-id" ? new Error(
+                "No project selected. Pass --project <projectId>, put `project: { id, name }` in lambforge.yaml or run `gcli project:use <projectId>` first."
+              ) : e2
+            )
+          )
+        )
       );
       const name2 = cmd.name || (0, import_path14.basename)(root);
       Logger.info(`Registering ${root} as local workspace "${name2}"...`);
@@ -331544,7 +331560,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.312" : "development";
+var version2 = true ? "1.8.313" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
