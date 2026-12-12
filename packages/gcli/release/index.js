@@ -324807,7 +324807,14 @@ var init_lambforge_schema = __esm({
           user: { type: "string" },
           password: { type: "string" },
           region: { type: "string" },
-          storage: { type: "object" },
+          storage: {
+            type: "object",
+            description: "A disk for the broker's messages",
+            properties: {
+              enabled: { type: "boolean", description: "Keep messages on a disk" },
+              size: { type: "string", enum: ["X_SMALL", "SMALL", "MEDIUM", "LARGE", "X_LARGE"], description: "Disk size" }
+            }
+          },
           clusterId: { type: "string" }
         }
       },
@@ -331560,7 +331567,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.313" : "development";
+var version2 = true ? "1.8.314" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));

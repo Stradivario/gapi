@@ -1,4 +1,4 @@
-## [1.8.313](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.313) (2026-12-12)
+## [1.8.314](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.314) (2026-12-12)
 
 
 ### Bug Fixes
@@ -86,6 +86,7 @@
 * **gcli:** reverted back logic for gcli ([7591194](https://github.com/Stradivario/gapi/commit/759119401dc43665ba45f6b3cc19f09439692995))
 * **gcli:** reverted logic without options request ([f37f092](https://github.com/Stradivario/gapi/commit/f37f0922eaec5c060b80064a508ab12c3da3d48f))
 * **gcli:** runner reports each model's loaded context window ([7176790](https://github.com/Stradivario/gapi/commit/7176790c900f94768eb2d65e395bcf3fd83456b0))
+* **gcli:** schema describes rabbitmq.storage ([2eada97](https://github.com/Stradivario/gapi/commit/2eada977ac6d4ff403a501f793fd84f24c096185))
 * **gcli:** spread operator was breaking plugin initialization ([f2e6745](https://github.com/Stradivario/gapi/commit/f2e674513a29b9c13fdfe79fe8aba2b6e07e53a1))
 * **gcli:** the browser terminal's watch and listings honour .gitignore, with or without git ([86936dc](https://github.com/Stradivario/gapi/commit/86936dc0685454972b24982aaa5bee44c034d14c))
 * **gcli:** token authentication after expire fixed ([fc099eb](https://github.com/Stradivario/gapi/commit/fc099ebd5af0b5094e5b1919f875e9dbdfd035e3))
