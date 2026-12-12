@@ -2,7 +2,7 @@ import { concat, lastValueFrom, Observable, of } from 'rxjs';
 import { catchError, map, switchMap, tap, toArray } from 'rxjs/operators';
 
 import { DomainConfig, loadSpec } from '~/commands/lambda/helpers/load-spec';
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI, ProjectDomain } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 
@@ -106,7 +106,7 @@ export const applyDomains = (
 
 export default (cmd: { project?: string; spec?: string }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         loadSpec(cmd.spec).pipe(
           switchMap((spec) => {

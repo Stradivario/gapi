@@ -4,8 +4,18 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
 import { readFileAsObservable } from './commands/lambda/helpers/read-file';
+import {
+  describeSource,
+  findProjectPin,
+  isProjectForced,
+  PickedProject,
+  pickProject,
+  projectConflict,
+  ProjectSource,
+} from './project/project-pin';
 import { GraphqlClienAPI } from './services/gql-client';
 import { Logger } from './services/log';
+import { ui } from './services/ui';
 import { projectDirectory } from './types';
 
 export class CustomError extends Error {
@@ -77,14 +87,71 @@ export const isMongoId = (mongoId: string) =>
     ),
   );
 
-export function parseProjectId(projectId?: string) {
+/** The project a command works on: `--project`, else the nearest
+    lambforge.yaml's `project.id`, else the global `gcli project:use`
+    (feature project-guard; ~/project/project-pin). */
+export function resolveProject(
+  projectId?: string,
+  startDir: string = process.cwd(),
+): Observable<PickedProject> {
   return readFileAsObservable(projectDirectory).pipe(
     catchError(() => of('')),
-    map((currentProjectId) => (projectId ? projectId : currentProjectId)),
-    switchMap((id) =>
-      typeof id !== 'string' ? throwError(() => 'no-id-provided') : of(id),
+    map((defaultId) =>
+      pickProject({
+        flag: projectId,
+        pin: findProjectPin(startDir),
+        defaultId: typeof defaultId === 'string' ? defaultId : undefined,
+      }),
     ),
-    switchMap((id) => isMongoId(id)),
+    switchMap((picked) =>
+      picked
+        ? isMongoId(picked.id).pipe(map((id) => ({ ...picked, id })))
+        : throwError(() => 'no-id-provided'),
+    ),
+  );
+}
+
+export function parseProjectId(projectId?: string) {
+  return resolveProject(projectId).pipe(map((picked) => picked.id));
+}
+
+/**
+ * The project of a command that CHANGES something: as `resolveProject`, and
+ * then it stops when `--project` is not the folder's project or the folder's
+ * `project.name` is not the real name (unless --force-project), and prints
+ * `Project: <name> (<id>) - from <where>`.
+ */
+export function projectForChange(
+  projectId?: string,
+  startDir: string = process.cwd(),
+): Observable<{ id: string; name?: string; source: ProjectSource }> {
+  return resolveProject(projectId, startDir).pipe(
+    switchMap((picked) =>
+      GraphqlClienAPI.getProject(picked.id).pipe(
+        map((project) => ({
+          picked,
+          name: project?.name as string | undefined,
+        })),
+      ),
+    ),
+    switchMap(({ picked, name }) => {
+      const conflict = projectConflict(picked, {
+        force: isProjectForced(),
+        realName: name,
+      });
+      if (conflict) return throwError(() => new Error(conflict));
+      ui.info(
+        `Project: ${ui.bold(name ?? picked.id)} (${picked.id}) - from ${describeSource(picked)}`,
+      );
+      if (
+        picked.source !== 'default' &&
+        picked.defaultId &&
+        picked.defaultId !== picked.id
+      ) {
+        ui.info(`gcli project:use (${picked.defaultId}) is not used here`);
+      }
+      return of({ id: picked.id, name, source: picked.source });
+    }),
   );
 }
 
@@ -132,3 +199,10 @@ export function outputAllHelp(cmd: Command) {
     outputAllHelp(subCmd);
   });
 }
+
+/** `projectForChange` for callers that need only the id. */
+export const projectIdForChange = (
+  projectId?: string,
+  startDir: string = process.cwd(),
+): Observable<string> =>
+  projectForChange(projectId, startDir).pipe(map((project) => project.id));

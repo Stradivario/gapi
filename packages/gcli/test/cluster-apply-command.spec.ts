@@ -13,7 +13,7 @@ jest.mock('../src/services/gql-client', () => ({
   },
 }));
 jest.mock('../src/helpers', () => ({
-  parseProjectId: jest.fn(),
+  projectIdForChange: jest.fn(),
   resolveClusterId: jest.fn(),
 }));
 jest.mock('../src/commands/lambda/helpers/load-spec', () => ({
@@ -24,7 +24,7 @@ import { of } from 'rxjs';
 
 import apply from '../src/commands/cluster/apply';
 import { loadSpec } from '../src/commands/lambda/helpers/load-spec';
-import { parseProjectId } from '../src/helpers';
+import { projectIdForChange } from '../src/helpers';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 
 const api = GraphqlClienAPI as unknown as Record<string, jest.Mock>;
@@ -43,7 +43,7 @@ const existing = {
 describe('[cluster:apply command]', () => {
   beforeEach(() => {
     Object.values(api).forEach((m) => m.mockReset());
-    (parseProjectId as jest.Mock).mockReturnValue(of('proj-1'));
+    (projectIdForChange as jest.Mock).mockReturnValue(of('proj-1'));
     api.projectClustersDetailed.mockReturnValue(of([existing]));
     // Every background job settles to ready.
     api.projectClusters.mockReturnValue(of([{ ...existing, status: 'ready' }]));

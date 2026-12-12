@@ -1,6 +1,6 @@
 import { lastValueFrom, Observable } from 'rxjs';
 
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 import { ui } from '~/services/ui';
@@ -120,7 +120,7 @@ const applyCluster = async (
   if (errors.length) {
     throw new Error(`Invalid cluster spec:\n- ${errors.join('\n- ')}`);
   }
-  const projectId = await lastValueFrom(parseProjectId(cmd.project));
+  const projectId = await lastValueFrom(projectIdForChange(cmd.project));
   const clusters = await lastValueFrom(
     GraphqlClienAPI.projectClustersDetailed(projectId),
   );

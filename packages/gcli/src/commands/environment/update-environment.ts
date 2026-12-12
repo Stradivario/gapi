@@ -2,7 +2,7 @@ import { IFissionEnvironmentInputType } from '@introspection/index';
 import { lastValueFrom } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId, resolveClusterId } from '~/helpers';
+import { projectIdForChange, resolveClusterId } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 import { Unboxed } from '~/types';
@@ -22,7 +22,7 @@ export default (
 ) => {
   const { clusterName: cmdClusterName, ...cmdRest } = cmd;
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         loadSpec(cmd.spec ?? 'env.yaml').pipe(
           map((data) => ({

@@ -101,6 +101,23 @@ gcli project:use 'my-project-id'
 gcli project:clear
 ```
 
+**Pin the project in the repository (recommended).** A `project` block in a
+`lambforge.yaml`, usually at the repository root, wins over
+`gcli project:use` for that folder and every folder below it:
+
+```yaml
+project:
+  id: 6a12645b8612c3960bff2e3e
+  name: legends   # checked against the real project before any change
+```
+
+Order: `--project`, then the nearest `lambforge.yaml` with `project`, then
+`gcli project:use`. Commands that change something print
+`Project: <name> (<id>) - from <where>`. They stop if `--project` is not the
+folder's project, or if `project.name` does not match; add `--force-project`
+when you really mean it. `lambda:create` asks before creating in a project
+that came only from `gcli project:use` (pass `--yes` in CI).
+
 ### Environments
 
 Manage deployment targets (e.g., development, staging, production) directly from the CLI.

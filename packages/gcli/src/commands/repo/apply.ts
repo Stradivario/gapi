@@ -28,7 +28,7 @@ import {
 } from '~/commands/lambda/helpers';
 import { syncTimeTrigger } from '~/commands/lambda/helpers/time-trigger-sync';
 import { applyMqTriggers } from '~/commands/triggers/message-queue/apply';
-import { parseProjectId, ReportedError, resolveClusterId } from '~/helpers';
+import { projectIdForChange, ReportedError, resolveClusterId } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { elapsed, errorText, step, ui } from '~/services/ui';
 
@@ -210,7 +210,7 @@ export default (
   const started = Date.now();
   const root = repoRoot(path ?? process.cwd());
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project, root).pipe(
       switchMap((projectId) =>
         GraphqlClienAPI.getProject(projectId).pipe(
           catchError(() => of(null)),

@@ -4,7 +4,7 @@ jest.mock('../src/services/gql-client', () => ({
   GraphqlClienAPI: { deleteEnvironment: jest.fn() },
 }));
 jest.mock('../src/helpers', () => ({
-  parseProjectId: jest.fn(),
+  projectIdForChange: jest.fn(),
   resolveClusterId: jest.fn(),
 }));
 jest.mock('../src/commands/lambda/helpers/load-spec', () => ({
@@ -15,7 +15,7 @@ import { of } from 'rxjs';
 
 import deleteEnvironment from '../src/commands/environment/delete-environment';
 import { loadSpec } from '../src/commands/lambda/helpers/load-spec';
-import { parseProjectId, resolveClusterId } from '../src/helpers';
+import { projectIdForChange, resolveClusterId } from '../src/helpers';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 
 const api = GraphqlClienAPI as unknown as Record<string, jest.Mock>;
@@ -24,7 +24,7 @@ describe('[environment:delete]', () => {
   beforeEach(() => {
     api.deleteEnvironment.mockReset();
     (loadSpec as jest.Mock).mockReset();
-    (parseProjectId as jest.Mock).mockReturnValue(of('proj-1'));
+    (projectIdForChange as jest.Mock).mockReturnValue(of('proj-1'));
     (resolveClusterId as jest.Mock).mockReturnValue(of('cluster-1'));
     api.deleteEnvironment.mockImplementation((name) => of({ id: 'e1', name }));
     jest.spyOn(console, 'table').mockImplementation(() => undefined);

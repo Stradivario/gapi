@@ -3,7 +3,7 @@ import { map, switchMap, tap, toArray } from 'rxjs/operators';
 
 import { loadSpec, MqTriggerConfig } from '~/commands/lambda/helpers/load-spec';
 import { resolveBroker } from '~/commands/rabbitmq/resolve-broker';
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import {
   GraphqlClienAPI,
   MessageQueueTrigger,
@@ -105,7 +105,7 @@ export const applyMqTriggers = (
  */
 export default (cmd: { project?: string; spec?: string }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         loadSpec(cmd.spec).pipe(
           switchMap((data) => {

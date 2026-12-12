@@ -1,7 +1,7 @@
 import { lastValueFrom, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import {
   GraphqlClienAPI,
   MessageQueueTrigger,
@@ -100,7 +100,7 @@ export const mergeOverExisting = (
 
 export default (mode: 'create' | 'update', cmd: MqTriggerFlags) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => {
         const changes = toTriggerInput(mode, cmd);
         const payload$ =

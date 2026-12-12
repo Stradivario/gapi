@@ -53,6 +53,7 @@ import fetch from 'node-fetch';
 // Important: commands are imported AFTER setting ESBUILD_BINARY_PATH
 import { commands } from './commands';
 import { outputAllHelp } from './helpers';
+import { takeForceProjectFlag } from './project/project-pin';
 import { Logger } from './services/log';
 
 /** Set by the bundle (build.js `define`): the package.json version. */
@@ -83,7 +84,8 @@ export const main = (argv: string[]) => {
     process.exit(0);
   }
 
-  program.parse(argv);
+  // global flag of the project guard: every command accepts it
+  program.parse(takeForceProjectFlag(argv));
 };
 
 // Fetch polyfill (if required for older Node.js versions)

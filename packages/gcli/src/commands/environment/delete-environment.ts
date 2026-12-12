@@ -1,7 +1,7 @@
 import { lastValueFrom, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId, resolveClusterId } from '~/helpers';
+import { projectIdForChange, resolveClusterId } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 import { Unboxed } from '~/types';
@@ -17,7 +17,7 @@ export default (cmd: {
   clusterName?: string;
 }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       /* --name names the environment to delete and wins over any spec: it
          was ignored before, so `environment:delete --name x` in a folder
          with a lambforge.yaml deleted THAT file's environment instead

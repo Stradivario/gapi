@@ -54,3 +54,4 @@ Outline (drop sections that don't apply):
 | [lambda-scaling-and-resources](lambda-scaling-and-resources.md) | Slice: scale-up delay option (canonical in graphql-server-lambdas) |
 - [agent-commands](agent-commands.md) - `gcli agent:*`: project agents, publishing (embedding), agent keys
 | [environments](environments.md) | environment:* commands; delete by --name |
+| [project-guard](project-guard.md) | Which project a command works on: --project > nearest lambforge.yaml `project` > project:use; changing commands stop on a mismatch (--force-project) |

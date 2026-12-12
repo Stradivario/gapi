@@ -2,7 +2,7 @@ import { IRabbitMqStorageSizeEnum } from '@introspection/index';
 import { lastValueFrom } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 
@@ -26,7 +26,7 @@ export default (
   } & Partial<RabbitMqYamlSpec>,
 ) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         loadSpec<{ rabbitmq?: RabbitMqYamlSpec } & Partial<RabbitMqYamlSpec>>(
           cmd.spec ?? 'rabbitmq.yaml',

@@ -2,7 +2,7 @@ import { concat, lastValueFrom, of } from 'rxjs';
 import { catchError, map, switchMap, tap, toArray } from 'rxjs/operators';
 
 import { loadSpec } from '~/commands/lambda/helpers/load-spec';
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 
@@ -22,7 +22,7 @@ export interface DeclareQueueFlags {
  */
 export default (cmd: DeclareQueueFlags) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         (cmd.name?.length
           ? of({ names: cmd.name, broker: cmd.broker })

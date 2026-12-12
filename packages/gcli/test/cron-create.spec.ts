@@ -3,7 +3,7 @@ import 'jest';
 jest.mock('../src/services/gql-client', () => ({
   GraphqlClienAPI: { getLambdaByName: jest.fn(), createTimeTrigger: jest.fn() },
 }));
-jest.mock('../src/helpers', () => ({ parseProjectId: jest.fn() }));
+jest.mock('../src/helpers', () => ({ projectIdForChange: jest.fn() }));
 jest.mock('../src/commands/lambda/helpers/load-spec', () => ({
   loadSpec: jest.fn(),
 }));
@@ -12,7 +12,7 @@ import { of } from 'rxjs';
 
 import { loadSpec } from '../src/commands/lambda/helpers/load-spec';
 import createCron from '../src/commands/triggers/cron/create-cron';
-import { parseProjectId } from '../src/helpers';
+import { projectIdForChange } from '../src/helpers';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 
 const api = GraphqlClienAPI as unknown as Record<string, jest.Mock>;
@@ -20,7 +20,7 @@ const api = GraphqlClienAPI as unknown as Record<string, jest.Mock>;
 describe('[cron:create]', () => {
   beforeEach(() => {
     Object.values(api).forEach((m) => m.mockReset());
-    (parseProjectId as jest.Mock).mockReturnValue(of('proj-1'));
+    (projectIdForChange as jest.Mock).mockReturnValue(of('proj-1'));
     api.getLambdaByName.mockReturnValue(of({ id: 'l1', name: 'api' }));
     api.createTimeTrigger.mockImplementation((input) =>
       of({ id: 't1', ...input }),

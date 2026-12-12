@@ -7,6 +7,16 @@
   "patternProperties": { "^\\.": {} },
   "additionalProperties": false,
   "properties": {
+    "project": {
+      "type": "object",
+      "description": "The Lambforge project this folder deploys to. gcli takes it from the nearest lambforge.yaml (walking up from the current folder) before the global `gcli project:use`; a different --project or a different name stops every changing command (--force-project overrides).",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$", "description": "Project id" },
+        "name": { "type": "string", "description": "The project's name - checked against the real project before any change" }
+      }
+    },
     "function": { "$ref": "#/definitions/function" },
     "environment": { "$ref": "#/definitions/environment" },
     "build": {

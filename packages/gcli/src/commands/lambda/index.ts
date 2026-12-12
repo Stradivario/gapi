@@ -58,6 +58,10 @@ export function registerLambdaCommands(program: Command) {
 
     ['--spec <spec>', 'Spec file yml or json path'],
     [
+      '--yes',
+      'lambda:create: do not ask when the project comes only from `gcli project:use` (no project in lambforge.yaml) - for CI',
+    ],
+    [
       '--no-wait',
       'Return once the lambda is saved, without waiting for the build and rollout',
     ],

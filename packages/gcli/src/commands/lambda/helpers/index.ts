@@ -29,7 +29,8 @@ import {
 import streamToBuffer from 'stream-to-buffer';
 
 import { applyDomains } from '~/commands/domain/apply';
-import { parseProjectId, ReportedError, resolveClusterId } from '~/helpers';
+import { projectForChange, ReportedError, resolveClusterId } from '~/helpers';
+import { ProjectSource } from '~/project/project-pin';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import {
   bytes,
@@ -55,6 +56,8 @@ const ReadFile = (file: string): Observable<string> =>
 
 export interface CreateOrUpdateLambdaArguments {
   project: string;
+  /* lambda:create: no question when the project is only the global default */
+  yes?: boolean;
   spec: string;
   file: string;
   code: string;
@@ -371,18 +374,46 @@ const followDeploy = (
   );
 };
 
+/** A NEW lambda in a project that only the global `gcli project:use` named
+    (no project in any lambforge.yaml, no --project) needs a yes - that is how
+    Legends' engine and backend were created in another project on
+    2026-12-10 (feature project-guard). Not on a terminal: --yes. */
+const confirmCreateOnDefault = (
+  cmd: CreateOrUpdateLambdaArguments,
+  type: 'createLambda' | 'updateLambda',
+  project: { id: string; name?: string; source: ProjectSource },
+): Observable<void> =>
+  type !== 'createLambda' || project.source !== 'default' || cmd.yes
+    ? of(undefined)
+    : ui
+        .confirm(
+          `Create a NEW lambda in project ${project.name ?? project.id} (from gcli project:use)?`,
+        )
+        .pipe(
+          switchMap((yes) =>
+            yes
+              ? of(undefined)
+              : throwError(
+                  () =>
+                    new Error(
+                      'Not created. Put `project: { id, name }` in lambforge.yaml or pass --project.',
+                    ),
+                ),
+          ),
+        );
+
 export const createOrUpdateLambda = (
   cmd: CreateOrUpdateLambdaArguments,
   type: 'createLambda' | 'updateLambda',
 ) => {
   if (cmd.json) humanOutputToStderr();
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
-      switchMap((projectId) =>
-        forkJoin({
-          project: GraphqlClienAPI.getProject(projectId),
-          spec: loadSpec(cmd.spec),
-        }).pipe(map((r) => ({ projectId, ...r }))),
+    projectForChange(cmd.project).pipe(
+      switchMap((project) =>
+        confirmCreateOnDefault(cmd, type, project).pipe(
+          switchMap(() => loadSpec(cmd.spec)),
+          map((spec) => ({ projectId: project.id, project, spec })),
+        ),
       ),
       switchMap(({ projectId, project, spec }) => {
         const data: LambdaSpec = { projectId, ...(spec?.function ?? spec) };

@@ -1,7 +1,7 @@
 import { lastValueFrom } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 
@@ -13,7 +13,7 @@ export default async (cmd: {
   wait?: boolean;
 }) => {
   const { projectId, cluster } = await lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         GraphqlClienAPI.teardownProjectCluster(cmd.cluster).pipe(
           map((cluster) => ({ projectId, cluster })),

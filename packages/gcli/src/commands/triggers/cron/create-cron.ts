@@ -1,7 +1,7 @@
 import { lastValueFrom, throwError } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 import { Unboxed } from '~/types';
@@ -19,7 +19,7 @@ export default (cmd: {
   cron?: string;
 }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         loadSpec(cmd.spec ?? 'cron.yaml').pipe(
           switchMap((data) =>

@@ -2,7 +2,7 @@ import { lastValueFrom } from 'rxjs';
 import { from } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 
@@ -28,7 +28,7 @@ export default async (
   } & Partial<ClusterYamlSpec>,
 ) => {
   const result = await lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         loadSpec<{ cluster?: ClusterYamlSpec } & Partial<ClusterYamlSpec>>(
           cmd.spec ?? 'cluster.yaml',

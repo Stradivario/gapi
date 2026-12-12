@@ -1,7 +1,7 @@
 import { lastValueFrom } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId, resolveClusterId } from '~/helpers';
+import { projectIdForChange, resolveClusterId } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 
@@ -28,7 +28,7 @@ export default async (cmd: {
     cmd.clusterName ?? spec.function?.clusterName ?? spec.clusterName;
 
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         resolveClusterId(projectId, {
           clusterId: clusterIdHint,
