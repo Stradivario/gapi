@@ -1,7 +1,7 @@
 import { lastValueFrom } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import { CostAPI, SleepSchedule } from '~/services/cost-optimization';
 import { ui } from '~/services/ui';
 
@@ -34,7 +34,7 @@ export default (cmd: Common) =>
 export const set = (name: string, cmd: SleepScheduleOptions & Common) => {
   const input = toSleepScheduleInput(name, cmd);
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => CostAPI.saveSleepSchedule(projectId, input)),
       tap((s) => {
         if (!cmd.json) ui.success(`${s.name} saved`, SCOPE);
@@ -48,7 +48,7 @@ export const set = (name: string, cmd: SleepScheduleOptions & Common) => {
 export const remove = (name: string, cmd: Common) => {
   const scheduleName = checkScheduleName(name);
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         CostAPI.deleteSleepSchedule(projectId, scheduleName),
       ),
@@ -67,7 +67,7 @@ export const remove = (name: string, cmd: Common) => {
 export const sleepNow = (name: string, cmd: Common) => {
   const scheduleName = checkScheduleName(name);
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         CostAPI.sleepScheduleNow(projectId, scheduleName),
       ),
@@ -87,7 +87,7 @@ export const sleepNow = (name: string, cmd: Common) => {
 export const wakeNow = (name: string, cmd: Common) => {
   const scheduleName = checkScheduleName(name);
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         CostAPI.wakeScheduleNow(projectId, scheduleName),
       ),

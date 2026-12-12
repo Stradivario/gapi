@@ -42,14 +42,17 @@ export default (cmd: {
   name?: string;
   description?: string;
 }) =>
-  withProject(cmd.project, (projectId) =>
-    readWorkflowFile(cmd.file).pipe(
-      switchMap((file) =>
-        applyWorkflow(projectId, {
-          ...file,
-          name: cmd.name ?? file.name,
-          description: cmd.description ?? file.description,
-        }),
+  withProject(
+    cmd.project,
+    (projectId) =>
+      readWorkflowFile(cmd.file).pipe(
+        switchMap((file) =>
+          applyWorkflow(projectId, {
+            ...file,
+            name: cmd.name ?? file.name,
+            description: cmd.description ?? file.description,
+          }),
+        ),
       ),
-    ),
+    { change: true },
   );

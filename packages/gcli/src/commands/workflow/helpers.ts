@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'fs/promises';
 import { from, lastValueFrom, Observable, timer } from 'rxjs';
 import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 
@@ -36,10 +36,19 @@ export const resolveWorkflow = (
   );
 };
 
+/** `change`: the command changes something, so the project guard applies
+    (prints the project, stops on another project - feature project-guard). */
 export const withProject = <T>(
   project: string | undefined,
   fn: (projectId: string) => Observable<T>,
-) => lastValueFrom(parseProjectId(project).pipe(switchMap(fn)));
+  options: { change?: boolean } = {},
+) =>
+  lastValueFrom(
+    (options.change
+      ? projectIdForChange(project)
+      : parseProjectId(project)
+    ).pipe(switchMap(fn)),
+  );
 
 export const readWorkflowFile = (path?: string): Observable<WorkflowFile> => {
   if (!path) {

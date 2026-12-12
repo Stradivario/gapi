@@ -1,7 +1,7 @@
 import { lastValueFrom } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import { CostAPI } from '~/services/cost-optimization';
 import { ui } from '~/services/ui';
 
@@ -20,7 +20,10 @@ export default (cmd: PluginResourcesOptions) => {
   if (cmd.apply && !cmd.name) throw new Error('--apply needs --name <plugin>');
   const days = cmd.days ? Number(cmd.days) : undefined;
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    (cmd.apply
+      ? projectIdForChange(cmd.project)
+      : parseProjectId(cmd.project)
+    ).pipe(
       switchMap((projectId) =>
         CostAPI.pluginRecommendations(projectId, days).pipe(
           map((all) =>
@@ -86,7 +89,7 @@ export const autoGrow = (
 ) => {
   if (!!cmd.on === !!cmd.off) throw new Error('Pass --on or --off');
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         CostAPI.updatePluginSettings(projectId, plugin, cmd.clusterId, {
           autoGrowStorage: !!cmd.on,

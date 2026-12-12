@@ -2,7 +2,7 @@ import { lastValueFrom } from 'rxjs';
 import { forkJoin, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import { AgentsApi } from '~/services/agents-api';
 import { ui } from '~/services/ui';
 
@@ -73,7 +73,7 @@ export const createKey = (cmd: {
     );
   }
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         AgentsApi.createKey({
           projectId,
@@ -170,7 +170,7 @@ export const updateKey = (
       !cmd.allAgents &&
       !!(cmd.addAgent?.length || cmd.removeAgent?.length));
   const needsAgents = agentChanges && !cmd.allAgents;
-  const project$ = parseProjectId(cmd.project);
+  const project$ = projectIdForChange(cmd.project);
   const key$ = needsKey
     ? project$.pipe(
         switchMap((projectId) => AgentsApi.keys(projectId)),

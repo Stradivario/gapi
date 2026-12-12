@@ -111,8 +111,11 @@ export function resolveProject(
   );
 }
 
-export function parseProjectId(projectId?: string) {
-  return resolveProject(projectId).pipe(map((picked) => picked.id));
+export function parseProjectId(
+  projectId?: string,
+  startDir: string = process.cwd(),
+) {
+  return resolveProject(projectId, startDir).pipe(map((picked) => picked.id));
 }
 
 /**

@@ -1,7 +1,7 @@
 import { lastValueFrom } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import { CostAPI, LambdaRecommendation } from '~/services/cost-optimization';
 import { ui } from '~/services/ui';
 
@@ -25,7 +25,10 @@ export default (cmd: LambdaResourcesOptions) => {
   }
   const days = cmd.days ? Number(cmd.days) : undefined;
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    (cmd.auto || cmd.fixed
+      ? projectIdForChange(cmd.project)
+      : parseProjectId(cmd.project)
+    ).pipe(
       switchMap((projectId) =>
         CostAPI.lambdaRecommendations(projectId, days).pipe(
           map((all) =>

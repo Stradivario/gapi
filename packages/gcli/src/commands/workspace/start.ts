@@ -1,8 +1,9 @@
 import { realpath } from 'fs/promises';
 import { basename } from 'path';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { projectIdForChange } from '~/helpers';
 import { GraphqlClienAPI } from '~/services/gql-client';
 import { Logger } from '~/services/log';
 import { ui } from '~/services/ui';
@@ -72,12 +73,20 @@ const resolveWorkspace = async (
   if (saved && (!cmd.project || cmd.project === saved.projectId)) {
     return saved;
   }
-  const projectId = await lastValueFrom(parseProjectId(cmd.project)).catch(
-    () => {
-      throw new Error(
-        'No project selected. Pass --project <projectId> or run `gcli project:use <projectId>` first.',
-      );
-    },
+  // registering a workspace is a change: the project guard applies, from the
+  // workspace folder (feature project-guard)
+  const projectId = await lastValueFrom(
+    projectIdForChange(cmd.project, root).pipe(
+      catchError((e) =>
+        throwError(() =>
+          e === 'no-id-provided' || e === 'not-valid-id'
+            ? new Error(
+                'No project selected. Pass --project <projectId>, put `project: { id, name }` in lambforge.yaml or run `gcli project:use <projectId>` first.',
+              )
+            : e,
+        ),
+      ),
+    ),
   );
   const name = cmd.name || basename(root);
   Logger.info(`Registering ${root} as local workspace "${name}"...`);

@@ -10,7 +10,7 @@ import {
   toArray,
 } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import {
   AgentsApi,
   AgentSkillInput,
@@ -120,7 +120,7 @@ export const listSkills = (cmd: { project?: string; json?: boolean }) =>
 
 export const createSkill = (cmd: SkillFlags) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         payload$(cmd).pipe(
           switchMap((skill) => {
@@ -146,7 +146,7 @@ export const createSkill = (cmd: SkillFlags) =>
 
 export const updateSkill = (ref: string, cmd: SkillFlags) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => findSkill$(projectId, ref)),
       switchMap((existing) =>
         payload$(cmd).pipe(
@@ -173,7 +173,7 @@ export const updateSkill = (ref: string, cmd: SkillFlags) =>
 
 export const removeSkill = (ref: string, cmd: { project?: string }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => findSkill$(projectId, ref)),
       switchMap((skill) =>
         AgentsApi.removeSkill(skill.id).pipe(
@@ -194,7 +194,7 @@ export const setAgentSkills = (
   cmd: { project?: string; skill?: string[]; projectSkills?: boolean },
 ) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         findAgent$(projectId, agentRef).pipe(
           switchMap((agent) =>
@@ -276,7 +276,7 @@ export const pushSkills = (
   cmd: { project?: string; dryRun?: boolean; json?: boolean },
 ) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         from(paths).pipe(
           concatMap((p) => skillFiles$(p)),

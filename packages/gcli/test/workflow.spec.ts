@@ -10,7 +10,10 @@ jest.mock('../src/services/gql-client', () => ({
     getWorkflowRun: jest.fn(),
   },
 }));
-jest.mock('../src/helpers', () => ({ parseProjectId: jest.fn() }));
+jest.mock('../src/helpers', () => ({
+  parseProjectId: jest.fn(),
+  projectIdForChange: jest.fn(),
+}));
 
 import { of } from 'rxjs';
 
@@ -31,7 +34,7 @@ import {
   runSource,
   triggerRow,
 } from '../src/commands/workflow/triggers';
-import { parseProjectId } from '../src/helpers';
+import { parseProjectId, projectIdForChange } from '../src/helpers';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 
 const api = GraphqlClienAPI as unknown as Record<string, jest.Mock>;
@@ -100,6 +103,7 @@ describe('[workflow] commands', () => {
   beforeEach(() => {
     Object.values(api).forEach((m) => m.mockReset());
     (parseProjectId as jest.Mock).mockReturnValue(of('proj-1'));
+    (projectIdForChange as jest.Mock).mockReturnValue(of('proj-1'));
     jest.spyOn(console, 'log').mockImplementation(() => undefined);
     jest.spyOn(console, 'info').mockImplementation(() => undefined);
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -160,6 +164,8 @@ describe('[workflow] commands', () => {
       id: 1,
     });
     expect(result).toMatchObject({ phase: 'Succeeded' });
+    // starting a run is a change: it goes through the project guard
+    expect(projectIdForChange).toHaveBeenCalled();
   });
 });
 

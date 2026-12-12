@@ -3,7 +3,7 @@ import { join, relative } from 'path';
 import { defer, from, lastValueFrom, Observable, of } from 'rxjs';
 import { concatMap, map, switchMap, tap, toArray } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import { AgentsApi, KnowledgeCollectionRow } from '~/services/agents-api';
 import { ui } from '~/services/ui';
 
@@ -101,7 +101,7 @@ export const createCollection = (cmd: {
   json?: boolean;
 }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => {
         if (!cmd.title && !cmd.name) {
           throw new Error('agent:knowledge:create needs --title or --name');
@@ -125,7 +125,7 @@ export const createCollection = (cmd: {
 
 export const deleteCollection = (name: string, cmd: { project?: string }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => AgentsApi.deleteCollection(projectId, name)),
       tap((removed) =>
         removed
@@ -181,7 +181,7 @@ export const pushKnowledge = (
   },
 ) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         knowledgeFiles$(paths).pipe(
           switchMap((files) => {
@@ -300,7 +300,7 @@ export const setAgentKnowledge = (
   cmd: { project?: string; collection?: string[] },
 ) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => findAgent$(projectId, agentRef)),
       switchMap((agent) =>
         AgentsApi.setAgentKnowledge(agent.id, cmd.collection ?? []).pipe(

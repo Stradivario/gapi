@@ -87,6 +87,20 @@ anything: the API answers `missing-lambda`.
 
 ## Known limits
 
-- `agent:*`, `sleep-schedule:*` and `workflow:*` follow the new order but
-  do not check for conflicts yet.
+- Every command that changes a project goes through the guard. Besides
+  the ones above, that is:
+  - `agent:*`: create, update, delete, publish/unpublish, key create/update,
+    skill create/update/delete/set/push, knowledge create/delete/push/set;
+  - `sleep-schedule:*`: set, delete, sleep, wake;
+  - `plugin:auto-grow`, `plugin:resources --apply`, and
+    `lambda:resources --auto|--fixed`;
+  - `workflow:*`: apply, run, cancel, delete, trigger:add, trigger:remove,
+    through `withProject(..., { change: true })`;
+  - `workspace:start` when it registers a workspace; it looks for the pin
+    from the workspace folder.
+- Not guarded, because they work on an exact id and have no project to
+  get wrong: `agent:key:revoke <id>`, `workspace:delete`, `runner:*` and
+  `cluster:kubeconfig`.
+- `plan` and `apply` look for the pin from the repository root, not the
+  current folder.
 - `lambda:new` is still a stub, so nothing writes `project:` for you yet.

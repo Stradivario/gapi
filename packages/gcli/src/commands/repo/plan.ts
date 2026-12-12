@@ -199,7 +199,7 @@ export default (
   cmd: { project?: string; exitCode?: boolean; json?: boolean },
 ) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    parseProjectId(cmd.project, repoRoot(path ?? process.cwd())).pipe(
       switchMap((projectId) => {
         const units = discover(repoRoot(path ?? process.cwd())).filter(
           (u) => !u.error,

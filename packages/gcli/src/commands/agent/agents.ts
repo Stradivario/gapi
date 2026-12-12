@@ -1,7 +1,7 @@
 import { lastValueFrom } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
 
-import { parseProjectId } from '~/helpers';
+import { parseProjectId, projectIdForChange } from '~/helpers';
 import { AgentsApi } from '~/services/agents-api';
 import { ui } from '~/services/ui';
 
@@ -40,7 +40,7 @@ export const list = (cmd: { project?: string; json?: boolean }) =>
 
 export const create = (cmd: AgentFlags) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         withInputs(projectId, cmd, ({ instructions, mcpLambdaId }) => {
           if (!cmd.name || !cmd.type || instructions === undefined) {
@@ -73,7 +73,7 @@ export const create = (cmd: AgentFlags) =>
 
 export const update = (ref: string, cmd: AgentFlags) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         findAgent$(projectId, ref).pipe(
           switchMap((agent) =>
@@ -108,7 +108,7 @@ export const update = (ref: string, cmd: AgentFlags) =>
 
 export const remove = (ref: string, cmd: { project?: string }) =>
   lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => findAgent$(projectId, ref)),
       switchMap((agent) =>
         AgentsApi.remove(agent.id).pipe(
@@ -140,7 +140,7 @@ export const publish = (
 ) => {
   const published = publishedFlag !== false;
   return lastValueFrom(
-    parseProjectId(cmd.project).pipe(
+    projectIdForChange(cmd.project).pipe(
       switchMap((projectId) => findAgent$(projectId, ref)),
       switchMap((agent) =>
         AgentsApi.embed(
