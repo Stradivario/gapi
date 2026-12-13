@@ -111,6 +111,17 @@ export const loginWithToken = (cmd: LoginOptions) =>
                 }),
               ]).pipe(map(() => user)),
             ),
+            // One request with the new token: the sign-in is recorded as a
+            // session ("Terminal (gcli)") now, not at the first command.
+            // Best effort - a failure here never fails the login.
+            switchMap((user) =>
+              cmd.ci
+                ? of(user)
+                : GraphqlClienAPI.me().pipe(
+                    catchError(() => of(null)),
+                    map(() => user),
+                  ),
+            ),
             tap(
               (user) =>
                 cmd.silent ||

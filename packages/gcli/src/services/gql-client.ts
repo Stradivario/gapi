@@ -294,6 +294,22 @@ export class GraphqlClienAPI {
     );
   }
 
+  /** The signed-in user as the API sees them. `gcli login` calls it once
+      so the new sign-in shows in Profile -> Active sessions at once
+      (a session is recorded on its first request). */
+  public static me() {
+    return this.query<{ me: { id: string; email?: string | null } }>({
+      query: gql`
+        query me {
+          me {
+            id
+            email
+          }
+        }
+      `,
+    }).pipe(map((res) => res.me));
+  }
+
   public static listLambdas(projectId: string, clusterId?: string) {
     return this.query<IQuery>({
       query: gql`query listProjectLambdas($projectId: String!, $clusterId: String){
