@@ -39835,6 +39835,21 @@ var init_gql_client = __esm({
           })
         );
       }
+      /** The signed-in user as the API sees them. `gcli login` calls it once
+          so the new sign-in shows in Profile -> Active sessions at once
+          (a session is recorded on its first request). */
+      static me() {
+        return this.query({
+          query: gql`
+        query me {
+          me {
+            id
+            email
+          }
+        }
+      `
+        }).pipe((0, import_operators.map)((res) => res.me));
+      }
       static listLambdas(projectId, clusterId) {
         return this.query({
           query: gql`query listProjectLambdas($projectId: String!, $clusterId: String){
@@ -43331,6 +43346,15 @@ var init_login = __esm({
                   encoding: "utf-8"
                 })
               ]).pipe((0, import_operators10.map)(() => user))
+            ),
+            // One request with the new token: the sign-in is recorded as a
+            // session ("Terminal (gcli)") now, not at the first command.
+            // Best effort - a failure here never fails the login.
+            (0, import_operators10.switchMap)(
+              (user) => cmd.ci ? (0, import_rxjs11.of)(user) : GraphqlClienAPI.me().pipe(
+                (0, import_operators10.catchError)(() => (0, import_rxjs11.of)(null)),
+                (0, import_operators10.map)(() => user)
+              )
             ),
             (0, import_operators10.tap)(
               (user) => cmd.silent || Logger.log(
@@ -331567,7 +331591,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.314" : "development";
+var version2 = true ? "1.8.315" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
