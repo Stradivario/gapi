@@ -37,4 +37,24 @@ export function registerPluginCommands(program: Command) {
     .option('-n, --name <name>', 'Plugin name')
     .option('-c, --cluster <cluster>')
     .action(lazy(() => import('./uninstall').then((m) => m.default)));
+
+  program
+    .command('plugin:backups')
+    .description(
+      'Show the backup schedule and the backups of a plugin installation (MongoDB)',
+    )
+    .option('-p, --project <project>')
+    .option('-n, --name <name>', 'Plugin name (default mongodb-plugin)')
+    .option('-c, --cluster <cluster>')
+    .action(lazy(() => import('./backups').then((m) => m.list)));
+
+  program
+    .command('plugin:backup-now')
+    .description(
+      'Start a backup of a plugin installation now (MongoDB); it runs in the background',
+    )
+    .option('-p, --project <project>')
+    .option('-n, --name <name>', 'Plugin name (default mongodb-plugin)')
+    .option('-c, --cluster <cluster>')
+    .action(lazy(() => import('./backups').then((m) => m.now)));
 }

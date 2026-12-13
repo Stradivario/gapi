@@ -58,7 +58,7 @@ Create the token in the dashboard (Project → CI/CD) with only the permissions 
 | Queues: declare | `queue:declare` |
 | Queue triggers: read / manage | `mq-trigger:list`, `mq-trigger:create/update/delete`, `mq-trigger:apply` (from `lambforge.yaml`) |
 | Domains: read / manage | `domain:list`, `domain:apply` (and the `domains:` section every deploy applies) |
-| Plugins: read / install | `plugin:list/installed`, `plugin:install/uninstall` |
+| Plugins: read / install | `plugin:list/installed`, `plugin:install/uninstall`, `plugin:backups`, `plugin:backup-now` |
 | Clusters: read / scale / create / tear down / kubeconfig | `cluster:list/status/health/scale-events/cost`, `cluster:scale/autoscale/multi-node/single-node/load-balancer/apply`, `cluster:create/apply`, `cluster:teardown`, `cluster:kubeconfig`, `cluster:attach/nodes/pause/resume/detach` (your own machines, admin), `cluster:reset-machine`, `cluster:talosconfig` |
 
 A token can also be limited to some lambdas (lambda, schedule and queue-trigger commands). Typical tokens: *Deploy only* (`lambda:update`), or *DevOps (clusters)* for an infra repo that runs `gcli cluster:apply`. A command the token may not run fails with `ci-token-missing-scope: <operation> needs <permission>`. `runner:*` and `project:list` are personal and not available to CI tokens.
@@ -429,6 +429,24 @@ gcli plugin:install --name 'redis-plugin'          # installs on the shared clus
 gcli plugin:install --name 'redis-plugin' --cluster '<clusterId>'
 gcli plugin:installed                              # what's installed, and where
 gcli plugin:uninstall --name 'redis-plugin' --cluster '<clusterId>'
+```
+
+MongoDB backups: set the schedule in `lambforge.yaml` (applied by
+`plugin:install`), list the backups and start one. Restores are done in the
+dashboard only (owner or admin).
+
+```yaml
+plugin:
+  name: mongodb-plugin
+  backups:
+    schedule: { enabled: true, frequency: DAILY, time: "03:00", timezone: Europe/Sofia }
+    retention: { daily: 7, weekly: 4, monthly: 12 }
+```
+
+```bash
+gcli plugin:install --spec lambforge.yaml
+gcli plugin:backups                                # schedule + backups
+gcli plugin:backup-now                             # starts one in the background
 ```
 
 ## Serverless Functions (Lambdas)

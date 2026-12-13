@@ -22,6 +22,10 @@ import {
   readFileAsObservable,
   writeFileAsObservable,
 } from '~/commands/lambda/helpers/read-file';
+import {
+  PluginBackupsFragment,
+  PluginBackupsView,
+} from '~/commands/plugin/backups.types';
 import { LocalRunner } from '~/commands/runner/types';
 import {
   Workflow,
@@ -1711,6 +1715,89 @@ export class GraphqlClienAPI {
       `,
       variables: { projectId, pluginName, config, clusterId },
     }).pipe(map((res) => res.installPlugin));
+  }
+
+  /** Feature plugin-backups: the schedule, retention and backups of a
+      plugin installation. */
+  public static pluginBackups(
+    projectId: string,
+    pluginName: string,
+    clusterId?: string,
+  ) {
+    return this.query<{ pluginBackups: PluginBackupsView }>({
+      query: gql`
+        query pluginBackups(
+          $projectId: String!
+          $pluginName: String!
+          $clusterId: String
+        ) {
+          pluginBackups(
+            projectId: $projectId
+            pluginName: $pluginName
+            clusterId: $clusterId
+          ) {
+            ${PluginBackupsFragment}
+          }
+        }
+      `,
+      variables: { projectId, pluginName, clusterId },
+    }).pipe(map((res) => res.pluginBackups));
+  }
+
+  /** Feature plugin-backups: lambforge.yaml `plugin.backups` (owner or
+      admin). Restore is never done from the CLI spec. */
+  public static updatePluginBackupSettings(
+    projectId: string,
+    pluginName: string,
+    settings: Record<string, unknown>,
+    clusterId?: string,
+  ) {
+    return this.query<{ updatePluginBackupSettings: PluginBackupsView }>({
+      query: gql`
+        mutation updatePluginBackupSettings(
+          $projectId: String!
+          $pluginName: String!
+          $clusterId: String
+          $settings: PluginBackupSettingsInput!
+        ) {
+          updatePluginBackupSettings(
+            projectId: $projectId
+            pluginName: $pluginName
+            clusterId: $clusterId
+            settings: $settings
+          ) {
+            ${PluginBackupsFragment}
+          }
+        }
+      `,
+      variables: { projectId, pluginName, clusterId, settings },
+    }).pipe(map((res) => res.updatePluginBackupSettings));
+  }
+
+  /** Feature plugin-backups: start a backup now (runs in the background). */
+  public static backupPluginNow(
+    projectId: string,
+    pluginName: string,
+    clusterId?: string,
+  ) {
+    return this.query<{ backupPluginNow: PluginBackupsView }>({
+      query: gql`
+        mutation backupPluginNow(
+          $projectId: String!
+          $pluginName: String!
+          $clusterId: String
+        ) {
+          backupPluginNow(
+            projectId: $projectId
+            pluginName: $pluginName
+            clusterId: $clusterId
+          ) {
+            ${PluginBackupsFragment}
+          }
+        }
+      `,
+      variables: { projectId, pluginName, clusterId },
+    }).pipe(map((res) => res.backupPluginNow));
   }
 
   public static uninstallPlugin(

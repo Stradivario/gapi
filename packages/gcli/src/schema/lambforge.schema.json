@@ -112,7 +112,77 @@
       "properties": {
         "name": { "type": "string" },
         "clusterId": { "type": "string" },
-        "config": { "type": "object" }
+        "config": { "type": "object" },
+        "backups": {
+          "type": "object",
+          "description": "MongoDB plugin backups (feature plugin-backups) - applied by gcli plugin:install with updatePluginBackupSettings. Restore is never done from here.",
+          "additionalProperties": false,
+          "properties": {
+            "schedule": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "frequency": {
+                  "type": "string",
+                  "enum": [
+                    "EVERY_6_HOURS",
+                    "EVERY_12_HOURS",
+                    "DAILY",
+                    "WEEKLY"
+                  ]
+                },
+                "time": {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                },
+                "weekday": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "timezone": {
+                  "type": "string"
+                }
+              }
+            },
+            "retention": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "daily": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "weekly": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 52
+                },
+                "monthly": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60
+                }
+              }
+            },
+            "databases": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "target": {
+              "type": "string",
+              "enum": [
+                "platform"
+              ]
+            }
+          }
+        }
       }
     }
   },

@@ -33,6 +33,7 @@ Outline (drop sections that don't apply):
 | `local-ai-runners` | [local-ai-runners.md](local-ai-runners.md) | `runner:*` commands; canonical doc in graphql-server |
 | `local-workspaces` | [local-workspaces.md](local-workspaces.md) | `workspace:*` commands - the chat agents edit files and run commands in a local directory; canonical doc in graphql-server |
 | `lambforge-agent-skill` | [lambforge-agent-skill.md](lambforge-agent-skill.md) | The agent skill that teaches gcli + `mcp:start`; canonical doc in gql-fission |
+| `plugin-backups` | [plugin-backups.md](plugin-backups.md) | `plugin.backups` in lambforge.yaml (applied by `plugin:install`), `plugin:backups`, `plugin:backup-now`; canonical doc in graphql-server-lambdas |
 | `resource-rightsizing` | [resource-rightsizing.md](resource-rightsizing.md) | Plan 50 cost commands: `lambda:resources`, `plugin:resources`, `plugin:auto-grow`, `sleep-schedule:list/set/delete/sleep/wake` (+ `scaleOptions.sleepSchedule`), `project:savings`, `cluster:pod-placement`; canonical doc in graphql-server-lambdas |
 | `dedicated-platform-cluster` | [dedicated-platform-cluster.md](dedicated-platform-cluster.md) | `cluster:status/health/scale/autoscale/...` commands; canonical doc in lambforge-agent |
 | `ci-token-scopes` | [ci-token-scopes.md](ci-token-scopes.md) | Which permission each command needs; `mq-trigger:*` commands; canonical doc in graphql-server |
