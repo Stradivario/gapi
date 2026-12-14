@@ -1694,6 +1694,9 @@ export class GraphqlClienAPI {
     pluginName: string,
     config?: Record<string, unknown>,
     clusterId?: string,
+    /** feature plugin-versions: an exact version ("8.0.40"); unset = the
+        default on that cluster */
+    version?: string,
   ) {
     return this.query<IMutation>({
       query: gql`
@@ -1702,18 +1705,20 @@ export class GraphqlClienAPI {
           $pluginName: String!
           $config: JSON
           $clusterId: String
+          $version: String
         ) {
           installPlugin(
             projectId: $projectId
             pluginName: $pluginName
             config: $config
             clusterId: $clusterId
+            version: $version
           ) {
             ${InstalledPluginFragment}
           }
         }
       `,
-      variables: { projectId, pluginName, config, clusterId },
+      variables: { projectId, pluginName, config, clusterId, version },
     }).pipe(map((res) => res.installPlugin));
   }
 

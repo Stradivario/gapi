@@ -431,6 +431,21 @@ gcli plugin:installed                              # what's installed, and where
 gcli plugin:uninstall --name 'redis-plugin' --cluster '<clusterId>'
 ```
 
+MongoDB versions: MongoDB is installed with an exact version, never
+"latest": 8.0.40 (the default), 7.0.50 or 9.0.9. On a cluster whose
+machines have no AVX (the free sandbox) only 6.0.19, our own build, runs.
+The version is fixed after install, and `plugin:installed` shows it.
+
+```yaml
+plugin:
+  name: mongodb-plugin
+  version: "8.0.40"
+```
+
+```bash
+gcli plugin:install --name mongodb-plugin --plugin-version 9.0.9
+```
+
 MongoDB backups: set the schedule in `lambforge.yaml` (applied by
 `plugin:install`), list the backups and start one. Restores are done in the
 dashboard only (owner or admin).

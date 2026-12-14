@@ -2349,6 +2349,11 @@ export
 
   
   export interface IInstalledPlugin {
+    // feature plugin-versions (hand-patched until the next introspect)
+    version?: string | null;
+    versionLabel?: string | null;
+    versionNote?: string | null;
+    versionLocked?: boolean | null;
     __typename?: "InstalledPlugin";
     plugin?: IPlugin | null;
     installedAt?: string | null;

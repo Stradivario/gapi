@@ -78,6 +78,7 @@ describe('plugin backups (feature plugin-backups)', () => {
       'mongodb-plugin',
       undefined,
       undefined,
+      undefined,
     );
     expect(api.updatePluginBackupSettings).toHaveBeenCalledWith(
       'p1',

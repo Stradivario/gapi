@@ -113,6 +113,12 @@
         "name": { "type": "string" },
         "clusterId": { "type": "string" },
         "config": { "type": "object" },
+        "version": {
+          "type": "string",
+          "description": "An exact version, fixed after install (feature plugin-versions). MongoDB: 8.0.40 (default), 7.0.50, 9.0.9; on a cluster whose machines have no AVX only 6.0.19 (our build). Omit = the default there.",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "examples": ["8.0.40", "7.0.50", "9.0.9", "6.0.19"]
+        },
         "backups": {
           "type": "object",
           "description": "MongoDB plugin backups (feature plugin-backups) - applied by gcli plugin:install with updatePluginBackupSettings. Restore is never done from here.",

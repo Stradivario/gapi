@@ -21,6 +21,7 @@ export default (cmd: { project?: string }) =>
             installed.map((i) => ({
               name: i.plugin?.name,
               clusterName: i.clusterName ?? 'Shared',
+              version: i.versionLabel ?? '',
               installedAt: i.installedAt,
             })),
           );

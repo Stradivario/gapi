@@ -26,6 +26,10 @@ export function registerPluginCommands(program: Command) {
       '-c, --cluster <cluster>',
       'Which private cluster to install into; omit for the shared cluster',
     )
+    .option(
+      '--plugin-version <version>',
+      'Exact version, fixed after install (MongoDB: 8.0.40 default, 7.0.50, 9.0.9; 6.0.19 on machines without AVX)',
+    )
     .action(lazy(() => import('./install').then((m) => m.default)));
 
   program

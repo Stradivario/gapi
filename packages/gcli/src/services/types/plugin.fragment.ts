@@ -17,4 +17,6 @@ installedAt
 config
 clusterId
 clusterName
+version
+versionLabel
 `;

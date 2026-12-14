@@ -14,6 +14,9 @@ interface PluginYamlSpec {
   config?: Record<string, unknown>;
   /** feature plugin-backups: applied after the install */
   backups?: PluginBackupsSpec;
+  /** feature plugin-versions: an exact version ("8.0.40"), fixed after
+      install; unset = the default on that cluster */
+  version?: string;
 }
 
 export default (cmd: {
@@ -21,6 +24,7 @@ export default (cmd: {
   project?: string;
   name?: string;
   cluster?: string;
+  pluginVersion?: string;
 }) =>
   lastValueFrom(
     projectIdForChange(cmd.project).pipe(
@@ -44,6 +48,7 @@ export default (cmd: {
           cmd.name || data.name,
           data.config,
           cmd.cluster || data.clusterId,
+          cmd.pluginVersion || data.version,
         ).pipe(
           tap((installed) => {
             Logger.success('Plugin installed');
