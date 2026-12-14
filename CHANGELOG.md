@@ -1,4 +1,4 @@
-## [1.8.315](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.315) (2026-12-13)
+## [1.8.316](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.316) (2026-12-14)
 
 
 ### Bug Fixes
@@ -195,6 +195,8 @@
 * **gcli:** npm ignore file added ([15530eb](https://github.com/Stradivario/gapi/commit/15530eb085653d26f53e01fd9d7902bdfd99b734))
 * **gcli:** one-way terminal input + resize frames (no round trip per keystroke), PTY resize via stty -F ([34f054d](https://github.com/Stradivario/gapi/commit/34f054dbbef33261ffe9f4ac022441f5e755de81))
 * **gcli:** options.bundler.isolated - bundle only from the package's own node_modules ([afe5ac5](https://github.com/Stradivario/gapi/commit/afe5ac56ec3952386a96e0c2576778d2c932a6ad))
+* **gcli:** plugin.backups in lambforge.yaml, plugin:backups and plugin:backup-now ([3afd98e](https://github.com/Stradivario/gapi/commit/3afd98ef3795a8fd2cfbe07a611fbc9a5780bcb2))
+* **gcli:** plugin.version in lambforge.yaml, plugin:install --plugin-version, version in plugin:installed ([790dcff](https://github.com/Stradivario/gapi/commit/790dcffbe908ba24c4eab17ca73587e17e4bb215))
 * **gcli:** project guard - the project comes from lambforge.yaml before project:use; changing commands stop on another project (--force-project) ([cf8c06a](https://github.com/Stradivario/gapi/commit/cf8c06ab9041c0591d1514ff9094681998c180c8))
 * **gcli:** project guard for cluster commands that change a cluster ([fa7a28e](https://github.com/Stradivario/gapi/commit/fa7a28e552dfa57400b2cface707f6651ecbeee8))
 * **gcli:** project guard on every command that changes a project (agents, sleep schedules, workflows, resources, workspace:start) ([2f14281](https://github.com/Stradivario/gapi/commit/2f1428193912189314b5b1fae1ab2cf24606fabe))
