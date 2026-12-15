@@ -256,7 +256,7 @@ export function registerAgentCommands(program: Command) {
     .option('--kind <kind>', 'secret | publishable', 'secret')
     .option(
       '--scope <scope>',
-      'agents:session, agents:manage, skills:manage, knowledge:manage, embeddings:create (repeat)',
+      'agents:session, agents:manage, skills:manage, knowledge:manage, embeddings:create, usage:read (repeat)',
       collect,
     )
     .option(

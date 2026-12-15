@@ -12,6 +12,7 @@ export const SCOPES = [
   'skills:manage',
   'knowledge:manage',
   'embeddings:create',
+  'usage:read',
 ];
 
 const checkScopes = (scopes: string[]) => {
