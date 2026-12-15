@@ -1,4 +1,4 @@
-## [1.8.316](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.316) (2026-12-14)
+## [1.8.317](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.317) (2026-12-15)
 
 
 ### Bug Fixes
@@ -167,6 +167,7 @@
 * **gcli:** added multiple scaling options and some documentation inside the cli itself ([0efec0f](https://github.com/Stradivario/gapi/commit/0efec0f8f9221cd73168e6e3be50f6ec4d3376b0))
 * **gcli:** added package command and prepared for rxjs migration by removing toPromise() and throwError accepts function () => error ([84c2cad](https://github.com/Stradivario/gapi/commit/84c2cad586c07e29d5626be714a16dd76f37b090))
 * **gcli:** added Web Assembly esbuild.wasm file so we can compile from webassembly aka browser based ([f2537ef](https://github.com/Stradivario/gapi/commit/f2537ef7565bf2b4090b79fee28e653a7b755ee3))
+* **gcli:** agent key scope usage:read (agent:key:create --scope, agent:key:update --add-scope) for lf.usage.get() ([50c3551](https://github.com/Stradivario/gapi/commit/50c35513834ce7772cb4387eb17f2f42aab75a31))
 * **gcli:** agent:* - project agents, publishing (embedding) and agent keys ([fbbc683](https://github.com/Stradivario/gapi/commit/fbbc6836c5729880045f4e233adcad7282b10a1d))
 * **gcli:** agent:key:update --add-agent / --remove-agent / --agent / --all-agents (same key) ([3670003](https://github.com/Stradivario/gapi/commit/3670003d21f28f943122e4b22713c35869cc0677))
 * **gcli:** agent:key:update (change a key's scopes, same key); create accepts skills/knowledge/embeddings scopes ([68b32dc](https://github.com/Stradivario/gapi/commit/68b32dc4783eb045dda74c55bca408da50f7e871))

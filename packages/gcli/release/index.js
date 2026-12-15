@@ -43091,7 +43091,8 @@ var init_keys = __esm({
       "agents:manage",
       "skills:manage",
       "knowledge:manage",
-      "embeddings:create"
+      "embeddings:create",
+      "usage:read"
     ];
     checkScopes = (scopes) => {
       const bad = scopes.filter((s2) => !SCOPES.includes(s2));
@@ -330948,7 +330949,7 @@ function registerAgentCommands(program2) {
     "Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)"
   ).requiredOption("--name <name>").option("-p, --project <project>").option("--kind <kind>", "secret | publishable", "secret").option(
     "--scope <scope>",
-    "agents:session, agents:manage, skills:manage, knowledge:manage, embeddings:create (repeat)",
+    "agents:session, agents:manage, skills:manage, knowledge:manage, embeddings:create, usage:read (repeat)",
     collect
   ).option(
     "--agent <agent>",
@@ -331871,7 +331872,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.316" : "development";
+var version2 = true ? "1.8.317" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
