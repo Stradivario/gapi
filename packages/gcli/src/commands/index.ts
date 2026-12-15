@@ -1,5 +1,6 @@
 import { registerAgentCommands } from './agent';
 import { registerAuthCommands } from './auth';
+import { registerBillingCommands } from './billing';
 import { buildCommands } from './build';
 import { registerClusterCommands } from './cluster';
 import { registerCostCommands } from './cost';
@@ -13,6 +14,7 @@ import { registerRabbitMqCommands } from './rabbitmq';
 import { registerRepoCommands } from './repo';
 import { registerRunnerCommands } from './runner';
 import { startCommands } from './start';
+import { registerTokenCommands } from './token';
 import { registerCronTriggerCommands } from './triggers/cron';
 import { registerMessageQueueTriggerCommands } from './triggers/message-queue';
 import { registerWorkflowCommands } from './workflow';
@@ -38,4 +40,6 @@ export const commands = [
   registerRepoCommands,
   registerCostCommands,
   registerAgentCommands,
+  registerTokenCommands,
+  registerBillingCommands,
 ];

@@ -37,7 +37,8 @@ Outline (drop sections that don't apply):
 | `plugin-backups` | [plugin-backups.md](plugin-backups.md) | `plugin.backups` in lambforge.yaml (applied by `plugin:install`), `plugin:backups`, `plugin:backup-now`; canonical doc in graphql-server-lambdas |
 | `resource-rightsizing` | [resource-rightsizing.md](resource-rightsizing.md) | Plan 50 cost commands: `lambda:resources`, `plugin:resources`, `plugin:auto-grow`, `sleep-schedule:list/set/delete/sleep/wake` (+ `scaleOptions.sleepSchedule`), `project:savings`, `cluster:pod-placement`; canonical doc in graphql-server-lambdas |
 | `dedicated-platform-cluster` | [dedicated-platform-cluster.md](dedicated-platform-cluster.md) | `cluster:status/health/scale/autoscale/...` commands; canonical doc in lambforge-agent |
-| `ci-token-scopes` | [ci-token-scopes.md](ci-token-scopes.md) | Which permission each command needs; `mq-trigger:*` commands; canonical doc in graphql-server |
+| `ci-token-scopes` | [ci-token-scopes.md](ci-token-scopes.md) | Which permission each command needs; `mq-trigger:*` commands; `token:*` API keys (lfk_, plan 68); canonical doc in graphql-server |
+| `billing-api` | [billing-api.md](billing-api.md) | `project:bill`, `project:cost`, `project:invoices`, `project:bill:csv` (plan 68); canonical in graphql-server |
 | `workflows` | [workflows.md](workflows.md) | `workflow:*` commands incl. AI drafts (`workflow:generate`); canonical doc in graphql-server-lambdas |
 | `virtual-clusters` | [virtual-clusters.md](virtual-clusters.md) | cluster:create --virtual, provider: vcluster (slice; canonical in graphql-server-functions) |
 | `node-storage` | [node-storage.md](node-storage.md) | `cluster:attach --storage`, `cluster:node-storage`, `cluster.machines` in the cluster spec - slice; canonical in graphql-server-functions |

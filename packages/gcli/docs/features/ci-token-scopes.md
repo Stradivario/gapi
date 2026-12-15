@@ -20,6 +20,14 @@ is checked by the services. What this package owns:
   would drop settings. Counts are validated as whole numbers
   (`toTriggerInput`). The trigger types are declared in `gql-client.ts`
   (not in the bundled introspection yet).
+- `token:list` / `token:create` / `token:revoke` / `token:scopes`
+  (`src/commands/token/`, `TokensApi` in `src/services/platform-api.ts`,
+  plan 68): project API keys. Every new key is an `lfk_` API key and
+  always has scopes - `--scope <id>` (repeat), `--all-deploy` (the old
+  deploy rights: lambda:read/deploy/create + environment:read/write),
+  `--lambda`, `--agent` (id / name / type, resolved to ids). An unknown
+  scope warns and is still sent. The key is printed once. `token:list`
+  marks old JWT tokens as `legacy token` until they are deleted.
 - Not for CI tokens: `runner:*`, `project:list`, `mcp:start`.
 
-**Test:** `npx jest test/mq-trigger.spec.ts`.
+**Test:** `npx jest test/mq-trigger.spec.ts test/token-billing-p68.spec.ts`.

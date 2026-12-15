@@ -154,6 +154,14 @@ Commands:
   agent:experiment [options] <agent>                     A/B test instructions: --version-b <n> --split <percent to B>, or --stop
   agent:experiment:results [options] <agent>             Per version: conversations, answers, cost per answer, satisfaction
   agent:init [options]                                   Set up a project for an agent: a server key in .env, session + usage routes, the browser snippet
+  token:list [options]                                   List the project's API keys and older CI/CD tokens: kind (api key lfk_ / legacy token), scopes, lambda and agent limits, status
+  token:create [options] <name>                          Create a project API key (lfk_) for CI/CD or your server - needs --scope or --all-deploy; the key is printed once. E.g. token:create billing-export --scope billing:read
+  token:revoke [options] <id>                            Revoke an API key or CI/CD token (final - every call with it is refused)
+  token:scopes [options]                                 The permissions an API key can be given, with the commands each one allows
+  project:bill [options]                                 What the project costs this month (or --month): sections, what the plan includes vs what is used, month to date, forecast, spend limit - amounts as you pay them, in the bill's currency
+  project:cost [options]                                 The cost per day (--daily, the default) or per month (--monthly), split by section
+  project:invoices [options]                             The project's invoices: number, period, status, total, PDF link
+  project:bill:csv [options]                             The cost as CSV (spreadsheet-safe) - to stdout for piping, or --out to a file
   help [command]                                         display help for command
 i  
    --- Subcommand: login ---
@@ -2268,4 +2276,107 @@ Options:
   --dir <dir>              the app folder (default: here)
   --new-key                create a key even when .env has LAMBFORGE_KEY
   -y, --yes                add .env to .gitignore without asking
+  -h, --help               display help for command
+i  
+   --- Subcommand: token:list ---
+Usage: gcli token:list [options]
+
+List the project's API keys and older CI/CD tokens: kind (api key lfk_ / legacy token), scopes, lambda and agent limits, status
+
+Options:
+  -p, --project <project>
+  --json                   Print as JSON
+  -h, --help               display help for command
+i  
+   --- Subcommand: token:create ---
+Usage: gcli token:create [options] <name>
+
+Create a project API key (lfk_) for CI/CD or your server - needs --scope or --all-deploy; the key is printed once. E.g. token:create billing-export --scope billing:read
+
+Options:
+  -p, --project <project>
+  --scope <id>             a permission (repeat or comma-separate; gcli
+                           token:scopes lists them)
+  --lambda <name>          limit lambda, schedule and queue-trigger permissions
+                           to these lambdas (repeat)
+  --agent <agent>          limit agent permissions to these agents - id, name
+                           or type (repeat)
+  --all-deploy             preset for a deploy pipeline: lambda:read,
+                           lambda:deploy, lambda:create, environment:read,
+                           environment:write (add more with --scope)
+  --json                   Print the created key (incl. the key) as JSON
+  -h, --help               display help for command
+i  
+   --- Subcommand: token:revoke ---
+Usage: gcli token:revoke [options] <id>
+
+Revoke an API key or CI/CD token (final - every call with it is refused)
+
+Options:
+  -p, --project <project>
+  -h, --help               display help for command
+i  
+   --- Subcommand: token:scopes ---
+Usage: gcli token:scopes [options]
+
+The permissions an API key can be given, with the commands each one allows
+
+Options:
+  --json      Print as JSON
+  -h, --help  display help for command
+i  
+   --- Subcommand: project:bill ---
+Usage: gcli project:bill [options]
+
+What the project costs this month (or --month): sections, what the plan includes vs what is used, month to date, forecast, spend limit - amounts as you pay them, in the bill's currency
+
+Options:
+  -p, --project <project>
+  --month <YYYY-MM>        A past month, e.g. 2026-11 (default: this month)
+  --rows                   Every item of every section (lambda, plugin,
+                           cluster, ...)
+  --json                   Print the bill as JSON
+  -h, --help               display help for command
+i  
+   --- Subcommand: project:cost ---
+Usage: gcli project:cost [options]
+
+The cost per day (--daily, the default) or per month (--monthly), split by section
+
+Options:
+  -p, --project <project>
+  --daily                  One row per day (default)
+  --monthly                One row per month: closed months from invoices +
+                           this month
+  --from <date>            With --daily: first day, e.g. 2026-12-01 (up to 400
+                           days)
+  --to <date>              With --daily: last day
+  --fill-days              With --daily: include days without cost (0)
+  --months <n>             With --monthly: how many months, 1-24 (default 12)
+  --json                   Print the rows as JSON
+  -h, --help               display help for command
+i  
+   --- Subcommand: project:invoices ---
+Usage: gcli project:invoices [options]
+
+The project's invoices: number, period, status, total, PDF link
+
+Options:
+  -p, --project <project>
+  --limit <n>              How many, 1-100
+  --after <cursor>         The next page (printed under the table)
+  --json                   Print the page as JSON
+  -h, --help               display help for command
+i  
+   --- Subcommand: project:bill:csv ---
+Usage: gcli project:bill:csv [options]
+
+The cost as CSV (spreadsheet-safe) - to stdout for piping, or --out to a file
+
+Options:
+  -p, --project <project>
+  --group-by <by>          day | month | section | service (default day)
+  --from <date>            First day, e.g. 2026-12-01
+  --to <date>              Last day
+  --out <file>             Write to this file instead of stdout
   -h, --help               display help for command

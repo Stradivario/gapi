@@ -47,7 +47,19 @@ For automated pipelines (e.g., GitHub Actions), you can use `npx` with a long-li
   run: npx gcli login --ci --token ${{ secrets.GCLI_AUTH_TOKEN }}
 ```
 
-Create the token in the dashboard (Project → CI/CD) with only the permissions the pipeline needs. Every project command has a permission:
+Create an API key (an `lfk_` key) with only the permissions the pipeline needs - in the dashboard (Project → API keys) or with gcli:
+
+```bash
+gcli token:scopes                                        # every permission and the commands it allows
+gcli token:create deploy --all-deploy                    # lambda:read/deploy/create + environment:read/write
+gcli token:create deploy-api --scope lambda:deploy --lambda api
+gcli token:create billing-export --scope billing:read    # for project:bill / project:cost from a server
+gcli token:create support-bot --scope agents:session --agent Tutor
+gcli token:list                                          # kind: api key (lfk_) or legacy token, scopes, limits, status
+gcli token:revoke <id>                                   # final
+```
+
+The key is printed once - put it in your CI secrets (`GCLI_AUTH_TOKEN`) or your server's environment, never in a repository. Older JWT CI tokens show as `legacy token` in `token:list`; replace them with an API key. Every project command has a permission:
 
 | Permission | Commands |
 |---|---|
@@ -60,6 +72,7 @@ Create the token in the dashboard (Project → CI/CD) with only the permissions 
 | Domains: read / manage | `domain:list`, `domain:apply` (and the `domains:` section every deploy applies) |
 | Plugins: read / install | `plugin:list/installed`, `plugin:install/uninstall`, `plugin:backups`, `plugin:backup-now` |
 | Clusters: read / scale / create / tear down / kubeconfig | `cluster:list/status/health/scale-events/cost`, `cluster:scale/autoscale/multi-node/single-node/load-balancer/apply`, `cluster:create/apply`, `cluster:teardown`, `cluster:kubeconfig`, `cluster:attach/nodes/pause/resume/detach` (your own machines, admin), `cluster:reset-machine`, `cluster:talosconfig` |
+| Billing: read | `project:bill`, `project:cost`, `project:invoices`, `project:bill:csv` |
 
 A token can also be limited to some lambdas (lambda, schedule and queue-trigger commands). Typical tokens: *Deploy only* (`lambda:update`), or *DevOps (clusters)* for an infra repo that runs `gcli cluster:apply`. A command the token may not run fails with `ci-token-missing-scope: <operation> needs <permission>`. `runner:*` and `project:list` are personal and not available to CI tokens.
 
@@ -326,6 +339,14 @@ gcli sleep-schedule:wake working-hours     # awake now, until its next sleep tim
 gcli sleep-schedule:delete working-hours   # refused while lambdas follow it
 
 gcli project:savings                       # what the platform saved this month
+
+# The bill (amounts as you pay them, in the bill's currency; an API key needs billing:read)
+gcli project:bill                          # this month: sections, included vs used, month to date, forecast, spend limit
+gcli project:bill --month 2026-11 --rows   # a past month, every item
+gcli project:cost --daily --from 2026-12-01 --fill-days   # per day, a column per section (max 400 days)
+gcli project:cost --monthly --months 12    # per month, with the invoice status
+gcli project:invoices                      # number, period, status, total, PDF link
+gcli project:bill:csv --group-by service --out bill.csv   # day | month | section | service
 
 # Private Talos clusters
 gcli cluster:pod-placement -c <id> --mode fill    # pack machines (spread = emptiest machine)
