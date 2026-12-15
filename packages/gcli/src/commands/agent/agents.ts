@@ -1,4 +1,4 @@
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
 
 import { parseProjectId, projectIdForChange } from '~/helpers';
@@ -71,7 +71,21 @@ export const create = (cmd: AgentFlags) =>
     ),
   );
 
-export const update = (ref: string, cmd: AgentFlags) =>
+/** `--fallback-model none` clears it. */
+const fallbackModel = (v?: string) =>
+  v === undefined ? undefined : /^(none|off|-)$/i.test(v.trim()) ? null : v;
+
+export const update = (
+  ref: string,
+  cmd: AgentFlags & {
+    /** plan 67 B: used once when the primary model fails */
+    fallbackModel?: string;
+    /** plan 67 B: embed.liveAnswer - false = no streamed answer text */
+    liveAnswer?: boolean;
+    /** plan 67 B: embed.sessionModels - models a session may pick */
+    sessionModel?: string[];
+  },
+) =>
   lastValueFrom(
     projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
@@ -85,15 +99,32 @@ export const update = (ref: string, cmd: AgentFlags) =>
                 description: cmd.description,
                 tools: cmd.tools,
                 modelName: cmd.model,
+                fallbackModelName: fallbackModel(cmd.fallbackModel),
                 mcpLambdaId,
                 isActive: cmd.active,
               });
-              if (!Object.keys(payload).length) {
+              const embed = defined({
+                liveAnswer: cmd.liveAnswer,
+                sessionModels: cmd.sessionModel?.length
+                  ? cmd.sessionModel.filter((m) => m !== 'none')
+                  : undefined,
+              });
+              if (!Object.keys(payload).length && !Object.keys(embed).length) {
                 throw new Error(
                   'Nothing to change - see gcli agent:update --help',
                 );
               }
-              return AgentsApi.update(agent.id, payload);
+              return (
+                Object.keys(payload).length
+                  ? AgentsApi.update(agent.id, payload)
+                  : of(agent)
+              ).pipe(
+                switchMap((updated) =>
+                  Object.keys(embed).length
+                    ? AgentsApi.embed(agent.id, embed)
+                    : of(updated),
+                ),
+              );
             }),
           ),
         ),

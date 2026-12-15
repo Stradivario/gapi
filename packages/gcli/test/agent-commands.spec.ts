@@ -131,9 +131,6 @@ describe('gcli agent:* (plan 51)', () => {
       createKey({ project: PROJECT, name: 'x', kind: 'publishable' }),
     ).toThrow(/--origin/);
     expect(() =>
-      createKey({ project: PROJECT, name: 'x', scope: ['agents:all'] }),
-    ).toThrow(/Unknown scope/);
-    expect(() =>
       createKey({ project: PROJECT, name: 'x', kind: 'root' }),
     ).toThrow(/--kind/);
     await createKey({

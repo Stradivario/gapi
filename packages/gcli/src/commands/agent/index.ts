@@ -45,7 +45,19 @@ export function registerAgentCommands(program: Command) {
       .description(
         'Change an agent (by name, type or id) - only the flags given',
       ),
-  ).action(lazy(() => import('./agents').then((m) => m.update)));
+  )
+    .option(
+      '--fallback-model <model>',
+      'used once when the main model fails (none = remove)',
+    )
+    .option('--live-answer', 'stream the answer text as it is written')
+    .option('--no-live-answer', 'send the answer only when it is complete')
+    .option(
+      '--session-model <model>',
+      'a model a session may pick (repeat; replaces the list; none = no choice)',
+      collect,
+    )
+    .action(lazy(() => import('./agents').then((m) => m.update)));
 
   program
     .command('agent:delete <agent>')
@@ -256,7 +268,7 @@ export function registerAgentCommands(program: Command) {
     .option('--kind <kind>', 'secret | publishable', 'secret')
     .option(
       '--scope <scope>',
-      'agents:session, agents:manage, skills:manage, knowledge:manage, embeddings:create, usage:read (repeat)',
+      'agents:session, agents:manage, skills:manage, knowledge:manage, embeddings:create, usage:read, budgets:manage, webhooks:manage (repeat)',
       collect,
     )
     .option(
@@ -307,4 +319,211 @@ export function registerAgentCommands(program: Command) {
     .description('Revoke an agent key')
     .option('--revoke-sessions', 'also end the sessions it created')
     .action(lazy(() => import('./keys').then((m) => m.revokeKey)));
+
+  // ------------------------------------------------ plan 67: usage and cost
+  program
+    .command('agent:usage')
+    .description(
+      'What the agents cost: a summary and a table by day, model, agent, visitor, conversation or a session tag',
+    )
+    .option('-p, --project <project>')
+    .option('--agent <agent>', 'only this agent (id, name or type)')
+    .option('--subject <subject>', 'only this visitor (the session subject)')
+    .option('--tag <key=value>', 'only conversations with this session tag')
+    .option('--days <n>', 'the last n UTC days (default 30)')
+    .option('--from <date>', 'first day (YYYY-MM-DD)')
+    .option('--to <date>', 'last day (YYYY-MM-DD)')
+    .option(
+      '--by <group>',
+      'day | model | agent | subject | conversation | tag:<key>',
+      'model',
+    )
+    .option('--fill-days', 'include days without usage (zeros) in --by day')
+    .option('--limit <n>', 'conversations shown with --by conversation (1-100)')
+    .option('--csv', 'print the CSV (for piping into a file)')
+    .option('--json')
+    .action(lazy(() => import('./usage').then((m) => m.usage)));
+
+  // ------------------------------------------------------ plan 67: budgets
+  program
+    .command('agent:budget:list')
+    .description('List the spend budgets of the project (visitors, tags)')
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./budgets').then((m) => m.listBudgets)));
+
+  program
+    .command('agent:budget:set')
+    .description(
+      "Set a spend budget (the model's list price, project currency): for every visitor, one visitor or a session tag",
+    )
+    .option('-p, --project <project>')
+    .option('--default', 'every visitor (subject)')
+    .option('--subject <subject>', 'one visitor - replaces the default for it')
+    .option(
+      '--tag <key=value>',
+      'one budget shared by every conversation with the tag',
+    )
+    .option('--daily <amount>', 'per UTC day (none = no limit)')
+    .option('--monthly <amount>', 'per month (none = no limit)')
+    .option('--json')
+    .action(lazy(() => import('./budgets').then((m) => m.setBudget)));
+
+  program
+    .command('agent:budget:delete <id>')
+    .description('Delete a budget')
+    .option('-p, --project <project>')
+    .action(lazy(() => import('./budgets').then((m) => m.deleteBudget)));
+
+  program
+    .command('agent:budget:status')
+    .description('What a visitor / tag has spent and may still spend now')
+    .option('-p, --project <project>')
+    .option('--subject <subject>')
+    .option('--tag <key=value>', 'a session tag (repeat)', collect)
+    .option('--json')
+    .action(lazy(() => import('./budgets').then((m) => m.budgetStatus)));
+
+  // ----------------------------------------------------- plan 67: webhooks
+  program
+    .command('agent:webhook:list')
+    .description('List the agent webhooks of the project')
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./webhooks').then((m) => m.listWebhooks)));
+
+  program
+    .command('agent:webhook:create')
+    .description(
+      'Send signed POSTs to your server on agent events (the secret is shown once)',
+    )
+    .option('-p, --project <project>')
+    .option('--url <url>', 'public https:// endpoint')
+    .option(
+      '--event <event>',
+      'answer.finished, answer.failed, conversation.started, spend.warning, budget.warning, budget.reached, webhook.test (repeat)',
+      collect,
+    )
+    .option(
+      '--agent <agent>',
+      'only these agents (repeat; default all)',
+      collect,
+    )
+    .option('--include-text', 'put the answer text into answer.finished')
+    .option('--name <name>', 'default: the URL host')
+    .option('--json')
+    .action(lazy(() => import('./webhooks').then((m) => m.createWebhook)));
+
+  program
+    .command('agent:webhook:update <id>')
+    .description('Change a webhook - only the flags given')
+    .option('-p, --project <project>')
+    .option('--url <url>')
+    .option('--event <event>', 'the full new event list (repeat)', collect)
+    .option('--agent <agent>', 'the full new agent list (repeat)', collect)
+    .option('--include-text', 'put the answer text into answer.finished')
+    .option('--no-include-text', 'leave the answer text out')
+    .option('--name <name>')
+    .option('--active', 'turn it on (also after it was turned off by failures)')
+    .option('--no-active', 'turn it off')
+    .option('--json')
+    .action(lazy(() => import('./webhooks').then((m) => m.updateWebhook)));
+
+  program
+    .command('agent:webhook:delete <id>')
+    .description('Delete a webhook')
+    .option('-p, --project <project>')
+    .action(lazy(() => import('./webhooks').then((m) => m.deleteWebhook)));
+
+  program
+    .command('agent:webhook:rotate <id>')
+    .description('A new signing secret (shown once; the old one stops working)')
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./webhooks').then((m) => m.rotateWebhook)));
+
+  program
+    .command('agent:webhook:test <id>')
+    .description('Send a webhook.test event')
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./webhooks').then((m) => m.testWebhook)));
+
+  program
+    .command('agent:webhook:deliveries [id]')
+    .description('Recent deliveries (of one webhook, or all), newest first')
+    .option('-p, --project <project>')
+    .option('--limit <n>', '1-100')
+    .option('--after <cursor>', 'the next page')
+    .option('--json')
+    .action(lazy(() => import('./webhooks').then((m) => m.listDeliveries)));
+
+  program
+    .command('agent:webhook:redeliver <deliveryId>')
+    .description('Send a delivery again')
+    .option('-p, --project <project>')
+    .option('--json')
+    .action(lazy(() => import('./webhooks').then((m) => m.redeliver)));
+
+  // ------------------------- plan 67: instruction versions + experiments
+  program
+    .command('agent:versions <agent>')
+    .description("List an agent's instruction versions (the last 20)")
+    .option('-p, --project <project>')
+    .option('--show <version>', 'print the instructions of one version')
+    .option('--json')
+    .action(lazy(() => import('./versions').then((m) => m.listVersions)));
+
+  program
+    .command('agent:restore <agent> <version>')
+    .description(
+      'Use the instructions of an earlier version again (saved as a new version)',
+    )
+    .option('-p, --project <project>')
+    .option('--note <text>', 'why')
+    .option('--json')
+    .action(lazy(() => import('./versions').then((m) => m.restore)));
+
+  program
+    .command('agent:experiment <agent>')
+    .description(
+      'A/B test instructions: --version-b <n> --split <percent to B>, or --stop',
+    )
+    .option('-p, --project <project>')
+    .option('--version-b <n>', 'the instruction version to compare')
+    .option('--split <percent>', '1-99 % of new conversations on version B')
+    .option('--stop', 'end the experiment')
+    .option('--json')
+    .action(lazy(() => import('./versions').then((m) => m.experiment)));
+
+  program
+    .command('agent:experiment:results <agent>')
+    .description(
+      'Per version: conversations, answers, cost per answer, satisfaction',
+    )
+    .option('-p, --project <project>')
+    .option('--days <n>', 'the last n days (default: since it started)')
+    .option('--json')
+    .action(lazy(() => import('./versions').then((m) => m.experimentResults)));
+
+  // ---------------------------------------------------- plan 67: agent:init
+  program
+    .command('agent:init')
+    .description(
+      'Set up a project for an agent: a server key in .env, session + usage routes, the browser snippet',
+    )
+    .option('-p, --project <project>')
+    .option(
+      '--agent <agent>',
+      'the agent (needed when the project has more than one)',
+    )
+    .option(
+      '--framework <framework>',
+      'express | next | fastify | node',
+      'node',
+    )
+    .option('--dir <dir>', 'the app folder (default: here)')
+    .option('--new-key', 'create a key even when .env has LAMBFORGE_KEY')
+    .option('-y, --yes', 'add .env to .gitignore without asking')
+    .action(lazy(() => import('./init').then((m) => m.init)));
 }

@@ -89,6 +89,185 @@ export interface AgentSkillInput {
   mode?: 'always' | 'auto';
 }
 
+/* ---------------------------------------------- plan 67: usage and cost */
+
+export interface AgentUsageTotalsRow {
+  totalTokens?: number | null;
+  promptTokens?: number | null;
+  completionTokens?: number | null;
+  cachedTokens?: number | null;
+  costAmount?: number | null;
+  listCostAmount?: number | null;
+  conversations?: number | null;
+  requests?: number | null;
+}
+
+export interface AgentUsageReport {
+  from?: string | null;
+  to?: string | null;
+  currency?: string | null;
+  totals?: AgentUsageTotalsRow | null;
+  days?: (AgentUsageTotalsRow & { date: string })[] | null;
+  agents?:
+    | (AgentUsageTotalsRow & {
+        agentId: string;
+        name?: string | null;
+        modelName?: string | null;
+      })[]
+    | null;
+  models?: (AgentUsageTotalsRow & { modelName: string })[] | null;
+  subjects?: (AgentUsageTotalsRow & { subject: string })[] | null;
+  tags?: (AgentUsageTotalsRow & { key: string; value: string })[] | null;
+}
+
+export interface AgentUsageQuery {
+  projectId: string;
+  agentId?: string;
+  subject?: string;
+  tag?: string;
+  groupByTag?: string;
+  days?: number;
+  from?: string;
+  to?: string;
+  fillDays?: boolean;
+}
+
+export interface AgentConversationUsageRow {
+  id: string;
+  agentId?: string | null;
+  subject?: string | null;
+  tags?: Record<string, string> | null;
+  title?: string | null;
+  kind?: string | null;
+  instructionVersion?: number | null;
+  messageCount?: number | null;
+  models?: string[] | null;
+  createdAt?: string | null;
+  lastMessageAt?: string | null;
+  usage?: AgentUsageTotalsRow | null;
+}
+
+export interface AgentBudgetRow {
+  id: string;
+  scope: string;
+  subject?: string | null;
+  tagKey?: string | null;
+  tagValue?: string | null;
+  daily?: number | null;
+  monthly?: number | null;
+  updatedAt?: string | null;
+}
+
+export interface AgentBudgetInput {
+  scope: 'default' | 'subject' | 'tag';
+  subject?: string;
+  tagKey?: string;
+  tagValue?: string;
+  daily?: number | null;
+  monthly?: number | null;
+}
+
+export interface AgentBudgetStatusRow {
+  currency?: string | null;
+  windows?:
+    | {
+        scope?: string | null;
+        target?: string | null;
+        period?: string | null;
+        spent?: number | null;
+        reserved?: number | null;
+        cap?: number | null;
+        remaining?: number | null;
+      }[]
+    | null;
+}
+
+export interface AgentWebhookDeliveryRow {
+  id: string;
+  webhookId?: string | null;
+  eventId?: string | null;
+  event?: string | null;
+  status?: string | null;
+  attempts?: number | null;
+  lastStatus?: number | null;
+  lastError?: string | null;
+  durationMs?: number | null;
+  createdAt?: string | null;
+  deliveredAt?: string | null;
+  nextAttemptAt?: string | null;
+  payload?: unknown;
+}
+
+export interface AgentWebhookRow {
+  id: string;
+  name?: string | null;
+  url?: string | null;
+  events?: string[] | null;
+  agentIds?: string[] | null;
+  includeText?: boolean | null;
+  active?: boolean | null;
+  secretPrefix?: string | null;
+  failureCount?: number | null;
+  disabledReason?: string | null;
+  lastDelivery?: AgentWebhookDeliveryRow | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface AgentWebhookInput {
+  name?: string;
+  url?: string;
+  events?: string[];
+  agentIds?: string[];
+  includeText?: boolean;
+  active?: boolean;
+}
+
+export interface AgentInstructionVersionRow {
+  version: number;
+  instructions?: string | null;
+  note?: string | null;
+  createdBy?: string | null;
+  createdAt?: string | null;
+  current?: boolean | null;
+}
+
+export interface AgentFeedbackTotalsRow {
+  up?: number | null;
+  down?: number | null;
+  satisfaction?: number | null;
+}
+
+export interface AgentExperimentArmRow {
+  version: number;
+  conversations?: number | null;
+  answers?: number | null;
+  totalTokens?: number | null;
+  costAmount?: number | null;
+  listCostAmount?: number | null;
+  costPerAnswer?: number | null;
+  feedback?: AgentFeedbackTotalsRow | null;
+}
+
+export interface AgentExperimentResultRow {
+  active?: boolean | null;
+  versionA?: number | null;
+  versionB?: number | null;
+  split?: number | null;
+  startedAt?: string | null;
+  arms?: AgentExperimentArmRow[] | null;
+}
+
+export interface ProjectAgentWithVersionRow extends ProjectAgentRow {
+  instructionVersion?: number | null;
+  experiment?: {
+    active?: boolean | null;
+    versionB?: number | null;
+    split?: number | null;
+    startedAt?: string | null;
+  } | null;
+}
+
 const AGENT = `id name type description instructions tools isActive modelName mcpLambdaId mcpLambdaName
   embed { published identity allowedOrigins welcome publishedAt }`;
 const SKILL =
@@ -97,6 +276,19 @@ const COLLECTION =
   'id name title description builtIn items usedByAgents usedBySkills updatedAt';
 const KEY =
   'id name kind keyPrefix scopes agents allowedOrigins createdAt expiresAt lastUsedAt revokedAt';
+
+const USAGE_TOTALS =
+  'totalTokens promptTokens completionTokens cachedTokens costAmount listCostAmount conversations requests';
+const USAGE = `from to currency totals { ${USAGE_TOTALS} } days { date ${USAGE_TOTALS} }
+  agents { agentId name modelName ${USAGE_TOTALS} } models { modelName ${USAGE_TOTALS} }
+  subjects { subject ${USAGE_TOTALS} } tags { key value ${USAGE_TOTALS} }`;
+const CONVERSATION_USAGE = `id agentId subject tags title kind instructionVersion messageCount models createdAt lastMessageAt usage { ${USAGE_TOTALS} }`;
+const BUDGET = 'id scope subject tagKey tagValue daily monthly updatedAt';
+const DELIVERY =
+  'id webhookId eventId event status attempts lastStatus lastError durationMs createdAt deliveredAt nextAttemptAt';
+const WEBHOOK = `id name url events agentIds includeText active secretPrefix failureCount disabledReason createdAt updatedAt lastDelivery { ${DELIVERY} }`;
+const AGENT_VERSION = `${AGENT} instructionVersion experiment { active versionB split startedAt }`;
+const FEEDBACK = 'up down satisfaction';
 
 const q = <T>(
   query: string,
@@ -277,5 +469,162 @@ export const AgentsApi = {
       `mutation ($agentId: String!, $collections: [String!]!) { setAgentKnowledge(agentId: $agentId, collections: $collections) }`,
       { agentId, collections },
       'setAgentKnowledge',
+    ),
+  /* ------------------------------------------- plan 67: usage and cost */
+  usage: (input: AgentUsageQuery) =>
+    q<AgentUsageReport>(
+      `query ($projectId: String!, $agentId: String, $subject: String, $tag: String, $groupByTag: String, $days: Int, $from: String, $to: String, $fillDays: Boolean) {
+        projectAgentUsage(projectId: $projectId, agentId: $agentId, subject: $subject, tag: $tag, groupByTag: $groupByTag, days: $days, from: $from, to: $to, fillDays: $fillDays) { ${USAGE} } }`,
+      { ...input },
+      'projectAgentUsage',
+    ),
+  usageCsv: (input: AgentUsageQuery & { groupBy: string }) =>
+    q<string>(
+      `query ($projectId: String!, $agentId: String, $subject: String, $tag: String, $days: Int, $from: String, $to: String, $groupBy: String!) {
+        projectAgentUsageCsv(projectId: $projectId, agentId: $agentId, subject: $subject, tag: $tag, days: $days, from: $from, to: $to, groupBy: $groupBy) }`,
+      {
+        projectId: input.projectId,
+        agentId: input.agentId,
+        subject: input.subject,
+        tag: input.tag,
+        days: input.days,
+        from: input.from,
+        to: input.to,
+        groupBy: input.groupBy,
+      },
+      'projectAgentUsageCsv',
+    ),
+  conversationUsage: (input: {
+    projectId: string;
+    agentId?: string;
+    subject?: string;
+    tag?: string;
+    from?: string;
+    to?: string;
+    limit?: number;
+    after?: string;
+  }) =>
+    q<{ items: AgentConversationUsageRow[]; nextCursor?: string | null }>(
+      `query ($projectId: String!, $agentId: String, $subject: String, $tag: String, $from: String, $to: String, $limit: Int, $after: String) {
+        projectAgentConversationUsage(projectId: $projectId, agentId: $agentId, subject: $subject, tag: $tag, from: $from, to: $to, limit: $limit, after: $after) { items { ${CONVERSATION_USAGE} } nextCursor } }`,
+      { ...input },
+      'projectAgentConversationUsage',
+    ),
+
+  /* ------------------------------------------------ plan 67: budgets */
+  budgets: (projectId: string) =>
+    q<AgentBudgetRow[]>(
+      `query ($projectId: String!) { agentBudgets(projectId: $projectId) { ${BUDGET} } }`,
+      { projectId },
+      'agentBudgets',
+    ).pipe(map((list) => list ?? [])),
+  setBudget: (projectId: string, budget: AgentBudgetInput) =>
+    q<AgentBudgetRow>(
+      `mutation ($projectId: String!, $budget: AgentBudgetInput!) { setAgentBudget(projectId: $projectId, budget: $budget) { ${BUDGET} } }`,
+      { projectId, budget },
+      'setAgentBudget',
+    ),
+  deleteBudget: (projectId: string, id: string) =>
+    q<boolean>(
+      `mutation ($projectId: String!, $id: String!) { deleteAgentBudget(projectId: $projectId, id: $id) }`,
+      { projectId, id },
+      'deleteAgentBudget',
+    ),
+  budgetStatus: (
+    projectId: string,
+    subject?: string,
+    tags?: Record<string, string>,
+  ) =>
+    q<AgentBudgetStatusRow>(
+      `query ($projectId: String!, $subject: String, $tags: JSON) { agentBudgetStatus(projectId: $projectId, subject: $subject, tags: $tags) { currency windows { scope target period spent reserved cap remaining } } }`,
+      { projectId, subject, tags },
+      'agentBudgetStatus',
+    ),
+
+  /* ----------------------------------------------- plan 67: webhooks */
+  webhooks: (projectId: string) =>
+    q<AgentWebhookRow[]>(
+      `query ($projectId: String!) { agentWebhooks(projectId: $projectId) { ${WEBHOOK} } }`,
+      { projectId },
+      'agentWebhooks',
+    ).pipe(map((list) => list ?? [])),
+  createWebhook: (projectId: string, webhook: AgentWebhookInput) =>
+    q<{ secret: string; webhook: AgentWebhookRow }>(
+      `mutation ($projectId: String!, $webhook: AgentWebhookInput!) { createAgentWebhook(projectId: $projectId, webhook: $webhook) { secret webhook { ${WEBHOOK} } } }`,
+      { projectId, webhook },
+      'createAgentWebhook',
+    ),
+  updateWebhook: (projectId: string, id: string, webhook: AgentWebhookInput) =>
+    q<AgentWebhookRow>(
+      `mutation ($projectId: String!, $id: String!, $webhook: AgentWebhookInput!) { updateAgentWebhook(projectId: $projectId, id: $id, webhook: $webhook) { ${WEBHOOK} } }`,
+      { projectId, id, webhook },
+      'updateAgentWebhook',
+    ),
+  rotateWebhook: (projectId: string, id: string) =>
+    q<{ secret: string; webhook: AgentWebhookRow }>(
+      `mutation ($projectId: String!, $id: String!) { rotateAgentWebhookSecret(projectId: $projectId, id: $id) { secret webhook { ${WEBHOOK} } } }`,
+      { projectId, id },
+      'rotateAgentWebhookSecret',
+    ),
+  deleteWebhook: (projectId: string, id: string) =>
+    q<boolean>(
+      `mutation ($projectId: String!, $id: String!) { deleteAgentWebhook(projectId: $projectId, id: $id) }`,
+      { projectId, id },
+      'deleteAgentWebhook',
+    ),
+  testWebhook: (projectId: string, id: string) =>
+    q<AgentWebhookDeliveryRow>(
+      `mutation ($projectId: String!, $id: String!) { testAgentWebhook(projectId: $projectId, id: $id) { ${DELIVERY} } }`,
+      { projectId, id },
+      'testAgentWebhook',
+    ),
+  webhookDeliveries: (input: {
+    projectId: string;
+    webhookId?: string;
+    limit?: number;
+    after?: string;
+  }) =>
+    q<{ items: AgentWebhookDeliveryRow[]; nextCursor?: string | null }>(
+      `query ($projectId: String!, $webhookId: String, $limit: Int, $after: String) { agentWebhookDeliveries(projectId: $projectId, webhookId: $webhookId, limit: $limit, after: $after) { items { ${DELIVERY} } nextCursor } }`,
+      { ...input },
+      'agentWebhookDeliveries',
+    ),
+  redeliverWebhook: (projectId: string, deliveryId: string) =>
+    q<AgentWebhookDeliveryRow>(
+      `mutation ($projectId: String!, $deliveryId: String!) { redeliverAgentWebhook(projectId: $projectId, deliveryId: $deliveryId) { ${DELIVERY} } }`,
+      { projectId, deliveryId },
+      'redeliverAgentWebhook',
+    ),
+
+  /* ------------------------- plan 67: instruction versions + experiments */
+  instructionVersions: (agentId: string) =>
+    q<AgentInstructionVersionRow[]>(
+      `query ($agentId: String!) { projectAgentInstructionVersions(agentId: $agentId) { version instructions note createdBy createdAt current } }`,
+      { agentId },
+      'projectAgentInstructionVersions',
+    ).pipe(map((list) => list ?? [])),
+  restoreInstructions: (agentId: string, version: number, note?: string) =>
+    q<ProjectAgentWithVersionRow>(
+      `mutation ($agentId: String!, $version: Int!, $note: String) { restoreProjectAgentInstructions(agentId: $agentId, version: $version, note: $note) { ${AGENT_VERSION} } }`,
+      { agentId, version, note },
+      'restoreProjectAgentInstructions',
+    ),
+  setExperiment: (
+    agentId: string,
+    active: boolean,
+    versionB?: number,
+    split?: number,
+  ) =>
+    q<ProjectAgentWithVersionRow>(
+      `mutation ($agentId: String!, $active: Boolean!, $versionB: Int, $split: Int) { setProjectAgentExperiment(agentId: $agentId, active: $active, versionB: $versionB, split: $split) { ${AGENT_VERSION} } }`,
+      { agentId, active, versionB, split },
+      'setProjectAgentExperiment',
+    ),
+  experiment: (agentId: string, days?: number) =>
+    q<AgentExperimentResultRow>(
+      `query ($agentId: String!, $days: Int) { projectAgentExperiment(agentId: $agentId, days: $days) { active versionA versionB split startedAt
+        arms { version conversations answers totalTokens costAmount listCostAmount costPerAnswer feedback { ${FEEDBACK} } } } }`,
+      { agentId, days },
+      'projectAgentExperiment',
     ),
 };

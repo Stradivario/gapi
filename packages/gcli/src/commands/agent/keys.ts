@@ -6,6 +6,8 @@ import { parseProjectId, projectIdForChange } from '~/helpers';
 import { AgentsApi } from '~/services/agents-api';
 import { ui } from '~/services/ui';
 
+import { agentIdOf } from './shared';
+
 export const SCOPES = [
   'agents:session',
   'agents:manage',
@@ -13,13 +15,21 @@ export const SCOPES = [
   'knowledge:manage',
   'embeddings:create',
   'usage:read',
+  'budgets:manage',
+  'webhooks:manage',
 ];
 
+/**
+ * A scope this gcli does not know is only a warning and is still sent: the
+ * server checks scopes, and a newer server may know more than an older gcli
+ * (Mathira 2026-12-15: an older gcli refused usage:read).
+ */
 const checkScopes = (scopes: string[]) => {
-  const bad = scopes.filter((s) => !SCOPES.includes(s));
-  if (bad.length)
-    throw new Error(
-      `Unknown scope ${bad.join(', ')} - use ${SCOPES.join(' / ')}`,
+  const unknown = scopes.filter((s) => !SCOPES.includes(s));
+  if (unknown.length)
+    ui.warn(
+      `Scope ${unknown.join(', ')} is not known to this gcli version (it knows ${SCOPES.join(', ')}) - if the server accepts it, fine; update with npm i -g @gapi/gcli@latest`,
+      'agent-key',
     );
 };
 
@@ -111,23 +121,6 @@ export const createKey = (cmd: {
  * the same - the server using it keeps its secret. --scope replaces the
  * list; --add-scope / --remove-scope change the current one.
  */
-/** An agent of the project by id, name or type (case-insensitive). */
-const agentIdOf = (
-  agents: { id: string; name?: string; type?: string }[],
-  ref: string,
-) => {
-  const r = ref.trim().toLowerCase();
-  const a = agents.find(
-    (x) =>
-      x.id === ref ||
-      (x.name ?? '').toLowerCase() === r ||
-      (x.type ?? '').toLowerCase() === r,
-  );
-  if (!a)
-    throw new Error(`No agent "${ref}" in this project - gcli agent:list`);
-  return a.id;
-};
-
 export const updateKey = (
   id: string,
   cmd: {

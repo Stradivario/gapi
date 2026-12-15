@@ -78,9 +78,6 @@ describe('gcli agent:key:update', () => {
       'agents:session',
       'embeddings:create',
     ]);
-    expect(() => updateKey(KEY, { addScope: ['root'] })).toThrow(
-      /Unknown scope/,
-    );
     expect(() => updateKey(KEY, {})).toThrow(/Nothing to change/);
   });
 
@@ -97,6 +94,32 @@ describe('gcli agent:key:update', () => {
         scope: ['embeddings:create', 'skills:manage'],
       }),
     ).resolves.toBeDefined();
+  });
+
+  // Mathira 2026-12-15: an older gcli refused usage:read - a scope gcli
+  // does not know is a warning and is still sent (the server checks)
+  it('an unknown scope warns and is still sent; the plan 67 scopes are known', async () => {
+    await updateKey(KEY, { project: PROJECT, addScope: ['future:scope'] });
+    expect(ui.warn).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /not known to this gcli version.*@gapi\/gcli@latest/,
+      ),
+      'agent-key',
+    );
+    expect(update()?.variables.scopes).toContain('future:scope');
+    (ui.warn as jest.Mock).mockClear();
+    calls = [];
+    await updateKey(KEY, {
+      project: PROJECT,
+      addScope: ['budgets:manage', 'webhooks:manage'],
+    });
+    expect(ui.warn).not.toHaveBeenCalled();
+    expect(update()?.variables.scopes).toEqual([
+      'agents:session',
+      'knowledge:manage',
+      'budgets:manage',
+      'webhooks:manage',
+    ]);
   });
 
   // Accountant 2026-12-07: a second agent on the key its server already has

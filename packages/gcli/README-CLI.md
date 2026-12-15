@@ -11,7 +11,7 @@ Commands:
   lambda:create [options]
   lambda:update [options]
   lambda:delete [options]                                Get lambda by id
-  lambda:log [options]                                   Get lambda log
+  lambda:log|lambda:logs [options]                       A lambda's runtime logs (kept 14 days), oldest first; -f follows new lines
   lambda:build:log [options]                             Get build log
   lambda:test [options]                                  Test lambda
   lambda:package [options]
@@ -58,6 +58,7 @@ Commands:
   cluster:multi-node [options]                           Convert a single-node cluster to dedicated worker nodes (required for autoscaling)
   cluster:single-node [options]                          Convert a multi-node cluster back to a single node (removes the worker nodes)
   cluster:load-balancer [options]                        Add or remove the cluster's load balancer (billed per hour while enabled). On a virtual cluster this is its dedicated LB - its own IP; the platform subdomain keeps working either way
+  cluster:runtime [options]                              Show or change the cluster runtime's control plane: high availability (3 copies spread across machines), reserved CPU/memory, priority over lambda pods. Only the flags given change; re-applies the runtime in the background
   rabbitmq:create [options]                              Provision a RabbitMQ broker for a project (a project may have several)
   rabbitmq:list [options]                                List every RabbitMQ broker for a project
   queue:declare [options]                                Declare queues on a RabbitMQ broker of the project (skips the ones it has)
@@ -66,6 +67,8 @@ Commands:
   plugin:installed [options]                             List plugins installed for a project (may include the same plugin on several clusters)
   plugin:install [options]                               Install a marketplace plugin for a project
   plugin:uninstall [options]                             Uninstall a plugin from a project (--cluster picks which installation, if it's on several)
+  plugin:backups [options]                               Show the backup schedule and the backups of a plugin installation (MongoDB)
+  plugin:backup-now [options]                            Start a backup of a plugin installation now (MongoDB); it runs in the background
   runner:start [options]                                 Connect this machine's model servers (Ollama, Strata or any OpenAI-compatible server) to the Lambforge chat as a local AI runner (outbound connection only - works behind NAT, nothing is exposed)
   runner:daemon:install|runner:start:daemon [options]    Run the runner in the background as a systemd user service: starts with your session, restarts on failure (Linux)
   runner:daemon:status [options]                         Show the runner service status (systemctl --user status)
@@ -133,6 +136,24 @@ Commands:
   agent:key:create [options]                             Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
   agent:key:update [options] <id>                        Change what an existing agent key may do and which agents it may use (the key itself stays the same)
   agent:key:revoke [options] <id>                        Revoke an agent key
+  agent:usage [options]                                  What the agents cost: a summary and a table by day, model, agent, visitor, conversation or a session tag
+  agent:budget:list [options]                            List the spend budgets of the project (visitors, tags)
+  agent:budget:set [options]                             Set a spend budget (the model's list price, project currency): for every visitor, one visitor or a session tag
+  agent:budget:delete [options] <id>                     Delete a budget
+  agent:budget:status [options]                          What a visitor / tag has spent and may still spend now
+  agent:webhook:list [options]                           List the agent webhooks of the project
+  agent:webhook:create [options]                         Send signed POSTs to your server on agent events (the secret is shown once)
+  agent:webhook:update [options] <id>                    Change a webhook - only the flags given
+  agent:webhook:delete [options] <id>                    Delete a webhook
+  agent:webhook:rotate [options] <id>                    A new signing secret (shown once; the old one stops working)
+  agent:webhook:test [options] <id>                      Send a webhook.test event
+  agent:webhook:deliveries [options] [id]                Recent deliveries (of one webhook, or all), newest first
+  agent:webhook:redeliver [options] <deliveryId>         Send a delivery again
+  agent:versions [options] <agent>                       List an agent's instruction versions (the last 20)
+  agent:restore [options] <agent> <version>              Use the instructions of an earlier version again (saved as a new version)
+  agent:experiment [options] <agent>                     A/B test instructions: --version-b <n> --split <percent to B>, or --stop
+  agent:experiment:results [options] <agent>             Per version: conversations, answers, cost per answer, satisfaction
+  agent:init [options]                                   Set up a project for an agent: a server key in .env, session + usage routes, the browser snippet
   help [command]                                         display help for command
 i  
    --- Subcommand: login ---
@@ -195,6 +216,7 @@ Options:
   --clusterName <clusterName>                      Same as --clusterId but by the cluster's human-readable name (see cluster:list); --clusterId wins if both are given. Can also be set as `clusterName` in the lambforge.yaml spec's function block.
   --method <method...>                             HTTP Methods: GET,POST,PUT,DELETE,HEAD. To mention single method
   --spec <spec>                                    Spec file yml or json path
+  --yes                                            lambda:create: do not ask when the project comes only from `gcli project:use` (no project in lambforge.yaml) - for CI
   --no-wait                                        Return once the lambda is saved, without waiting for the build and rollout
   --json                                           Print the saved lambda as JSON on stdout (progress goes to stderr)
   --packageJson <packageJson>                      Define packageJson in string format
@@ -244,6 +266,7 @@ Options:
   --clusterName <clusterName>                      Same as --clusterId but by the cluster's human-readable name (see cluster:list); --clusterId wins if both are given. Can also be set as `clusterName` in the lambforge.yaml spec's function block.
   --method <method...>                             HTTP Methods: GET,POST,PUT,DELETE,HEAD. To mention single method
   --spec <spec>                                    Spec file yml or json path
+  --yes                                            lambda:create: do not ask when the project comes only from `gcli project:use` (no project in lambforge.yaml) - for CI
   --no-wait                                        Return once the lambda is saved, without waiting for the build and rollout
   --json                                           Print the saved lambda as JSON on stdout (progress goes to stderr)
   --packageJson <packageJson>                      Define packageJson in string format
@@ -303,15 +326,22 @@ Options:
   -h, --help                        display help for command
 i  
    --- Subcommand: lambda:log ---
-Usage: gcli lambda:log [options]
+Usage: gcli lambda:log|lambda:logs [options]
 
-Get lambda log
+A lambda's runtime logs (kept 14 days), oldest first; -f follows new lines
 
 Options:
   -l, --lambda <lambda>             get by lambda id
   -n, --name <name>                 get by lambda name
-  -p, --project <project>           get by lambda name
-  -s, --spec <spec>                 get by lambda name
+  -p, --project <project>           the project of --name
+  -s, --spec <spec>                 take the name from this lambforge.yaml
+  -f, --follow                      keep printing new lines (every 3 s)
+  --since <since>                   how far back: 15m, 1h (default), 24h, 7d or
+                                    an ISO time
+  --level <level>                   minimum level: debug, info, warn, error
+  -g, --grep <text>                 only lines containing this text
+  --limit <limit>                   lines to print first (default 200, max
+                                    1000)
   -cid, --clusterId <clusterId>     disambiguates which lambda to fetch logs
                                     for when --name matches more than one
                                     across different clusters
@@ -366,6 +396,7 @@ Options:
   --clusterName <clusterName>                      Same as --clusterId but by the cluster's human-readable name (see cluster:list); --clusterId wins if both are given. Can also be set as `clusterName` in the lambforge.yaml spec's function block.
   --method <method...>                             HTTP Methods: GET,POST,PUT,DELETE,HEAD. To mention single method
   --spec <spec>                                    Spec file yml or json path
+  --yes                                            lambda:create: do not ask when the project comes only from `gcli project:use` (no project in lambforge.yaml) - for CI
   --no-wait                                        Return once the lambda is saved, without waiting for the build and rollout
   --json                                           Print the saved lambda as JSON on stdout (progress goes to stderr)
   --packageJson <packageJson>                      Define packageJson in string format
@@ -520,7 +551,8 @@ Delete environment for project
 
 Options:
   -p, --project <project>
-  -n, --name <name>
+  -n, --name <name>                 The environment to delete; without it the
+                                    spec (--spec, else env.yaml) names it
   -f, --force
   -spec, --spec <spec>
   -cid, --clusterId <clusterId>     Disambiguates which environment to delete
@@ -698,6 +730,13 @@ Options:
   --dedicated-lb             With --virtual: give its router its own load
                              balancer IP (billed per hour); without it lambdas
                              are served on the platform subdomain
+  --high-availability        Runtime control plane in 3 copies spread across
+                             machines (executor, router, builder, webhook,
+                             controllers)
+  --no-reserve-resources     Do not reserve CPU/memory for the runtime control
+                             plane (default: the recommended reservations)
+  --no-system-priority       Do not give the runtime control plane priority
+                             over lambda pods (default: it has it)
   --wait                     Block until the cluster is ready (or errors)
   -h, --help                 display help for command
 i  
@@ -967,6 +1006,14 @@ Options:
                                that holds all its pods (default on)
   --no-replace-cheaper         pods mode: never replace a worker by a cheaper
                                type
+  --any-available-type         when none of --serverTypes can be provisioned,
+                               use the cheapest available type of the same
+                               architecture at least as big
+  --no-any-available-type      only the types in --serverTypes (default)
+  --other-locations            when a type is out of stock in the cluster
+                               location, create the worker in another location
+                               of the same network zone (fsn1/nbg1/hel1)
+  --no-other-locations         workers only in the cluster location (default)
   --minNodeAge <minutes>       pods mode: never remove a worker younger than
                                this (5-1440)
   -h, --help                   display help for command
@@ -1018,6 +1065,24 @@ Options:
   --clusterName <clusterName>  Cluster name instead of --cluster
   --enable                     Add the load balancer
   --disable                    Remove the load balancer
+  --wait                       Block until the cluster settles
+  -h, --help                   display help for command
+i  
+   --- Subcommand: cluster:runtime ---
+Usage: gcli cluster:runtime [options]
+
+Show or change the cluster runtime's control plane: high availability (3 copies spread across machines), reserved CPU/memory, priority over lambda pods. Only the flags given change; re-applies the runtime in the background
+
+Options:
+  -p, --project <project>
+  -c, --cluster <cluster>      Cluster id (see cluster:list)
+  --clusterName <clusterName>  Cluster name instead of --cluster
+  --high-availability          3 copies of the control plane
+  --no-high-availability       Back to 1 copy (router 2)
+  --reserve-resources          Reserve the recommended CPU/memory
+  --no-reserve-resources       Reserve nothing
+  --system-priority            Control plane outranks lambda pods
+  --no-system-priority         Same priority as lambda pods
   --wait                       Block until the cluster settles
   -h, --help                   display help for command
 i  
@@ -1096,10 +1161,13 @@ Install a marketplace plugin for a project
 Options:
   -p, --project <project>
   -spec, --spec <spec>
-  -n, --name <name>        Plugin name, e.g. redis-plugin
-  -c, --cluster <cluster>  Which private cluster to install into; omit for the
-                           shared cluster
-  -h, --help               display help for command
+  -n, --name <name>           Plugin name, e.g. redis-plugin
+  -c, --cluster <cluster>     Which private cluster to install into; omit for
+                              the shared cluster
+  --plugin-version <version>  Exact version, fixed after install (MongoDB:
+                              8.0.40 default, 7.0.50, 9.0.9; 6.0.19 on machines
+                              without AVX)
+  -h, --help                  display help for command
 i  
    --- Subcommand: plugin:uninstall ---
 Usage: gcli plugin:uninstall [options]
@@ -1109,6 +1177,28 @@ Uninstall a plugin from a project (--cluster picks which installation, if it's o
 Options:
   -p, --project <project>
   -n, --name <name>        Plugin name
+  -c, --cluster <cluster>
+  -h, --help               display help for command
+i  
+   --- Subcommand: plugin:backups ---
+Usage: gcli plugin:backups [options]
+
+Show the backup schedule and the backups of a plugin installation (MongoDB)
+
+Options:
+  -p, --project <project>
+  -n, --name <name>        Plugin name (default mongodb-plugin)
+  -c, --cluster <cluster>
+  -h, --help               display help for command
+i  
+   --- Subcommand: plugin:backup-now ---
+Usage: gcli plugin:backup-now [options]
+
+Start a backup of a plugin installation now (MongoDB); it runs in the background
+
+Options:
+  -p, --project <project>
+  -n, --name <name>        Plugin name (default mongodb-plugin)
   -c, --cluster <cluster>
   -h, --help               display help for command
 i  
@@ -1682,6 +1772,12 @@ Options:
   --active                    turn the agent on
   --no-active                 turn the agent off
   --json                      print the agent as JSON
+  --fallback-model <model>    used once when the main model fails (none =
+                              remove)
+  --live-answer               stream the answer text as it is written
+  --no-live-answer            send the answer only when it is complete
+  --session-model <model>     a model a session may pick (repeat; replaces the
+                              list; none = no choice)
   -h, --help                  display help for command
 i  
    --- Subcommand: agent:delete ---
@@ -1913,7 +2009,8 @@ Options:
   -p, --project <project>
   --kind <kind>            secret | publishable (default: "secret")
   --scope <scope>          agents:session, agents:manage, skills:manage,
-                           knowledge:manage, embeddings:create (repeat)
+                           knowledge:manage, embeddings:create, usage:read,
+                           budgets:manage, webhooks:manage (repeat)
   --agent <agent>          limit to these agents (repeat; default all)
   --origin <url>           sites a publishable key works on (repeat)
   --expires <iso>          expiry time (ISO 8601)
@@ -1947,3 +2044,228 @@ Revoke an agent key
 Options:
   --revoke-sessions  also end the sessions it created
   -h, --help         display help for command
+i  
+   --- Subcommand: agent:usage ---
+Usage: gcli agent:usage [options]
+
+What the agents cost: a summary and a table by day, model, agent, visitor, conversation or a session tag
+
+Options:
+  -p, --project <project>
+  --agent <agent>          only this agent (id, name or type)
+  --subject <subject>      only this visitor (the session subject)
+  --tag <key=value>        only conversations with this session tag
+  --days <n>               the last n UTC days (default 30)
+  --from <date>            first day (YYYY-MM-DD)
+  --to <date>              last day (YYYY-MM-DD)
+  --by <group>             day | model | agent | subject | conversation |
+                           tag:<key> (default: "model")
+  --fill-days              include days without usage (zeros) in --by day
+  --limit <n>              conversations shown with --by conversation (1-100)
+  --csv                    print the CSV (for piping into a file)
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:budget:list ---
+Usage: gcli agent:budget:list [options]
+
+List the spend budgets of the project (visitors, tags)
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:budget:set ---
+Usage: gcli agent:budget:set [options]
+
+Set a spend budget (the model's list price, project currency): for every visitor, one visitor or a session tag
+
+Options:
+  -p, --project <project>
+  --default                every visitor (subject)
+  --subject <subject>      one visitor - replaces the default for it
+  --tag <key=value>        one budget shared by every conversation with the tag
+  --daily <amount>         per UTC day (none = no limit)
+  --monthly <amount>       per month (none = no limit)
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:budget:delete ---
+Usage: gcli agent:budget:delete [options] <id>
+
+Delete a budget
+
+Options:
+  -p, --project <project>
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:budget:status ---
+Usage: gcli agent:budget:status [options]
+
+What a visitor / tag has spent and may still spend now
+
+Options:
+  -p, --project <project>
+  --subject <subject>
+  --tag <key=value>        a session tag (repeat)
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:list ---
+Usage: gcli agent:webhook:list [options]
+
+List the agent webhooks of the project
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:create ---
+Usage: gcli agent:webhook:create [options]
+
+Send signed POSTs to your server on agent events (the secret is shown once)
+
+Options:
+  -p, --project <project>
+  --url <url>              public https:// endpoint
+  --event <event>          answer.finished, answer.failed,
+                           conversation.started, spend.warning, budget.warning,
+                           budget.reached, webhook.test (repeat)
+  --agent <agent>          only these agents (repeat; default all)
+  --include-text           put the answer text into answer.finished
+  --name <name>            default: the URL host
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:update ---
+Usage: gcli agent:webhook:update [options] <id>
+
+Change a webhook - only the flags given
+
+Options:
+  -p, --project <project>
+  --url <url>
+  --event <event>          the full new event list (repeat)
+  --agent <agent>          the full new agent list (repeat)
+  --include-text           put the answer text into answer.finished
+  --no-include-text        leave the answer text out
+  --name <name>
+  --active                 turn it on (also after it was turned off by
+                           failures)
+  --no-active              turn it off
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:delete ---
+Usage: gcli agent:webhook:delete [options] <id>
+
+Delete a webhook
+
+Options:
+  -p, --project <project>
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:rotate ---
+Usage: gcli agent:webhook:rotate [options] <id>
+
+A new signing secret (shown once; the old one stops working)
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:test ---
+Usage: gcli agent:webhook:test [options] <id>
+
+Send a webhook.test event
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:deliveries ---
+Usage: gcli agent:webhook:deliveries [options] [id]
+
+Recent deliveries (of one webhook, or all), newest first
+
+Options:
+  -p, --project <project>
+  --limit <n>              1-100
+  --after <cursor>         the next page
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:webhook:redeliver ---
+Usage: gcli agent:webhook:redeliver [options] <deliveryId>
+
+Send a delivery again
+
+Options:
+  -p, --project <project>
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:versions ---
+Usage: gcli agent:versions [options] <agent>
+
+List an agent's instruction versions (the last 20)
+
+Options:
+  -p, --project <project>
+  --show <version>         print the instructions of one version
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:restore ---
+Usage: gcli agent:restore [options] <agent> <version>
+
+Use the instructions of an earlier version again (saved as a new version)
+
+Options:
+  -p, --project <project>
+  --note <text>            why
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:experiment ---
+Usage: gcli agent:experiment [options] <agent>
+
+A/B test instructions: --version-b <n> --split <percent to B>, or --stop
+
+Options:
+  -p, --project <project>
+  --version-b <n>          the instruction version to compare
+  --split <percent>        1-99 % of new conversations on version B
+  --stop                   end the experiment
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:experiment:results ---
+Usage: gcli agent:experiment:results [options] <agent>
+
+Per version: conversations, answers, cost per answer, satisfaction
+
+Options:
+  -p, --project <project>
+  --days <n>               the last n days (default: since it started)
+  --json
+  -h, --help               display help for command
+i  
+   --- Subcommand: agent:init ---
+Usage: gcli agent:init [options]
+
+Set up a project for an agent: a server key in .env, session + usage routes, the browser snippet
+
+Options:
+  -p, --project <project>
+  --agent <agent>          the agent (needed when the project has more than
+                           one)
+  --framework <framework>  express | next | fastify | node (default: "node")
+  --dir <dir>              the app folder (default: here)
+  --new-key                create a key even when .env has LAMBFORGE_KEY
+  -y, --yes                add .env to .gitignore without asking
+  -h, --help               display help for command
