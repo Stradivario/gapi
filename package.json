@@ -1,6 +1,6 @@
 {
   "name": "gapi",
-  "version": "1.8.317",
+  "version": "1.8.318",
   "description": "Graphql Scalable API",
   "bolt": {
     "workspaces": [
