@@ -1,4 +1,4 @@
-## [1.8.318](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.318) (2026-12-15)
+## [1.8.319](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.319) (2026-12-16)
 
 
 ### Bug Fixes
@@ -170,10 +170,12 @@
 * **gcli:** agent key scope usage:read (agent:key:create --scope, agent:key:update --add-scope) for lf.usage.get() ([50c3551](https://github.com/Stradivario/gapi/commit/50c35513834ce7772cb4387eb17f2f42aab75a31))
 * **gcli:** agent usage, budgets, webhooks, instruction versions, experiments and agent:init (plan 67) ([d924822](https://github.com/Stradivario/gapi/commit/d924822e864f107b2bf22b3be8c41c8e59910c11))
 * **gcli:** agent:* - project agents, publishing (embedding) and agent keys ([fbbc683](https://github.com/Stradivario/gapi/commit/fbbc6836c5729880045f4e233adcad7282b10a1d))
+* **gcli:** agent:init creates a project API key and writes @lambforge/sdk routes (plan 68) ([f7acc2f](https://github.com/Stradivario/gapi/commit/f7acc2fa86cf599bcb074cf15adebac469358298))
 * **gcli:** agent:key:update --add-agent / --remove-agent / --agent / --all-agents (same key) ([3670003](https://github.com/Stradivario/gapi/commit/3670003d21f28f943122e4b22713c35869cc0677))
 * **gcli:** agent:key:update (change a key's scopes, same key); create accepts skills/knowledge/embeddings scopes ([68b32dc](https://github.com/Stradivario/gapi/commit/68b32dc4783eb045dda74c55bca408da50f7e871))
 * **gcli:** agent:skill commands; --version shows the published version ([4ba857a](https://github.com/Stradivario/gapi/commit/4ba857a2dd0da2edcac2fa9f19b27401461b35e9))
 * **gcli:** agent:skill:push/pull (SKILL.md), --knowledge, agent:knowledge:* (push syncs a collection from files) ([4b72bda](https://github.com/Stradivario/gapi/commit/4b72bda3e6d1630c2c2c8aca5b286624123f76a2))
+* **gcli:** API keys (token:*) and the project bill (project:bill, cost, invoices, bill:csv) (plan 68) ([0167f40](https://github.com/Stradivario/gapi/commit/0167f40bd94a7b1c3e1e32a1aae6eb8c997e1f1f))
 * **gcli:** browser login (gcli login without --token, mcp:start LambforgeLogin), cluster:autoscale --profile/--serverTypes/--step, lambda Site address ([acd1970](https://github.com/Stradivario/gapi/commit/acd1970c87cf8583f3bcd1900bc491c1332de2a1))
 * **gcli:** build script added outfile ([1bea705](https://github.com/Stradivario/gapi/commit/1bea7057543c37999ec2bd23983bc8a0401361f0))
 * **gcli:** bundle binary ([e4ad1a0](https://github.com/Stradivario/gapi/commit/e4ad1a075bb468f014d5cc01cda31227775fe04a))
