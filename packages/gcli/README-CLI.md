@@ -133,7 +133,7 @@ Commands:
   agent:knowledge:search [options] <query>               Search collections the way an agent would
   agent:knowledge:set [options] <agent>                  Set the collections an agent searches - replaces its list (no --collection = none)
   agent:key:list [options]                               List the agent keys of the project
-  agent:key:create [options]                             Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
+  agent:key:create [options]                             Create an agent key: publishable (browser, lfp_) or secret (server, lfk_ - being retired: for servers use gcli token:create, an API key)
   agent:key:update [options] <id>                        Change what an existing agent key may do and which agents it may use (the key itself stays the same)
   agent:key:revoke [options] <id>                        Revoke an agent key
   agent:usage [options]                                  What the agents cost: a summary and a table by day, model, agent, visitor, conversation or a session tag
@@ -153,7 +153,7 @@ Commands:
   agent:restore [options] <agent> <version>              Use the instructions of an earlier version again (saved as a new version)
   agent:experiment [options] <agent>                     A/B test instructions: --version-b <n> --split <percent to B>, or --stop
   agent:experiment:results [options] <agent>             Per version: conversations, answers, cost per answer, satisfaction
-  agent:init [options]                                   Set up a project for an agent: a server key in .env, session + usage routes, the browser snippet
+  agent:init [options]                                   Set up a project for an agent: a project API key (lfk_, agents:session + usage:read, only this agent) in .env as LAMBFORGE_API_KEY, session + usage routes with @lambforge/sdk, the browser snippet
   token:list [options]                                   List the project's API keys and older CI/CD tokens: kind (api key lfk_ / legacy token), scopes, lambda and agent limits, status
   token:create [options] <name>                          Create a project API key (lfk_) for CI/CD or your server - needs --scope or --all-deploy; the key is printed once. E.g. token:create billing-export --scope billing:read
   token:revoke [options] <id>                            Revoke an API key or CI/CD token (final - every call with it is refused)
@@ -2010,7 +2010,7 @@ i
    --- Subcommand: agent:key:create ---
 Usage: gcli agent:key:create [options]
 
-Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)
+Create an agent key: publishable (browser, lfp_) or secret (server, lfk_ - being retired: for servers use gcli token:create, an API key)
 
 Options:
   --name <name>
@@ -2266,7 +2266,7 @@ i
    --- Subcommand: agent:init ---
 Usage: gcli agent:init [options]
 
-Set up a project for an agent: a server key in .env, session + usage routes, the browser snippet
+Set up a project for an agent: a project API key (lfk_, agents:session + usage:read, only this agent) in .env as LAMBFORGE_API_KEY, session + usage routes with @lambforge/sdk, the browser snippet
 
 Options:
   -p, --project <project>
@@ -2274,7 +2274,7 @@ Options:
                            one)
   --framework <framework>  express | next | fastify | node (default: "node")
   --dir <dir>              the app folder (default: here)
-  --new-key                create a key even when .env has LAMBFORGE_KEY
+  --new-key                create a key even when .env has LAMBFORGE_API_KEY
   -y, --yes                add .env to .gitignore without asking
   -h, --help               display help for command
 i  

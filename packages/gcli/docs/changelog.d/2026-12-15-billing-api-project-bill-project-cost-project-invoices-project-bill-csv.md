@@ -30,6 +30,6 @@ Workstream 4 of graphql-server `docs/plans/68-platform-api-keys-sdk-and-billing.
   `ci-token-missing-scope` error on these commands = the key lacks
   `billing:read`. Wrong amounts are the server's (`projectBill` reuses
   spend-limit / invoice services); compare with `--json`.
-- **Verification:** jest 49 suites / 413 tests green, `tsc --noEmit` and
+- **Verification:** jest 49 suites / 389 tests green (24 new), `tsc --noEmit` and
   eslint clean, bundle built and `project:bill|cost|invoices|bill:csv
   --help` checked.

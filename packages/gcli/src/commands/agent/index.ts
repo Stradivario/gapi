@@ -261,7 +261,7 @@ export function registerAgentCommands(program: Command) {
   program
     .command('agent:key:create')
     .description(
-      'Create an agent key: secret (server, lfk_) or publishable (browser, lfp_)',
+      'Create an agent key: publishable (browser, lfp_) or secret (server, lfk_ - being retired: for servers use gcli token:create, an API key)',
     )
     .requiredOption('--name <name>')
     .option('-p, --project <project>')
@@ -510,7 +510,7 @@ export function registerAgentCommands(program: Command) {
   program
     .command('agent:init')
     .description(
-      'Set up a project for an agent: a server key in .env, session + usage routes, the browser snippet',
+      'Set up a project for an agent: a project API key (lfk_, agents:session + usage:read, only this agent) in .env as LAMBFORGE_API_KEY, session + usage routes with @lambforge/sdk, the browser snippet',
     )
     .option('-p, --project <project>')
     .option(
@@ -523,7 +523,7 @@ export function registerAgentCommands(program: Command) {
       'node',
     )
     .option('--dir <dir>', 'the app folder (default: here)')
-    .option('--new-key', 'create a key even when .env has LAMBFORGE_KEY')
+    .option('--new-key', 'create a key even when .env has LAMBFORGE_API_KEY')
     .option('-y, --yes', 'add .env to .gitignore without asking')
     .action(lazy(() => import('./init').then((m) => m.init)));
 }

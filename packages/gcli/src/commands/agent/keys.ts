@@ -19,6 +19,10 @@ export const SCOPES = [
   'webhooks:manage',
 ];
 
+/** Secret agent keys are retired by plan 68: servers use a project API key. */
+export const SECRET_KEY_NOTE =
+  'For servers use gcli token:create (an API key, lfk_, same scopes and --agent) - secret agent keys work only until they are retired';
+
 /**
  * A scope this gcli does not know is only a warning and is still sent: the
  * server checks scopes, and a newer server may know more than an older gcli
@@ -107,9 +111,10 @@ export const createKey = (cmd: {
         ui.print(key);
         if (kind === 'secret') {
           ui.info(
-            'Keep it on your server only (LAMBFORGE_KEY) - never in a browser or a repository.',
+            'Keep it on your server only - never in a browser or a repository.',
             'agent-key',
           );
+          ui.info(SECRET_KEY_NOTE, 'agent-key');
         }
       }),
     ),

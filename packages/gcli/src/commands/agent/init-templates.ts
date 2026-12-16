@@ -3,10 +3,11 @@
  * bundled into one file, so the templates are string constants here, never
  * files on disk.
  *
- * Both routes read LAMBFORGE_KEY, LAMBFORGE_PROJECT_ID and LAMBFORGE_AGENT
- * (the agent's id) from the environment. The session route answers GET and
- * POST: <lambforge-agent-chat token-url> fetches it with GET (credentials
- * included) and expects { token, expiresAt }.
+ * Both routes read LAMBFORGE_API_KEY (a project API key, lfk_; the key
+ * knows its project) and LAMBFORGE_AGENT (the agent's id) from the
+ * environment and use @lambforge/sdk (plan 68). The session route answers
+ * GET and POST: <lambforge-agent-chat token-url> fetches it with GET
+ * (credentials included) and expects { token, expiresAt }.
  */
 
 export const FRAMEWORKS = ['express', 'next', 'fastify', 'node'] as const;
@@ -21,23 +22,20 @@ export interface SampleFile {
 const HEADER = (framework: string) =>
   [
     `// Lambforge agent routes for ${framework} - written by gcli agent:init.`,
-    '// Needs LAMBFORGE_KEY, LAMBFORGE_PROJECT_ID and LAMBFORGE_AGENT in the',
-    '// environment (.env). The secret key stays on this server - never send',
-    '// it to a browser.',
+    '// Needs LAMBFORGE_API_KEY (a project API key, lfk_) and LAMBFORGE_AGENT in',
+    '// the environment (.env). The key stays on this server - never send it to',
+    '// a browser.',
   ].join('\n');
 
 const CLIENT = (ts: boolean) => {
   const bang = ts ? '!' : '';
-  return `import { Lambforge } from '@lambforge/agents';
+  return `import { Lambforge } from '@lambforge/sdk';
 import { lastValueFrom } from 'rxjs';
 
 // created on first use, so a build without the variables does not fail
 let lf${ts ? ': Lambforge | undefined' : ''};
 const lambforge = () =>
-  (lf ??= new Lambforge({
-    apiKey: process.env.LAMBFORGE_KEY${bang},
-    projectId: process.env.LAMBFORGE_PROJECT_ID${bang},
-  }));
+  (lf ??= new Lambforge({ apiKey: process.env.LAMBFORGE_API_KEY${bang} }));
 const AGENT = process.env.LAMBFORGE_AGENT${bang};`;
 };
 
@@ -59,7 +57,7 @@ const session = async (req, res) => {
   if (!userId) return res.status(401).json({ error: 'sign in first' });
   try {
     const { token, expiresAt } = await lastValueFrom(
-      lambforge().sessions.create({ subject: String(userId), agents: [AGENT] }),
+      lambforge().agents.sessions.create({ subject: String(userId), agents: [AGENT] }),
     );
     res.json({ token, expiresAt });
   } catch (e) {
@@ -76,7 +74,7 @@ lambforgeAgentRoutes.get('/api/agent-usage', async (req, res) => {
   if (!currentUserId(req)) return res.status(401).json({ error: 'sign in first' });
   try {
     const days = Number(req.query.days) || undefined;
-    res.json(await lastValueFrom(lambforge().usage.get({ agentId: AGENT, days })));
+    res.json(await lastValueFrom(lambforge().ai.usage({ agentId: AGENT, days })));
   } catch (e) {
     res.status(502).json({ error: e.message, hint: e.hint });
   }
@@ -99,7 +97,7 @@ export async function lambforgeAgentRoutes(app) {
     if (!userId) return reply.code(401).send({ error: 'sign in first' });
     try {
       const { token, expiresAt } = await lastValueFrom(
-        lambforge().sessions.create({ subject: String(userId), agents: [AGENT] }),
+        lambforge().agents.sessions.create({ subject: String(userId), agents: [AGENT] }),
       );
       return { token, expiresAt };
     } catch (e) {
@@ -116,7 +114,7 @@ export async function lambforgeAgentRoutes(app) {
       return reply.code(401).send({ error: 'sign in first' });
     try {
       const days = Number(request.query.days) || undefined;
-      return await lastValueFrom(lambforge().usage.get({ agentId: AGENT, days }));
+      return await lastValueFrom(lambforge().ai.usage({ agentId: AGENT, days }));
     } catch (e) {
       return reply.code(502).send({ error: e.message, hint: e.hint });
     }
@@ -157,13 +155,13 @@ export async function handleLambforgeAgent(req, res) {
     if (session) {
       // <lambforge-agent-chat token-url="/api/agent-session"> calls this
       const { token, expiresAt } = await lastValueFrom(
-        lambforge().sessions.create({ subject: String(userId), agents: [AGENT] }),
+        lambforge().agents.sessions.create({ subject: String(userId), agents: [AGENT] }),
       );
       json(res, 200, { token, expiresAt });
     } else {
       // <lambforge-agent-usage usage-url="/api/agent-usage"> - TODO: admins only
       const days = Number(url.searchParams.get('days')) || undefined;
-      json(res, 200, await lastValueFrom(lambforge().usage.get({ agentId: AGENT, days })));
+      json(res, 200, await lastValueFrom(lambforge().ai.usage({ agentId: AGENT, days })));
     }
   } catch (e) {
     json(res, 502, { error: e.message, hint: e.hint });
@@ -201,7 +199,7 @@ export async function GET(request${ts ? ': Request' : ''}) {
   if (!userId) return Response.json({ error: 'sign in first' }, { status: 401 });
   try {
     const { token, expiresAt } = await lastValueFrom(
-      lambforge().sessions.create({ subject: String(userId), agents: [AGENT] }),
+      lambforge().agents.sessions.create({ subject: String(userId), agents: [AGENT] }),
     );
     return Response.json({ token, expiresAt });
   } catch (e) {
@@ -230,7 +228,7 @@ export async function GET(request${ts ? ': Request' : ''}) {
   try {
     const days = Number(new URL(request.url).searchParams.get('days')) || undefined;
     return Response.json(
-      await lastValueFrom(lambforge().usage.get({ agentId: AGENT, days })),
+      await lastValueFrom(lambforge().ai.usage({ agentId: AGENT, days })),
     );
   } catch (e) {
     return failed(e);

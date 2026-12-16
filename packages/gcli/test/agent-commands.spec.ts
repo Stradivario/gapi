@@ -145,5 +145,10 @@ describe('gcli agent:* (plan 51)', () => {
       scopes: ['agents:session'],
     });
     expect(ui.print).toHaveBeenCalledWith('lfk_once');
+    // plan 68: secret agent keys still work, but servers are pointed at API keys
+    expect(ui.info).toHaveBeenCalledWith(
+      expect.stringMatching(/gcli token:create/),
+      'agent-key',
+    );
   });
 });

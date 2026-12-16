@@ -15,6 +15,7 @@ import {
   envNames,
   freePath,
   init,
+  initKeyName,
 } from '../src/commands/agent/init';
 import {
   browserSnippet,
@@ -49,11 +50,13 @@ describe('gcli agent:init', () => {
       calls.push({ query, variables });
       if (query.includes('listProjectAgents'))
         return of({ listProjectAgents: agents });
-      if (query.includes('createAgentKey'))
+      if (query.includes('createToken'))
         return of({
-          createAgentKey: {
-            key: 'lfk_secret',
-            agentKey: { id: 'k1', name: variables.name },
+          createToken: {
+            id: 'k1',
+            name: variables.name,
+            kind: 'api',
+            token: 'lfk_TEST_PLACEHOLDER',
           },
         });
       return of({});
@@ -71,27 +74,34 @@ describe('gcli agent:init', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  const keyCall = () => calls.find((c) => c.query.includes('createAgentKey'));
+  const keyCall = () => calls.find((c) => c.query.includes('createToken('));
   const read = (rel: string) => readFileSync(join(dir, rel), 'utf8');
 
-  it('creates a limited key, appends .env, git-ignores it, writes the node sample', async () => {
+  it('creates a limited API key, appends .env, git-ignores it, writes the node sample', async () => {
     await init({ project: PROJECT, dir, yes: true });
     expect(keyCall()?.variables).toEqual({
       projectId: PROJECT,
-      name: 'Tutor server (agent:init)',
-      kind: 'secret',
+      name: expect.stringMatching(
+        /^Tutor server \(agent:init \d{4}-\d{2}-\d{2} \d{2}:\d{2}\)$/,
+      ),
       scopes: ['agents:session', 'usage:read'],
+      lambdas: [],
       agents: [A1],
     });
+    expect(calls.some((c) => c.query.includes('createAgentKey'))).toBe(false);
     expect(read('.env')).toBe(
-      `# Lambforge agent (gcli agent:init)\nLAMBFORGE_KEY=lfk_secret\nLAMBFORGE_PROJECT_ID=${PROJECT}\nLAMBFORGE_AGENT=${A1}\n`,
+      `# Lambforge agent (gcli agent:init)\nLAMBFORGE_API_KEY=lfk_TEST_PLACEHOLDER\nLAMBFORGE_AGENT=${A1}\n`,
     );
     expect(read('.gitignore')).toBe('.env\n');
     expect(ui.confirm).not.toHaveBeenCalled();
     const sample = read('lambforge-agent.mjs');
-    expect(sample).toContain("from '@lambforge/agents'");
+    expect(sample).toContain("import { Lambforge } from '@lambforge/sdk'");
+    expect(sample).toContain(
+      'new Lambforge({ apiKey: process.env.LAMBFORGE_API_KEY })',
+    );
     expect(sample).toContain('/api/agent-session');
-    expect(sample).toContain('lambforge().usage.get(');
+    expect(sample).toContain('lambforge().agents.sessions.create(');
+    expect(sample).toContain('lambforge().ai.usage(');
     expect(printed.join('\n')).toContain(
       '<lambforge-agent-chat token-url="/api/agent-session" agent="Tutor">',
     );
@@ -100,14 +110,14 @@ describe('gcli agent:init', () => {
     );
   });
 
-  it('keeps an existing LAMBFORGE_KEY (no new key) and other values; files are never overwritten', async () => {
-    writeFileSync(join(dir, '.env'), 'PORT=3000\nLAMBFORGE_KEY=lfk_old');
+  it('keeps an existing LAMBFORGE_API_KEY (no new key) and other values; files are never overwritten', async () => {
+    writeFileSync(join(dir, '.env'), 'PORT=3000\nLAMBFORGE_API_KEY=lfk_old');
     writeFileSync(join(dir, '.gitignore'), 'node_modules\n.env\n');
     writeFileSync(join(dir, 'lambforge-agent.routes.mjs'), 'mine');
     await init({ project: PROJECT, dir, framework: 'express' });
     expect(keyCall()).toBeUndefined();
     expect(read('.env')).toBe(
-      `PORT=3000\nLAMBFORGE_KEY=lfk_old\n\n# Lambforge agent (gcli agent:init)\nLAMBFORGE_PROJECT_ID=${PROJECT}\nLAMBFORGE_AGENT=${A1}\n`,
+      `PORT=3000\nLAMBFORGE_API_KEY=lfk_old\n\n# Lambforge agent (gcli agent:init)\nLAMBFORGE_AGENT=${A1}\n`,
     );
     expect(read('.gitignore')).toBe('node_modules\n.env\n');
     expect(ui.confirm).not.toHaveBeenCalled();
@@ -118,12 +128,26 @@ describe('gcli agent:init', () => {
   });
 
   it('--new-key with a key in .env: prints the new key, does not overwrite', async () => {
-    writeFileSync(join(dir, '.env'), 'LAMBFORGE_KEY=lfk_old\n');
+    writeFileSync(join(dir, '.env'), 'LAMBFORGE_API_KEY=lfk_old\n');
     await init({ project: PROJECT, dir, newKey: true, yes: true });
     expect(keyCall()).toBeDefined();
-    expect(read('.env')).not.toContain('lfk_secret');
+    expect(read('.env')).not.toContain('lfk_TEST_PLACEHOLDER');
+    expect(read('.env')).toContain('LAMBFORGE_API_KEY=lfk_old');
+    expect(printed).toContain('lfk_TEST_PLACEHOLDER');
+  });
+
+  it('an old LAMBFORGE_KEY (secret agent key): a new API key + a hint to revoke the old one', async () => {
+    writeFileSync(join(dir, '.env'), 'LAMBFORGE_KEY=lfk_old\n');
+    await init({ project: PROJECT, dir, yes: true });
+    expect(keyCall()).toBeDefined();
+    expect(read('.env')).toContain('LAMBFORGE_API_KEY=lfk_TEST_PLACEHOLDER');
     expect(read('.env')).toContain('LAMBFORGE_KEY=lfk_old');
-    expect(printed).toContain('lfk_secret');
+    expect(ui.warn).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /LAMBFORGE_KEY \(an old secret agent key\).*agent:key:revoke/,
+      ),
+      'agent-init',
+    );
   });
 
   it('asks before touching .gitignore; a "no" keeps it as it is', async () => {
@@ -147,7 +171,7 @@ describe('gcli agent:init', () => {
     expect(session).toContain('export const POST = GET;');
     expect(session).toContain('agents: [AGENT]');
     expect(read('src/app/api/agent-usage/route.ts')).toContain(
-      'usage.get({ agentId: AGENT, days })',
+      'ai.usage({ agentId: AGENT, days })',
     );
   });
 
@@ -185,13 +209,17 @@ describe('gcli agent:init', () => {
     for (const fw of ['express', 'fastify', 'node', 'next'] as const) {
       for (const f of sampleFiles(fw, { typescript: false, srcApp: false })) {
         expect(f.content).not.toMatch(/\$\{|undefined\(/);
-        expect(f.content).toContain('process.env.LAMBFORGE_KEY');
+        expect(f.content).toContain('process.env.LAMBFORGE_API_KEY');
+        expect(f.content).not.toContain('@lambforge/agents');
       }
     }
     expect(
       sampleFiles('next', { typescript: false, srcApp: false })[0].path,
     ).toBe('app/api/agent-session/route.js');
     expect(browserSnippet('A "b"')).toContain('agent="A &quot;b&quot;"');
+    expect(initKeyName('Tutor', new Date('2026-12-16T09:05:30Z'))).toBe(
+      'Tutor server (agent:init 2026-12-16 09:05)',
+    );
     expect(existsSync(dir)).toBe(true);
   });
 });

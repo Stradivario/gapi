@@ -7,6 +7,7 @@ import { catchError, map, switchMap, tap, toArray } from 'rxjs/operators';
 
 import { projectIdForChange } from '~/helpers';
 import { AgentsApi, ProjectAgentRow } from '~/services/agents-api';
+import { TokensApi } from '~/services/platform-api';
 import { ui } from '~/services/ui';
 
 import { GitignoreMatcher } from '../workspace/gitignore';
@@ -20,12 +21,13 @@ import {
 import { agentIdOf } from './shared';
 
 /*
- * `gcli agent:init` (plan 67 J): everything a developer needs to put a
- * project agent on their own site - a secret key for their server
- * (agents:session + usage:read, limited to the agent), the .env variables,
- * a session route and a usage route for their framework, and the browser
- * snippet. Never overwrites: an existing variable is kept, an existing file
- * gets a `.lambforge` sibling instead.
+ * `gcli agent:init` (plan 67 J, plan 68): everything a developer needs to
+ * put a project agent on their own site - a project API key for their
+ * server (`lfk_`, createToken with agents:session + usage:read, limited to
+ * the agent; secret agent keys are retired by plan 68), the .env variables,
+ * a session route and a usage route for their framework (@lambforge/sdk),
+ * and the browser snippet. Never overwrites: an existing variable is kept,
+ * an existing file gets a `.lambforge` sibling instead.
  */
 
 export interface InitFlags {
@@ -38,6 +40,15 @@ export interface InitFlags {
 }
 
 export const INIT_SCOPES = ['agents:session', 'usage:read'];
+
+/** The .env variable the sample routes read the API key from. */
+export const KEY_VAR = 'LAMBFORGE_API_KEY';
+/** What agent:init wrote before plan 68 (a secret agent key). */
+const OLD_KEY_VAR = 'LAMBFORGE_KEY';
+
+/** API key names are unique per project: the minute keeps a re-run apart. */
+export const initKeyName = (agentName: string, now = new Date()) =>
+  `${agentName} server (agent:init ${now.toISOString().slice(0, 16).replace('T', ' ')})`;
 
 const readText$ = (path: string) =>
   defer(() => readFile(path, 'utf8')).pipe(catchError(() => of('')));
@@ -173,48 +184,53 @@ export const init = (cmd: InitFlags) => {
         readText$(envPath).pipe(map((env) => ({ ...ctx, env }))),
       ),
       switchMap(({ projectId, agent, env }) => {
-        const hasKey = envNames(env).has('LAMBFORGE_KEY');
+        const names = envNames(env);
+        const hasKey = names.has(KEY_VAR);
         if (hasKey && !cmd.newKey) {
           ui.info(
-            'LAMBFORGE_KEY is already in .env - kept, no new key (--new-key makes one)',
+            `${KEY_VAR} is already in .env - kept, no new key (--new-key makes one)`,
+            'agent-init',
+          );
+        }
+        if (names.has(OLD_KEY_VAR)) {
+          ui.warn(
+            `.env has ${OLD_KEY_VAR} (an old secret agent key) - the routes now use ${KEY_VAR}; remove it and revoke that key (gcli agent:key:list, agent:key:revoke <id>)`,
             'agent-init',
           );
         }
         const key$: Observable<string | null> =
           hasKey && !cmd.newKey
             ? of(null)
-            : AgentsApi.createKey({
+            : TokensApi.create({
                 projectId,
-                name: `${agent.name} server (agent:init)`,
-                kind: 'secret',
+                name: initKeyName(agent.name),
                 scopes: INIT_SCOPES,
                 agents: [agent.id],
               }).pipe(
-                tap(({ agentKey }) =>
+                tap((created) =>
                   ui.success(
-                    `Secret key "${agentKey.name}" created (${INIT_SCOPES.join(', ')}, only ${agent.name})`,
+                    `API key "${created.name}" created (${INIT_SCOPES.join(', ')}, only ${agent.name})`,
                     'agent-init',
                   ),
                 ),
-                map(({ key }) => key),
+                map((created) => created.token ?? null),
               );
         return key$.pipe(
           switchMap((key) => {
             const vars: [string, string][] = [
-              ...(key ? [['LAMBFORGE_KEY', key] as [string, string]] : []),
-              ['LAMBFORGE_PROJECT_ID', projectId],
+              ...(key ? [[KEY_VAR, key] as [string, string]] : []),
               ['LAMBFORGE_AGENT', agent.id],
             ];
             const change = envAppend(env, vars);
-            if (key && change.kept.includes('LAMBFORGE_KEY')) {
+            if (key && change.kept.includes(KEY_VAR)) {
               ui.warn(
-                'The new key is shown only ONCE and .env already has LAMBFORGE_KEY (not overwritten) - put it there yourself:',
+                `The new key is shown only ONCE and .env already has ${KEY_VAR} (not overwritten) - put it there yourself:`,
                 'agent-init',
               );
               ui.print(key);
             }
             change.kept
-              .filter((k) => k !== 'LAMBFORGE_KEY')
+              .filter((k) => k !== KEY_VAR)
               .forEach((k) =>
                 ui.warn(
                   `${k} is already in .env - kept as it is`,
@@ -245,7 +261,7 @@ export const init = (cmd: InitFlags) => {
           tap((written) => {
             written.forEach((p) => ui.success(`wrote ${p}`, 'agent-init'));
             ui.header('Next steps');
-            ui.print('1. npm i @lambforge/agents @lambforge/agent-chat rxjs');
+            ui.print('1. npm i @lambforge/sdk @lambforge/agent-chat rxjs');
             ui.print(
               `2. Fill in currentUserId() in ${written.join(', ') || 'the routes'} - your signed-in user's id (the conversations belong to it)`,
             );

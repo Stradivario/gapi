@@ -31,5 +31,5 @@ Workstream 4 of graphql-server `docs/plans/68-platform-api-keys-sdk-and-billing.
   68 V1 (release order: gateway, graphql-server, then gcli).
   `ci-token-unknown-scope` comes from the server catalogue. An `lfk_` key
   is sent as the raw `authorization` header like every gcli token.
-- **Verification:** jest 49 suites / 413 tests green, `tsc --noEmit` and
+- **Verification:** jest 49 suites / 389 tests green (24 new), `tsc --noEmit` and
   eslint clean, bundle built and `token:* --help` checked.
