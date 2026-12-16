@@ -27,6 +27,8 @@ import {
   tokenKind,
   tokenRow,
   tokenScopes,
+  updatedScopes,
+  updateToken,
 } from '../src/commands/token/tokens';
 import { GraphqlClienAPI } from '../src/services/gql-client';
 import { inlineArgs, ProjectBill } from '../src/services/platform-api';
@@ -127,6 +129,16 @@ describe('gcli token:* and project:bill|cost|invoices (plan 68)', () => {
             },
             { id: 'd'.repeat(24), name: 'old-ci', legacy: true, scopes: [] },
           ],
+        });
+      if (has('updateToken'))
+        return of({
+          updateToken: {
+            id: variables.id,
+            name: variables.name ?? 'billing',
+            kind: 'api',
+            scopes: variables.scopes ?? ['billing:read'],
+            agents: variables.agents ?? [],
+          },
         });
       if (has('revokeToken'))
         return of({ revokeToken: { id: T1, name: 'billing' } });
@@ -302,6 +314,72 @@ describe('gcli token:* and project:bill|cost|invoices (plan 68)', () => {
         id: T1,
         projectId: PROJECT,
       });
+    });
+  });
+
+  describe('token:update (same key, new rights)', () => {
+    it('--add-scope / --remove-scope edit the current list; --scope replaces', () => {
+      expect(
+        updatedScopes(['agents:session', 'usage:read'], {
+          addScope: ['billing:read'],
+          removeScope: ['usage:read'],
+        }),
+      ).toEqual(['agents:session', 'billing:read']);
+      expect(updatedScopes(['a'], { scope: ['b', 'b'] })).toEqual(['b']);
+      expect(updatedScopes(['a'], {})).toBeUndefined();
+      expect(() =>
+        updatedScopes(['a'], { scope: ['b'], addScope: ['c'] }),
+      ).toThrow('not both');
+    });
+
+    it('finds the key by name, sends only what changes', async () => {
+      await updateToken('billing', {
+        project: PROJECT,
+        addScope: ['usage:read'],
+      });
+      expect(call('updateToken')!.variables).toEqual({
+        projectId: PROJECT,
+        id: T1,
+        scopes: ['billing:read', 'usage:read'],
+      });
+      expect(ui.success).toHaveBeenCalledWith(
+        expect.stringMatching(/same key/),
+        'token',
+      );
+    });
+
+    it('--all-lambdas / --all-agents clear the limits; agent names resolve', async () => {
+      await updateToken(T1, {
+        project: PROJECT,
+        allLambdas: true,
+        agent: ['tutor'],
+      });
+      expect(call('updateToken')!.variables).toEqual({
+        projectId: PROJECT,
+        id: T1,
+        lambdas: [],
+        agents: [A1],
+      });
+      calls = [];
+      await updateToken(T1, { project: PROJECT, allAgents: true });
+      expect(call('updateToken')!.variables).toEqual({
+        projectId: PROJECT,
+        id: T1,
+        agents: [],
+      });
+    });
+
+    it('refuses an unknown key, nothing to change and conflicting flags', async () => {
+      await expect(
+        updateToken('nope', { project: PROJECT, addScope: ['x'] }),
+      ).rejects.toThrow('no API key "nope"');
+      await expect(updateToken(T1, { project: PROJECT })).rejects.toThrow(
+        'nothing to change',
+      );
+      expect(() =>
+        updateToken(T1, { project: PROJECT, lambda: ['a'], allLambdas: true }),
+      ).toThrow('not both');
+      expect(call('updateToken')).toBeUndefined();
     });
   });
 

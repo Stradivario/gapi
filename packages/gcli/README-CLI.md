@@ -156,6 +156,7 @@ Commands:
   agent:init [options]                                   Set up a project for an agent: a project API key (lfk_, agents:session + usage:read, only this agent) in .env as LAMBFORGE_API_KEY, session + usage routes with @lambforge/sdk, the browser snippet
   token:list [options]                                   List the project's API keys and older CI/CD tokens: kind (api key lfk_ / legacy token), scopes, lambda and agent limits, status
   token:create [options] <name>                          Create a project API key (lfk_) for CI/CD or your server - needs --scope or --all-deploy; the key is printed once. E.g. token:create billing-export --scope billing:read
+  token:update [options] <id>                            Change an API key's name or permissions - the key stays the same, the next call has the new rights. <id> = id or name. E.g. token:update mathira-server --add-scope billing:read
   token:revoke [options] <id>                            Revoke an API key or CI/CD token (final - every call with it is refused)
   token:scopes [options]                                 The permissions an API key can be given, with the commands each one allows
   project:bill [options]                                 What the project costs this month (or --month): sections, what the plan includes vs what is used, month to date, forecast, spend limit - amounts as you pay them, in the bill's currency
@@ -2305,6 +2306,24 @@ Options:
                            lambda:deploy, lambda:create, environment:read,
                            environment:write (add more with --scope)
   --json                   Print the created key (incl. the key) as JSON
+  -h, --help               display help for command
+i  
+   --- Subcommand: token:update ---
+Usage: gcli token:update [options] <id>
+
+Change an API key's name or permissions - the key stays the same, the next call has the new rights. <id> = id or name. E.g. token:update mathira-server --add-scope billing:read
+
+Options:
+  -p, --project <project>
+  --name <name>            a new name
+  --scope <id>             the full new permission list (repeat)
+  --add-scope <id>         add a permission (repeat)
+  --remove-scope <id>      remove a permission (repeat)
+  --lambda <name>          the new lambda allow-list (repeat)
+  --all-lambdas            remove the lambda limit (all lambdas)
+  --agent <agent>          the new agent allow-list - id, name or type (repeat)
+  --all-agents             remove the agent limit (all agents)
+  --json                   Print the updated key as JSON
   -h, --help               display help for command
 i  
    --- Subcommand: token:revoke ---

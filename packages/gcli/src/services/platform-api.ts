@@ -173,6 +173,21 @@ export const TokensApi = {
       },
       'createToken',
     ),
+  /** plan 68: change a key's name / rights in place - same key */
+  update: (input: {
+    projectId: string;
+    id: string;
+    name?: string;
+    scopes?: string[];
+    lambdas?: string[];
+    agents?: string[];
+  }) =>
+    q<ApiTokenRow>(
+      `mutation ($id: String!, $projectId: String!, $name: String, $scopes: [String!], $lambdas: [String!], $agents: [String!]) {
+        updateToken(id: $id, projectId: $projectId, name: $name, scopes: $scopes, lambdas: $lambdas, agents: $agents) { ${TOKEN} } }`,
+      input,
+      'updateToken',
+    ),
   revoke: (projectId: string, id: string) =>
     q<ApiTokenRow>(
       `mutation ($id: String!, $projectId: String!) { revokeToken(id: $id, projectId: $projectId) { ${TOKEN} } }`,

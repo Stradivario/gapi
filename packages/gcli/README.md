@@ -56,6 +56,7 @@ gcli token:create deploy-api --scope lambda:deploy --lambda api
 gcli token:create billing-export --scope billing:read    # for project:bill / project:cost from a server
 gcli token:create support-bot --scope agents:session --agent Tutor
 gcli token:list                                          # kind: api key (lfk_) or legacy token, scopes, limits, status
+gcli token:update mathira-server --add-scope billing:read  # same key, new permissions (also --remove-scope, --scope, --name, --lambda/--all-lambdas, --agent/--all-agents)
 gcli token:revoke <id>                                   # final
 ```
 

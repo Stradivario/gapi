@@ -44,6 +44,27 @@ export function registerTokenCommands(program: Command) {
     .action(lazy(() => import('./tokens').then((m) => m.createToken)));
 
   program
+    .command('token:update <id>')
+    .description(
+      "Change an API key's name or permissions - the key stays the same, the next call has the new rights. <id> = id or name. E.g. token:update mathira-server --add-scope billing:read",
+    )
+    .option('-p, --project <project>')
+    .option('--name <name>', 'a new name')
+    .option('--scope <id>', 'the full new permission list (repeat)', collect)
+    .option('--add-scope <id>', 'add a permission (repeat)', collect)
+    .option('--remove-scope <id>', 'remove a permission (repeat)', collect)
+    .option('--lambda <name>', 'the new lambda allow-list (repeat)', collect)
+    .option('--all-lambdas', 'remove the lambda limit (all lambdas)')
+    .option(
+      '--agent <agent>',
+      'the new agent allow-list - id, name or type (repeat)',
+      collect,
+    )
+    .option('--all-agents', 'remove the agent limit (all agents)')
+    .option('--json', 'Print the updated key as JSON')
+    .action(lazy(() => import('./tokens').then((m) => m.updateToken)));
+
+  program
     .command('token:revoke <id>')
     .description(
       'Revoke an API key or CI/CD token (final - every call with it is refused)',

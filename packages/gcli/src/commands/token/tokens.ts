@@ -235,6 +235,106 @@ export const createToken = (name: string, cmd: CreateTokenFlags) => {
   );
 };
 
+export interface UpdateTokenFlags {
+  project?: string;
+  name?: string;
+  scope?: string[];
+  addScope?: string[];
+  removeScope?: string[];
+  lambda?: string[];
+  allLambdas?: boolean;
+  agent?: string[];
+  allAgents?: boolean;
+  json?: boolean;
+}
+
+/** The new scope list: --scope replaces, --add-scope / --remove-scope edit the current one. */
+export const updatedScopes = (current: string[], cmd: UpdateTokenFlags) => {
+  if (cmd.scope?.length && (cmd.addScope?.length || cmd.removeScope?.length)) {
+    throw new Error(
+      'token:update: use --scope (the full new list) or --add-scope / --remove-scope, not both',
+    );
+  }
+  if (cmd.scope?.length) return [...new Set(cmd.scope)];
+  if (!cmd.addScope?.length && !cmd.removeScope?.length) return undefined;
+  const removed = new Set(cmd.removeScope ?? []);
+  return [
+    ...new Set(
+      [...current, ...(cmd.addScope ?? [])].filter((s) => !removed.has(s)),
+    ),
+  ];
+};
+
+/**
+ * `gcli token:update <id>` (plan 68): change an API key's name and rights in
+ * place - the key itself stays the same, so nothing changes where it is used;
+ * the next call already has the new rights. Only lfk_ API keys.
+ */
+export const updateToken = (id: string, cmd: UpdateTokenFlags) => {
+  if (cmd.lambda?.length && cmd.allLambdas) {
+    throw new Error('token:update: --lambda or --all-lambdas, not both');
+  }
+  if (cmd.agent?.length && cmd.allAgents) {
+    throw new Error('token:update: --agent or --all-agents, not both');
+  }
+  const lambdas = cmd.allLambdas ? [] : cmd.lambda;
+  return lastValueFrom(
+    projectIdForChange(cmd.project).pipe(
+      switchMap((projectId) =>
+        TokensApi.list(projectId).pipe(
+          map((tokens) => {
+            const token = tokens.find((t) => t.id === id || t.name === id);
+            if (!token) {
+              throw new Error(
+                `token:update: no API key "${id}" in this project (gcli token:list)`,
+              );
+            }
+            const scopes = updatedScopes(token.scopes ?? [], cmd);
+            if (scopes) checkTokenScopes(scopes);
+            if (
+              !cmd.name &&
+              !scopes &&
+              !lambdas &&
+              !cmd.agent?.length &&
+              !cmd.allAgents
+            ) {
+              throw new Error(
+                'token:update: nothing to change - give --name, --scope, --add-scope, --remove-scope, --lambda / --all-lambdas or --agent / --all-agents',
+              );
+            }
+            return { projectId, token, scopes };
+          }),
+          switchMap(({ projectId, token, scopes }) =>
+            (cmd.allAgents
+              ? of([] as string[])
+              : agentIds$(projectId, cmd.agent ?? [])
+            ).pipe(
+              switchMap((agents) =>
+                TokensApi.update({
+                  projectId,
+                  id: token.id,
+                  ...(cmd.name ? { name: cmd.name } : {}),
+                  ...(scopes ? { scopes } : {}),
+                  ...(lambdas ? { lambdas } : {}),
+                  ...(agents ? { agents } : {}),
+                }),
+              ),
+            ),
+          ),
+        ),
+      ),
+      tap((t) => {
+        if (cmd.json) return ui.print(JSON.stringify(t, null, 2));
+        ui.success(
+          `"${t.name}" updated - same key, the next call has the new permissions`,
+          'token',
+        );
+        ui.table([tokenRow(t)]);
+      }),
+    ),
+  );
+};
+
 export const revokeToken = (id: string, cmd: { project?: string }) =>
   lastValueFrom(
     projectIdForChange(cmd.project).pipe(

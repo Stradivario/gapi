@@ -31,3 +31,7 @@ is checked by the services. What this package owns:
 - Not for CI tokens: `runner:*`, `project:list`, `mcp:start`.
 
 **Test:** `npx jest test/mq-trigger.spec.ts test/token-billing-p68.spec.ts`.
+
+## token:update (plan 68)
+
+`gcli token:update <id|name>` changes an API key in place through graphql-server `updateToken` - the key string stays the same, the next call has the new rights. `--add-scope` / `--remove-scope` edit the current list (read with `listTokens`), `--scope` replaces it (not both); `--lambda` / `--all-lambdas` and `--agent` / `--all-agents` set or clear the limits; `--name` renames. Only what is given is sent. Old JWT tokens and revoked keys are refused by the server. Human-only on the server side: works with `gcli login` (a person), not through MCP.
