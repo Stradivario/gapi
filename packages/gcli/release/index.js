@@ -44207,6 +44207,13 @@ var init_platform_api = __esm({
         },
         "createToken"
       ),
+      /** plan 68: change a key's name / rights in place - same key */
+      update: (input) => q2(
+        `mutation ($id: String!, $projectId: String!, $name: String, $scopes: [String!], $lambdas: [String!], $agents: [String!]) {
+        updateToken(id: $id, projectId: $projectId, name: $name, scopes: $scopes, lambdas: $lambdas, agents: $agents) { ${TOKEN} } }`,
+        input,
+        "updateToken"
+      ),
       revoke: (projectId, id) => q2(
         `mutation ($id: String!, $projectId: String!) { revokeToken(id: $id, projectId: $projectId) { ${TOKEN} } }`,
         { id, projectId },
@@ -329776,9 +329783,11 @@ __export(tokens_exports, {
   tokenKind: () => tokenKind,
   tokenRow: () => tokenRow,
   tokenScopes: () => tokenScopes,
-  tokenStatus: () => tokenStatus
+  tokenStatus: () => tokenStatus,
+  updateToken: () => updateToken,
+  updatedScopes: () => updatedScopes
 });
-var import_rxjs88, import_operators71, AGENT_SCOPES, TOKEN_SCOPES, ALL_DEPLOY_SCOPES, SCOPE_GROUPS, checkTokenScopes, tokenKind, tokenStatus, tokenRow, listTokens, isId3, agentIds$2, tokenScopes, createToken, revokeToken, listScopes;
+var import_rxjs88, import_operators71, AGENT_SCOPES, TOKEN_SCOPES, ALL_DEPLOY_SCOPES, SCOPE_GROUPS, checkTokenScopes, tokenKind, tokenStatus, tokenRow, listTokens, isId3, agentIds$2, tokenScopes, createToken, updatedScopes, updateToken, revokeToken, listScopes;
 var init_tokens = __esm({
   "src/commands/token/tokens.ts"() {
     import_rxjs88 = __toESM(require_cjs());
@@ -329964,6 +329973,76 @@ var init_tokens = __esm({
               "Keep it in your CI secrets or on your server (LAMBFORGE_API_KEY) - never in a browser or a repository. gcli login --ci --token <key> uses it.",
               "token"
             );
+          })
+        )
+      );
+    };
+    updatedScopes = (current, cmd) => {
+      if (cmd.scope?.length && (cmd.addScope?.length || cmd.removeScope?.length)) {
+        throw new Error(
+          "token:update: use --scope (the full new list) or --add-scope / --remove-scope, not both"
+        );
+      }
+      if (cmd.scope?.length) return [...new Set(cmd.scope)];
+      if (!cmd.addScope?.length && !cmd.removeScope?.length) return void 0;
+      const removed = new Set(cmd.removeScope ?? []);
+      return [
+        ...new Set(
+          [...current, ...cmd.addScope ?? []].filter((s2) => !removed.has(s2))
+        )
+      ];
+    };
+    updateToken = (id, cmd) => {
+      if (cmd.lambda?.length && cmd.allLambdas) {
+        throw new Error("token:update: --lambda or --all-lambdas, not both");
+      }
+      if (cmd.agent?.length && cmd.allAgents) {
+        throw new Error("token:update: --agent or --all-agents, not both");
+      }
+      const lambdas = cmd.allLambdas ? [] : cmd.lambda;
+      return (0, import_rxjs88.lastValueFrom)(
+        projectIdForChange(cmd.project).pipe(
+          (0, import_operators71.switchMap)(
+            (projectId) => TokensApi.list(projectId).pipe(
+              (0, import_operators71.map)((tokens) => {
+                const token = tokens.find((t2) => t2.id === id || t2.name === id);
+                if (!token) {
+                  throw new Error(
+                    `token:update: no API key "${id}" in this project (gcli token:list)`
+                  );
+                }
+                const scopes = updatedScopes(token.scopes ?? [], cmd);
+                if (scopes) checkTokenScopes(scopes);
+                if (!cmd.name && !scopes && !lambdas && !cmd.agent?.length && !cmd.allAgents) {
+                  throw new Error(
+                    "token:update: nothing to change - give --name, --scope, --add-scope, --remove-scope, --lambda / --all-lambdas or --agent / --all-agents"
+                  );
+                }
+                return { projectId, token, scopes };
+              }),
+              (0, import_operators71.switchMap)(
+                ({ projectId: projectId2, token, scopes }) => (cmd.allAgents ? (0, import_rxjs88.of)([]) : agentIds$2(projectId2, cmd.agent ?? [])).pipe(
+                  (0, import_operators71.switchMap)(
+                    (agents) => TokensApi.update({
+                      projectId: projectId2,
+                      id: token.id,
+                      ...cmd.name ? { name: cmd.name } : {},
+                      ...scopes ? { scopes } : {},
+                      ...lambdas ? { lambdas } : {},
+                      ...agents ? { agents } : {}
+                    })
+                  )
+                )
+              )
+            )
+          ),
+          (0, import_operators71.tap)((t2) => {
+            if (cmd.json) return ui.print(JSON.stringify(t2, null, 2));
+            ui.success(
+              `"${t2.name}" updated - same key, the next call has the new permissions`,
+              "token"
+            );
+            ui.table([tokenRow(t2)]);
           })
         )
       );
@@ -333776,6 +333855,13 @@ function registerTokenCommands(program2) {
     "--all-deploy",
     "preset for a deploy pipeline: lambda:read, lambda:deploy, lambda:create, environment:read, environment:write (add more with --scope)"
   ).option("--json", "Print the created key (incl. the key) as JSON").action(lazy(() => Promise.resolve().then(() => (init_tokens(), tokens_exports)).then((m2) => m2.createToken)));
+  program2.command("token:update <id>").description(
+    "Change an API key's name or permissions - the key stays the same, the next call has the new rights. <id> = id or name. E.g. token:update mathira-server --add-scope billing:read"
+  ).option("-p, --project <project>").option("--name <name>", "a new name").option("--scope <id>", "the full new permission list (repeat)", collect).option("--add-scope <id>", "add a permission (repeat)", collect).option("--remove-scope <id>", "remove a permission (repeat)", collect).option("--lambda <name>", "the new lambda allow-list (repeat)", collect).option("--all-lambdas", "remove the lambda limit (all lambdas)").option(
+    "--agent <agent>",
+    "the new agent allow-list - id, name or type (repeat)",
+    collect
+  ).option("--all-agents", "remove the agent limit (all agents)").option("--json", "Print the updated key as JSON").action(lazy(() => Promise.resolve().then(() => (init_tokens(), tokens_exports)).then((m2) => m2.updateToken)));
   program2.command("token:revoke <id>").description(
     "Revoke an API key or CI/CD token (final - every call with it is refused)"
   ).option("-p, --project <project>").action(lazy(() => Promise.resolve().then(() => (init_tokens(), tokens_exports)).then((m2) => m2.revokeToken)));
@@ -333972,7 +334058,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.319" : "development";
+var version2 = true ? "1.8.320" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));

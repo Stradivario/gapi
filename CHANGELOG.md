@@ -1,4 +1,4 @@
-## [1.8.319](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.319) (2026-12-16)
+## [1.8.320](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.320) (2026-12-16)
 
 
 ### Bug Fixes
@@ -215,6 +215,7 @@
 * **gcli:** sleep-schedule:list|set|delete|sleep|wake and scaleOptions.sleepSchedule (replace project:hibernation/sleep/wake) ([637844c](https://github.com/Stradivario/gapi/commit/637844c1e27c0124240721c498b76a618a21d0a4))
 * **gcli:** the browser editor watches a workspace's files without a terminal (watch/open, watch/close) ([e2b89e1](https://github.com/Stradivario/gapi/commit/e2b89e139f2dacd7d25ac389a8c4fe253a52ebe9))
 * **gcli:** time triggers tools implemented ([8cbf633](https://github.com/Stradivario/gapi/commit/8cbf63325a15590c714e517a856fb9cca58b8767))
+* **gcli:** token:update - change an API key's name and permissions in place, same key (plan 68) ([f52127f](https://github.com/Stradivario/gapi/commit/f52127fbfc0512258e0c1efcddf15859666d1ebb))
 * **gcli:** update cluster cost command to print amounts in platform currency, removing USD column ([1b63100](https://github.com/Stradivario/gapi/commit/1b6310083c40402e6afc8cf8a0097cebb8dbcb04))
 * **gcli:** updated mcp server to be with rxjs instead of imperative code ([4337cad](https://github.com/Stradivario/gapi/commit/4337cad4a5091700b1f31ab1e01028ee96b6a096))
 * **gcli:** validate, plan and export over every lambforge.yaml of a repository ([365ac25](https://github.com/Stradivario/gapi/commit/365ac25abf31e6ae356dd995372bc619a98562b2))
