@@ -96,6 +96,28 @@ describe('domains: in lambforge.yaml (feature customer-domains)', () => {
     });
   });
 
+  it('a custom domain still proving ownership (or expired) is added again', () => {
+    for (const status of ['unverified', 'expired']) {
+      const existing = [
+        domain({
+          id: 'c',
+          hostname: 'api.example.com',
+          platform: false,
+          routeMode: 'prefix',
+          lambdaId: 'id-api',
+          status,
+        }),
+      ];
+      expect(
+        domainStep(
+          { host: 'api.example.com', serves: 'api' },
+          existing,
+          lambdas,
+        ),
+      ).toMatchObject({ create: 'add', existing: undefined });
+    }
+  });
+
   it('a host matches its own domain, a name only a platform name', () => {
     const existing = [
       domain({

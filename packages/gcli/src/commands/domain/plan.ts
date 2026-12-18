@@ -54,6 +54,10 @@ export function routingOf(
   };
 }
 
+/** Statuses of a custom domain that is not the project's yet: waiting for
+    its ownership TXT record, or past its 7 days. */
+const WAITING_FOR_PROOF = ['unverified', 'expired'];
+
 /** The project's domain an entry means: by hostname, or a platform name
     whose first label is `name`. */
 export function existingFor(
@@ -90,7 +94,13 @@ export function domainStep(
     );
   }
   const routing = routingOf(entry, lambdaIds, defaultLambda);
-  const existing = existingFor(entry, domains);
+  // a custom domain still proving ownership (TXT record) is added again:
+  // the platform checks it at once and answers with the records to set; an
+  // expired request gets a new TXT value
+  const found = existingFor(entry, domains);
+  const existing = WAITING_FOR_PROOF.includes(found?.status ?? '')
+    ? undefined
+    : found;
   return {
     label: entry.name ?? entry.host,
     existing,

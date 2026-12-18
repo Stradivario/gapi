@@ -634,12 +634,12 @@ domains:
     serves: all                 # every lambda at /<route>
     paths:
       /api: my-api              # path rules: prefix -> lambda, the longest wins
-  - host: api.example.com       # your own domain: set the CNAME gcli prints
+  - host: api.example.com       # your own domain: set the TXT + CNAME gcli prints
     serves: my-api              # one lambda at the root
   - name: acme-staging         # serves left out = this file's own lambda
 ```
 
-`serves`: a lambda name, `all` or `full-path` (`/<projectId>/<route>`). A new custom domain prints the DNS records to set; its routing is applied on the next run, once it is verified. Domains the file does not mention are never removed. CI/CD tokens need the `domain:read` + `domain:write` permissions.
+`serves`: a lambda name, `all` or `full-path` (`/<projectId>/<route>`). A new custom domain prints the DNS records to set: a TXT record `_lambforge-challenge.<host>` that proves you own the domain (nothing is served until it is found; checked for 7 days, and every run checks it again at once) and the CNAME. Its routing is applied on the next run, once it is verified and live. Domains the file does not mention are never removed. CI/CD tokens need the `domain:read` + `domain:write` permissions.
 
 ```bash
 gcli domain:list

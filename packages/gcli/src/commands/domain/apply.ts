@@ -11,6 +11,11 @@ import { DomainStep, domainStep } from './plan';
 /** What the user has to do or see after a domain is applied. */
 export const reportDomain = (d: ProjectDomain) => {
   Logger.info(`${d.hostname}  (${d.status})`);
+  if (d.status === 'unverified') {
+    Logger.info(
+      '  prove you own it: add the TXT record below - nothing is served until it is found (checked for 7 days; run this again to check now)',
+    );
+  }
   if (d.status !== 'active' && !d.platform && !d.ownZone && d.cnameTarget) {
     Logger.info(
       `  set at your DNS provider: CNAME ${d.hostname} -> ${d.cnameTarget}`,

@@ -17,6 +17,13 @@
     up to date;
   - claims new platform names (`claimPlatformName`) and adds new custom
     domains (`addProjectDomain`, printing the CNAME + verification records);
+  - since 2026-12-18 (audit B-10) a new custom domain comes back
+    `unverified` with the ownership TXT record
+    `_lambforge-challenge.<host>` in `verification`; `reportDomain` says to
+    add it. A domain still `unverified` (or `expired`) is added AGAIN on
+    every run (`WAITING_FOR_PROOF` in `plan.ts`): the platform checks the
+    record at once and answers with the records (an expired one gets a new
+    value), so a re-run after adding the record is the "verify now";
   - sets the routing (`setDomainRouting`) of live domains whose routing
     differs.
   - Never removes a domain.
@@ -36,7 +43,7 @@
 
 ## Test / debug
 
-`npx jest test/domains-yaml` (6 specs). Live: with a `lambforge.yaml`
+`npx jest test/domains-yaml` (7 specs). Live: with a `lambforge.yaml`
 describing an existing domain exactly, `domain:apply` prints `<host> is up
 to date` and changes nothing.
 
