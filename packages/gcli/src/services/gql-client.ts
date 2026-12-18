@@ -704,6 +704,8 @@ export class GraphqlClienAPI {
             env
             params
             network
+            egress
+            egressAllow
             method
             clusterId
             federation

@@ -624,6 +624,24 @@ from the lambda's `registerHealthCheck` / `HealthModule` checks
 (`@lambforge/runtime`, `@gapi/core`). `plan` / `apply` compare it and
 `export` writes it.
 
+**Outbound traffic** (`egress`, `egressAllow`): `egress: internet` lets the
+function reach only DNS and public internet addresses - never your other
+services and plugins, other projects, the cluster's own machines or the
+cloud metadata service. Use it for code that runs untrusted input
+(scrapers, code sandboxes, document renderers) or only calls external
+APIs. `egressAllow` opens what it still needs inside the cluster: `router`
+(your other lambdas) or a plugin (`redis`, `nats`, `rabbitmq`, `mongodb`,
+`falkordb`). Left out = the lambda keeps what it has (new lambdas:
+`all`, no limit); `egress: all` lifts it. `plan` / `apply` compare it and
+`export` writes it.
+
+```yaml
+function:
+  name: web-scraper
+  egress: internet
+  egressAllow: ['router']
+```
+
 ### Domains in lambforge.yaml
 
 `domains:` lists the project's platform names (`https://acme.lambforge.app`, live at once) and custom domains, with their routing. Every `lambda:create` / `lambda:update` applies it after the deploy (a problem is reported, the deploy still succeeds); `domain:apply` applies it on its own, `domain:list` shows the result.

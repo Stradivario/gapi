@@ -168,6 +168,11 @@ const lambdaPayload = (
   clusterId,
 
   network: cmd.network || payload.network || ['public', 'private'],
+  /* lambforge.yaml `egress` / `egressAllow`, only sent when set: missing
+     keeps the lambda's current value, and gcli still works against an API
+     without the fields. */
+  ...(payload.egress ? { egress: payload.egress } : {}),
+  ...(payload.egressAllow ? { egressAllow: payload.egressAllow } : {}),
   federation: cmd.federation ?? !!payload.federation,
   subgraphs: cmd.subgraphs || payload.subgraphs || [],
   /* MCP server — operations/headers come from the spec (yaml/json); mcp/mcpGraph also accept flags */

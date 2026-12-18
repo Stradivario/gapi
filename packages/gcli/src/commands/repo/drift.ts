@@ -62,6 +62,8 @@ const FUNCTION_FIELDS: Record<string, (live: Loose) => unknown> = {
   route: (l) => l.route,
   env: (l) => l.env,
   network: (l) => l.network,
+  egress: (l) => l.egress,
+  egressAllow: (l) => l.egressAllow,
   method: (l) => l.method,
   params: (l) => l.params,
   secrets: (l) => names(l.secrets),

@@ -168,6 +168,33 @@ describe('drift', () => {
     ]);
   });
 
+  it('egress: schema takes all / internet and known allow targets; drift compares them', () => {
+    const spec = (fn: Record<string, unknown>) => ({
+      function: { name: 'a', ...fn },
+    });
+    expect(
+      check(
+        'u',
+        spec({ egress: 'internet', egressAllow: ['router', 'redis'] }),
+      ),
+    ).toEqual([]);
+    expect(check('u', spec({ egress: 'all' }))).toEqual([]);
+    expect(check('u', spec({ egress: 'none' }))).toEqual([
+      expect.objectContaining({ path: 'function.egress', level: 'error' }),
+    ]);
+    expect(check('u', spec({ egressAllow: ['kube-api'] }))).toEqual([
+      expect.objectContaining({ level: 'error' }),
+    ]);
+    const live = { egress: 'all', egressAllow: [] };
+    expect(functionChanges({}, live)).toEqual([]);
+    expect(
+      functionChanges({ egress: 'internet', egressAllow: ['router'] }, live),
+    ).toEqual([
+      { field: 'egress', now: 'all', wanted: 'internet' },
+      { field: 'egressAllow', now: [], wanted: ['router'] },
+    ]);
+  });
+
   it('a secret the live lambda lists twice is still the same set', () => {
     expect(
       functionChanges(
@@ -246,6 +273,8 @@ describe('plan + export round trip', () => {
     env: 'nodejs',
     method: ['GET'],
     network: ['public'],
+    egress: 'internet',
+    egressAllow: ['router'],
     secrets: [{ name: 'db' }],
     configs: [],
     envSecrets: [],
@@ -290,6 +319,10 @@ describe('plan + export round trip', () => {
       (spec.function as { scaleOptions: Record<string, unknown> }).scaleOptions
         .sleepSchedule,
     ).toBe('working-hours');
+    expect(spec.function).toMatchObject({
+      egress: 'internet',
+      egressAllow: ['router'],
+    });
     const plan = planUnit(unit, live);
     expect(plan.sections.map((s) => [s.section, s.state])).toEqual([
       ['function', 'in-sync'],

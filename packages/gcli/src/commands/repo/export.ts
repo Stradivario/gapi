@@ -101,6 +101,10 @@ export function toYaml(
       method: lambda.method,
       params: lambda.params,
       network: lambda.network,
+      egress: lambda.egress === 'internet' ? 'internet' : undefined,
+      egressAllow: (lambda.egressAllow as string[])?.length
+        ? lambda.egressAllow
+        : undefined,
       secrets: names(lambda.secrets),
       configs: names(lambda.configs),
       envSecrets: names(lambda.envSecrets),

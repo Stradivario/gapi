@@ -213,6 +213,8 @@
         "envSecrets": { "$ref": "#/definitions/stringList" },
         "configs": { "$ref": "#/definitions/stringList" },
         "network": { "type": "array", "items": { "enum": ["public", "private"] } },
+        "egress": { "enum": ["all", "internet"], "description": "Where the function may connect to. all (default) = anywhere; internet = DNS and public internet addresses only, never your other services, the cluster or the cloud metadata service. For code that runs untrusted input (scrapers, sandboxes, renderers). Removing the key keeps the current value; set all to lift it" },
+        "egressAllow": { "type": "array", "uniqueItems": true, "items": { "enum": ["router", "redis", "nats", "rabbitmq", "mongodb", "falkordb"] }, "description": "With egress internet: what it may still reach inside the cluster - router (the project's other lambdas) or a project plugin" },
         "bodyLimit": { "type": ["string", "number"] },
         "uploadAsZip": { "type": ["boolean", "string"] },
         "streamMultipart": { "type": "boolean" },
