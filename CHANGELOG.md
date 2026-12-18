@@ -1,4 +1,4 @@
-## [1.8.320](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.320) (2026-12-16)
+## [1.8.321](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.321) (2026-12-18)
 
 
 ### Bug Fixes
@@ -183,6 +183,7 @@
 * **gcli:** cluster:health and cluster:status as a terminal dashboard (meters of what the cluster may use, nodes, issues, --watch, --json) ([d3a53fc](https://github.com/Stradivario/gapi/commit/d3a53fc958c890d3141729c35d249c3d8633a382))
 * **gcli:** cluster:plan; cluster:autoscale --mode/--consolidation/--minNodeAge; pools in cluster YAML (plan 17) ([9b1dfc7](https://github.com/Stradivario/gapi/commit/9b1dfc743652279fb88b9c1eedef27745f6e02fe))
 * **gcli:** cost optimization commands (plan 50) - lambda:resources, plugin:resources, plugin:auto-grow, project:hibernation/sleep/wake/savings, cluster:pod-placement, autoscale --replace-cheaper ([f2c7e32](https://github.com/Stradivario/gapi/commit/f2c7e327cf9c40da7c3266cdf5902577351a3c05))
+* **gcli:** domain:apply re-adds custom domains waiting for their ownership TXT record (checked at once) [ci-skip] ([769a847](https://github.com/Stradivario/gapi/commit/769a847df982d12ae3ddbe2e9b62c653d3f8b980))
 * **gcli:** domains: in lambforge.yaml - domain:apply, domain:list, applied on every deploy ([3a1173e](https://github.com/Stradivario/gapi/commit/3a1173e41b02c6a9d9108ac79c26e9b8ab3be82e))
 * **gcli:** environment crud operations added ([5c4bde8](https://github.com/Stradivario/gapi/commit/5c4bde864e328e97c21f616af5911e3ce0208edf))
 * **gcli:** environment logRequestId in fragment, export and drift [ci-skip] ([aad2ae7](https://github.com/Stradivario/gapi/commit/aad2ae768994f17f246906ea27d42f2f3b80e43a))
@@ -193,6 +194,7 @@
 * **gcli:** lambda:create / lambda:update apply triggers.time from lambforge.yaml ([e74b79f](https://github.com/Stradivario/gapi/commit/e74b79fa19b6adc42c98f1fa30aa97e037aeac50))
 * **gcli:** lambda:logs reads the platform log store (-f, --since, --level, --grep) [ci-skip] ([f6049dc](https://github.com/Stradivario/gapi/commit/f6049dc61992a2cce4eb194b99971f1ba75b37db))
 * **gcli:** lambforge.yaml environment.health - schema, plan/apply drift, export ([7aaff34](https://github.com/Stradivario/gapi/commit/7aaff349c51602c1f4433b969ea89d14ec0ee54f))
+* **gcli:** lambforge.yaml function.egress / egressAllow - internet-only outbound traffic per lambda (function-egress) [ci-skip] ([171f07c](https://github.com/Stradivario/gapi/commit/171f07cf8dd45979ab220294b1aae99368d29d7d))
 * **gcli:** logging is now on a single place introduced new configuration lambforge.yaml and start bundling capabilities using esbuild really amazing commitgit add .! ([064cd2a](https://github.com/Stradivario/gapi/commit/064cd2a7bb1b33951869961624df81f3b4c097ad))
 * **gcli:** login makes one API request so the new sign-in shows in Active sessions at once ([329accb](https://github.com/Stradivario/gapi/commit/329accbdef70696a84d4a8094d7affa9915c9769))
 * **gcli:** new output in every command, build as one step ([a10109c](https://github.com/Stradivario/gapi/commit/a10109ca448dadeb7942900ddfee742cc90523d1))

@@ -40233,6 +40233,8 @@ var init_gql_client = __esm({
             env
             params
             network
+            egress
+            egressAllow
             method
             clusterId
             federation
@@ -262273,7 +262275,8 @@ function domainStep(entry, domains, lambdaIds, defaultLambda) {
     );
   }
   const routing = routingOf(entry, lambdaIds, defaultLambda);
-  const existing = existingFor(entry, domains);
+  const found = existingFor(entry, domains);
+  const existing = WAITING_FOR_PROOF.includes(found?.status ?? "") ? void 0 : found;
   return {
     label: entry.name ?? entry.host,
     existing,
@@ -262282,13 +262285,14 @@ function domainStep(entry, domains, lambdaIds, defaultLambda) {
     same: !!existing && sameRouting(existing, routing)
   };
 }
-var SERVES2, sameRouting;
+var SERVES2, WAITING_FOR_PROOF, sameRouting;
 var init_plan3 = __esm({
   "src/commands/domain/plan.ts"() {
     SERVES2 = {
       all: "all",
       "full-path": "passthrough"
     };
+    WAITING_FOR_PROOF = ["unverified", "expired"];
     sameRouting = (d, r2) => d.routeMode === r2.routeMode && (r2.routeMode !== "prefix" || d.lambdaId === r2.lambdaId) && JSON.stringify(
       [...d.paths ?? []].map((p) => ({ prefix: p.prefix, lambdaId: p.lambdaId })).sort((a, b) => a.prefix.localeCompare(b.prefix))
     ) === JSON.stringify(r2.paths);
@@ -262314,6 +262318,11 @@ var init_apply2 = __esm({
     init_plan3();
     reportDomain = (d) => {
       Logger.info(`${d.hostname}  (${d.status})`);
+      if (d.status === "unverified") {
+        Logger.info(
+          "  prove you own it: add the TXT record below - nothing is served until it is found (checked for 7 days; run this again to check now)"
+        );
+      }
       if (d.status !== "active" && !d.platform && !d.ownZone && d.cnameTarget) {
         Logger.info(
           `  set at your DNS provider: CNAME ${d.hostname} -> ${d.cnameTarget}`
@@ -294191,6 +294200,11 @@ var init_helpers2 = __esm({
       ...cmd.bodyLimit ?? payload.bodyLimit ? { bodyLimit: String(cmd.bodyLimit ?? payload.bodyLimit) } : {},
       clusterId,
       network: cmd.network || payload.network || ["public", "private"],
+      /* lambforge.yaml `egress` / `egressAllow`, only sent when set: missing
+         keeps the lambda's current value, and gcli still works against an API
+         without the fields. */
+      ...payload.egress ? { egress: payload.egress } : {},
+      ...payload.egressAllow ? { egressAllow: payload.egressAllow } : {},
       federation: cmd.federation ?? !!payload.federation,
       subgraphs: cmd.subgraphs || payload.subgraphs || [],
       /* MCP server — operations/headers come from the spec (yaml/json); mcp/mcpGraph also accept flags */
@@ -326888,6 +326902,8 @@ var init_lambforge_schema = __esm({
           envSecrets: { $ref: "#/definitions/stringList" },
           configs: { $ref: "#/definitions/stringList" },
           network: { type: "array", items: { enum: ["public", "private"] } },
+          egress: { enum: ["all", "internet"], description: "Where the function may connect to. all (default) = anywhere; internet = DNS and public internet addresses only, never your other services, the cluster or the cloud metadata service. For code that runs untrusted input (scrapers, sandboxes, renderers). Removing the key keeps the current value; set all to lift it" },
+          egressAllow: { type: "array", uniqueItems: true, items: { enum: ["router", "redis", "nats", "rabbitmq", "mongodb", "falkordb"] }, description: "With egress internet: what it may still reach inside the cluster - router (the project's other lambdas) or a project plugin" },
           bodyLimit: { type: ["string", "number"] },
           uploadAsZip: { type: ["boolean", "string"] },
           streamMultipart: { type: "boolean" },
@@ -327305,6 +327321,8 @@ var init_drift = __esm({
       route: (l) => l.route,
       env: (l) => l.env,
       network: (l) => l.network,
+      egress: (l) => l.egress,
+      egressAllow: (l) => l.egressAllow,
       method: (l) => l.method,
       params: (l) => l.params,
       secrets: (l) => names(l.secrets),
@@ -328100,6 +328118,8 @@ function toYaml(lambda, env2, trigger, domains) {
       method: lambda.method,
       params: lambda.params,
       network: lambda.network,
+      egress: lambda.egress === "internet" ? "internet" : void 0,
+      egressAllow: lambda.egressAllow?.length ? lambda.egressAllow : void 0,
       secrets: names2(lambda.secrets),
       configs: names2(lambda.configs),
       envSecrets: names2(lambda.envSecrets),
@@ -334058,7 +334078,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.8.320" : "development";
+var version2 = true ? "1.8.321" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
