@@ -1,4 +1,4 @@
-## [1.8.321](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.8.321) (2026-12-18)
+# [1.9.0](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.0) (2026-12-22)
 
 
 ### Bug Fixes
@@ -213,6 +213,7 @@
 * **gcli:** runner commands bridge a local Ollama to the Lambforge chat ([b41c0b3](https://github.com/Stradivario/gapi/commit/b41c0b37ece02e18be87b632dc4b8e840d5eda28))
 * **gcli:** scaleOptions.scaleUpDelaySeconds + --scaleUpDelaySeconds ([1a14098](https://github.com/Stradivario/gapi/commit/1a140984b8c73ff9ee881402bbce32b05acbb109))
 * **gcli:** scaling options added to yml file ([3c01cdc](https://github.com/Stradivario/gapi/commit/3c01cdc7b3f7d0bce572b1a64af2b718075a93dc))
+* **gcli:** sign in at auth.lambforge.com, the login is one private file [ci-skip] ([b5ab977](https://github.com/Stradivario/gapi/commit/b5ab977a8c85fcac1132a57f1ce58852d9b56e05))
 * **gcli:** single executable ([8697dc6](https://github.com/Stradivario/gapi/commit/8697dc63dd03f9a4247238f21a3d77e604f0c360))
 * **gcli:** sleep-schedule:list|set|delete|sleep|wake and scaleOptions.sleepSchedule (replace project:hibernation/sleep/wake) ([637844c](https://github.com/Stradivario/gapi/commit/637844c1e27c0124240721c498b76a618a21d0a4))
 * **gcli:** the browser editor watches a workspace's files without a terminal (watch/open, watch/close) ([e2b89e1](https://github.com/Stradivario/gapi/commit/e2b89e139f2dacd7d25ac389a8c4fe253a52ebe9))

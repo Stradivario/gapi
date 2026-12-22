@@ -1,6 +1,6 @@
 {
   "name": "@gapi/voyager",
-  "version": "1.9.0-0",
+  "version": "1.9.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/Stradivario/gapi-voyager.git"
