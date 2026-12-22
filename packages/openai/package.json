@@ -1,6 +1,6 @@
 {
   "name": "@gapi/openai",
-  "version": "1.8.321",
+  "version": "1.9.0-0",
   "repository": {
     "type": "git",
     "url": "https://github.com/Stradivario/gapi.git"
@@ -32,7 +32,7 @@
     "openai": "^6.15.0"
   },
   "peerDependencies": {
-    "@gapi/core": "^1.8.171"
+    "@gapi/core": "^1.9.0-0"
   },
   "devDependencies": {
     "@types/node": "^25.0.3",
