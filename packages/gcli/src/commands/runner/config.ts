@@ -1,6 +1,9 @@
 import { chmod, mkdir, readFile, rm, writeFile } from 'fs/promises';
+import { lastValueFrom, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
-import { mainDirectory, runnerDirectory, urlDirectory } from '~/types';
+import { readSession$ } from '~/services/session';
+import { mainDirectory, runnerDirectory } from '~/types';
 
 import { SavedRunner } from './types';
 
@@ -29,7 +32,12 @@ export const deriveSubscriptionsUrl = (apiUrl?: string) => {
 };
 
 export const readLoginApiUrl = () =>
-  readFile(urlDirectory, 'utf-8').catch(() => '');
+  lastValueFrom(
+    readSession$().pipe(
+      map((s) => s.url),
+      catchError(() => of('')),
+    ),
+  );
 
 export const readSavedRunner = async (): Promise<SavedRunner | null> => {
   try {

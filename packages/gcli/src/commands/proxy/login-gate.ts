@@ -4,14 +4,15 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
+import { firstValueFrom, Observable } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
 
 import {
-  BrowserLoginResult,
-  startBrowserLogin,
+  startBrowserLogin$,
   StartResponse,
-  waitForApproval,
+  waitForApproval$,
 } from '../auth/browser-login';
-import { loginWithToken } from '../auth/login';
+import { loginWithToken$ } from '../auth/login';
 
 /*
  * mcp:start before `gcli login` (feature cli-browser-login): instead of
@@ -35,31 +36,32 @@ const log = (line: string) => process.stderr.write(`${line}\n`);
 export const startLoginGate = async (apiUrl: string) => {
   let state: GateState = { kind: 'idle' };
 
-  const begin = async () => {
-    const start = await startBrowserLogin(apiUrl);
-    state = { kind: 'waiting', start };
-    log(
-      `Lambforge login: open ${start.verificationUrl} (code ${start.userCode})`,
+  /** Waits on in the background while the agent shows the link. */
+  const begin$ = (): Observable<StartResponse> =>
+    startBrowserLogin$(apiUrl).pipe(
+      tap((start) => {
+        state = { kind: 'waiting', start };
+        log(
+          `Lambforge login: open ${start.verificationUrl} (code ${start.userCode})`,
+        );
+        waitForApproval$(apiUrl, start)
+          .pipe(
+            switchMap((login) =>
+              loginWithToken$({ ...login, url: apiUrl, silent: true }),
+            ),
+          )
+          .subscribe({
+            next: () => {
+              state = { kind: 'done' };
+              log('Lambforge login saved - reconnect this MCP server.');
+            },
+            error: (e: Error) => {
+              state = { kind: 'failed', error: e.message };
+              log(`Lambforge login failed: ${e.message}`);
+            },
+          });
+      }),
     );
-    waitForApproval(apiUrl, start)
-      .then(async ({ token, key }: BrowserLoginResult) => {
-        await loginWithToken({
-          token,
-          key,
-          url: apiUrl,
-          uploadUrl: '',
-          ci: false,
-          silent: true,
-        });
-        state = { kind: 'done' };
-        log('Lambforge login saved - reconnect this MCP server.');
-      })
-      .catch((e: Error) => {
-        state = { kind: 'failed', error: e.message };
-        log(`Lambforge login failed: ${e.message}`);
-      });
-    return start;
-  };
 
   const answer = async (): Promise<string> => {
     if (state.kind === 'done') {
@@ -69,7 +71,7 @@ export const startLoginGate = async (apiUrl: string) => {
       const { start } = state;
       return `Still waiting. Ask the user to open ${start.verificationUrl} and approve code ${start.userCode}, then call ${LOGIN_TOOL} again.`;
     }
-    const start = await begin();
+    const start = await firstValueFrom(begin$());
     return [
       'Not logged in to Lambforge yet. Show the user this link and code:',
       '',

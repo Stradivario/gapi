@@ -52,7 +52,6 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-simple-import-sort": "^12.1.1",
-    "firebase": "7.14.6",
     "form-data": "^4.0.5",
     "jest": "^30.2.0",
     "js-yaml": "^5.0.0",

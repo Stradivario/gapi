@@ -30,7 +30,7 @@ src/commands/index.ts            add registerXCommands to `commands`
 
 `GraphqlClienAPI.query<T>({ query: gql`...`, variables })` in
 `src/services/gql-client.ts`: POSTs to the `gcli login` URL with the stored
-Firebase token (auto-refreshed after 30 min) - i.e. through the federation
+access token (15 minutes, renewed by `src/services/session.ts`) - i.e. through the federation
 gateway as the logged-in user. Selection sets are plain strings in
 `src/services/types/*.fragment.ts`. Response types: `@introspection/index`
 (regenerated with `npm run introspect` against a live gateway) or a local

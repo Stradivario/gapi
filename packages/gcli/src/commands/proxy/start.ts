@@ -17,24 +17,35 @@ import { Readable } from 'stream';
 import { z } from 'zod';
 
 import { GraphqlClienAPI } from '~/services/gql-client';
-import { tokenDirectory } from '~/types';
+import { sessionFile } from '~/types';
 
 import { startLoginGate } from './login-gate';
 
 /**
- * The login token (Firebase ID token) lives 1 h. The proxy runs for days, so
- * every forwarded request reads it through getConfig(), which refreshes it
- * after 30 min - a token fixed at startup made every call 401 after an hour
+ * The login token lives 15 minutes. The proxy runs for days, so every
+ * forwarded request reads it through getConfig(), which renews it in time - a
+ * token fixed at startup made every call 401 once it ended
  * (the upstream answers 200 with the 401 inside the tool result, so the
  * status check below never saw it). Concurrent requests share one refresh.
  */
 let pendingToken: Promise<string> | null = null;
+/** The API this proxy was started for: `gcli login` to another one meanwhile
+    must not send that sign-in here. */
+let startedFor: string | null = null;
 export const currentToken = (force = false): Promise<string> => {
   if (!pendingToken || force) {
     pendingToken = lastValueFrom(
       GraphqlClienAPI.getConfig(force).pipe(
         take(1),
-        map((config) => config.token),
+        map((config) => {
+          startedFor ??= config.url;
+          if (config.url !== startedFor) {
+            throw new Error(
+              `gcli is signed in to ${config.url} now. Start mcp:start again`,
+            );
+          }
+          return config.token;
+        }),
       ),
     ).finally(() => {
       pendingToken = null;
@@ -94,7 +105,7 @@ export const performFetch = (input: RequestInfo | URL, init?: RequestInit) => {
  * gcli mcp:start --url http://localhost:8000/mcp
  */
 export default async function startProxy(cmd: { url: string }) {
-  if (!existsSync(tokenDirectory)) {
+  if (!existsSync(sessionFile)) {
     // Not logged in: offer the browser login as the only tool.
     return startLoginGate(
       cmd.url ? cmd.url.replace(/\/mcp\/?$/, '') : 'https://api.lambforge.com',
@@ -103,6 +114,7 @@ export default async function startProxy(cmd: { url: string }) {
   return lastValueFrom(
     GraphqlClienAPI.getConfig().pipe(
       take(1),
+      tap((config) => (startedFor = config.url)),
       map((config) => ({
         ...config,
         mcpUrl: new URL(
@@ -123,11 +135,6 @@ export default async function startProxy(cmd: { url: string }) {
               () => new Error('User is not authenticated (no token in config)'),
             ),
       ),
-      tap((config) => {
-        process.stderr.write(
-          `Config retrieved. Token start: ${config.token.substring(0, 5)}\n`,
-        );
-      }),
       map((config) => ({
         ...config,
         transport: new StreamableHTTPClientTransport(config.mcpUrl, {

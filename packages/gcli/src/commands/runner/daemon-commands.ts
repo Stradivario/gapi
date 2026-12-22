@@ -142,7 +142,7 @@ export const reportStarted = async (
   }
   if (exitStatus === RUNNER_AUTH_EXIT_CODE) {
     throw new Error(
-      `${serviceName} stopped: Lambforge refused this runner's token (deleted, or registered on another server - check ~/.graphql-server/url). ` +
+      `${serviceName} stopped: Lambforge refused this runner's token (deleted, or registered on another server - check ~/.graphql-server/session.json). ` +
         'Re-register it with `gcli runner:daemon:install --reset`.',
     );
   }

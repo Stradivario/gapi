@@ -57,4 +57,4 @@ temp dir; the connection runs against a fake subscriptions server
 gcli prints every op: `->` read/list/search, `✎` write/edit/delete, `$`
 command (+ exit code and duration), `▶` / `■` processes, `?` approval
 needed, `x` failed/cancelled. "refused this workspace" = deleted on the web
-(`--reset`). Pointing at the wrong environment: `~/.graphql-server/url`.
+(`--reset`). Pointing at the wrong environment: `~/.graphql-server/session.json`.

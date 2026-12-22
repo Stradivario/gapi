@@ -9,7 +9,7 @@ agents to drive this CLI. `cli.md` lists every command, and `platform.md`,
 `deploy.md`, `events.md`, `clusters.md` and `agents.md` quote gcli exactly:
 
 - install: `npm i -g @gapi/gcli` (or `npx @gapi/gcli`);
-- login: the command from Profile -> CLI (`login --token --key --url
+- login: the command from Profile -> CLI (`login --token --url
   --uploadUrl`), run by the human;
 - `project:list` / `project:use`;
 - `mcp:start` without `--url` (proxy to `<login url>/mcp`, token refresh on

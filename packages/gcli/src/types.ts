@@ -3,18 +3,19 @@ import { homedir } from 'os';
 export type Unboxed<T> = T extends (infer U)[] ? U : T;
 
 export const mainDirectory = [homedir(), '.graphql-server'].join('/');
-export const tokenDirectory = [mainDirectory, 'token'].join('/');
-export const refreshTokenDirectory = [mainDirectory, 'refresh'].join('/');
-
-export const urlDirectory = [mainDirectory, 'url'].join('/');
-export const keyDirectory = [mainDirectory, 'key'].join('/');
+/** The sign-in of this machine - see `services/session.ts`. */
+export const sessionFile = [mainDirectory, 'session.json'].join('/');
+/** Of gcli before 1.9, removed at the next login. */
+export const legacyLoginFiles = [
+  'token',
+  'refresh',
+  'key',
+  'generation-time',
+  'url',
+  'upload-url',
+].map((name) => [mainDirectory, name].join('/'));
 
 export const projectDirectory = [mainDirectory, 'project'].join('/');
-export const generationTimeDirectory = [mainDirectory, 'generation-time'].join(
-  '/',
-);
-
-export const uploadUrlDirectory = [mainDirectory, 'upload-url'].join('/');
 
 // Local AI runner credentials (id, name, token) - see `gcli runner:start`.
 export const runnerDirectory = [mainDirectory, 'runner.json'].join('/');

@@ -5,8 +5,9 @@ jest.mock('child_process', () => ({
 }));
 
 import { spawn } from 'child_process';
+import { lastValueFrom } from 'rxjs';
 
-import { browserLogin } from '~/commands/auth/browser-login';
+import { browserLogin$ } from '~/commands/auth/browser-login';
 
 const reply = (data: unknown) => ({
   status: 200,
@@ -21,6 +22,8 @@ const start = {
     pollIntervalSeconds: 2,
   },
 };
+const browserLogin = (...a: Parameters<typeof browserLogin$>) =>
+  lastValueFrom(browserLogin$(...a));
 const lines: string[] = [];
 const print = (l: string) => lines.push(l);
 
@@ -31,17 +34,23 @@ describe('gcli login through the browser', () => {
     (spawn as jest.Mock).mockClear();
   });
 
-  it('prints the link and code, opens the browser and returns the token once approved', async () => {
+  it('prints the link and code, opens the browser and returns the ticket once approved', async () => {
     fetchMock
       .mockResolvedValueOnce(reply(start))
       .mockResolvedValueOnce(reply({ pollCliLogin: { status: 'pending' } }))
       .mockRejectedValueOnce(new Error('ECONNRESET')) // a blip keeps waiting
       .mockResolvedValueOnce(
-        reply({ pollCliLogin: { status: 'approved', token: 't', key: 'k' } }),
+        reply({
+          pollCliLogin: {
+            status: 'approved',
+            ticket: 't',
+            issuer: 'https://auth.example',
+          },
+        }),
       );
     await expect(
       browserLogin('https://api.example', { print, pollMs: 1 }),
-    ).resolves.toEqual({ token: 't', key: 'k' });
+    ).resolves.toEqual({ token: 't', issuer: 'https://auth.example' });
     expect(lines.join('\n')).toContain(start.startCliLogin.verificationUrl);
     expect(lines.join('\n')).toContain('ABCD-EFGH');
     expect(spawn).toHaveBeenCalledTimes(1);

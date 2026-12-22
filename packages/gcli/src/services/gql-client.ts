@@ -1,5 +1,3 @@
-import 'firebase/auth';
-
 import {
   ICluster,
   ICreateOrUpdateLambdaInput,
@@ -13,15 +11,10 @@ import {
   IRabbitMqInstallPayload,
 } from '@introspection/index';
 import { LZWService } from '@rxdi/compressor';
-import * as firebase from 'firebase/app';
-import { combineLatest, from, of, throwError } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { from, of, throwError } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 
 import { resolveUploadUrl } from '~/commands/auth/login-urls';
-import {
-  readFileAsObservable,
-  writeFileAsObservable,
-} from '~/commands/lambda/helpers/read-file';
 import {
   PluginBackupsFragment,
   PluginBackupsView,
@@ -36,14 +29,6 @@ import {
   WorkflowValidation,
 } from '~/commands/workflow/types';
 import { LocalWorkspace } from '~/commands/workspace/types';
-import {
-  generationTimeDirectory,
-  keyDirectory,
-  refreshTokenDirectory,
-  tokenDirectory,
-  uploadUrlDirectory,
-  urlDirectory,
-} from '~/types';
 
 import {
   ClusterAutoscaleFragment,
@@ -61,6 +46,7 @@ import {
   ClusterScaleEventFragment,
   ClusterTalosconfig,
 } from '../commands/cluster/types';
+import { session$ } from './session';
 import { ClusterFragment } from './types/cluster.fragment';
 import { EnvironmentFragment } from './types/environment.fragment';
 import { LambdaFragment } from './types/lambda.fragment';
@@ -302,12 +288,15 @@ export class GraphqlClienAPI {
       so the new sign-in shows in Profile -> Active sessions at once
       (a session is recorded on its first request). */
   public static me() {
-    return this.query<{ me: { id: string; email?: string | null } }>({
+    return this.query<{
+      me: { id: string; email?: string | null; name?: string | null };
+    }>({
       query: gql`
         query me {
           me {
             id
             email
+            name
           }
         }
       `,
@@ -1830,69 +1819,15 @@ export class GraphqlClienAPI {
     }).pipe(map((res) => res.uninstallPlugin));
   }
 
+  /** Where to call and with what: the token is renewed when it is about to
+      end (`force` = now). */
   static getConfig(force = false) {
-    return combineLatest([
-      readFileAsObservable(tokenDirectory),
-      readFileAsObservable(urlDirectory),
-      readFileAsObservable(refreshTokenDirectory),
-      readFileAsObservable(keyDirectory),
-      readFileAsObservable(generationTimeDirectory).pipe(
-        map((date) => Number(date)),
-      ),
-      // Older logins have no upload-url file; the proxy's login-gate
-      // writes an empty one - both fall back to <API origin>/upload-lambda.
-      readFileAsObservable(uploadUrlDirectory).pipe(catchError(() => of(''))),
-    ]).pipe(
-      map(([token, url, refresh, key, timeGenerated, uploadUrl]) => ({
+    return session$(force).pipe(
+      map(({ token, url, uploadUrl }) => ({
         token,
         url,
-        refresh,
-        key,
-        timeGenerated,
-        // A `--ci` login has no API key: its token is long-lived and is
-        // never refreshed (refreshing it broke every command 30 minutes
-        // after the login - a cloud workspace stays signed in for weeks).
-        expired: !!key && (force || (Date.now() - timeGenerated) / 1000 > 1800),
         uploadUrl: resolveUploadUrl(uploadUrl, url),
       })),
-      switchMap((config) =>
-        config.expired
-          ? this.refreshToken(config.key, config.refresh).pipe(
-              map(({ id_token }) => ({ ...config, token: id_token })),
-            )
-          : of(config),
-      ),
-    );
-  }
-
-  private static refreshToken(key: string, refresh_token: string) {
-    return from(
-      fetch(`https://securetoken.googleapis.com/v1/token?key=${key}`, {
-        method: 'POST',
-        body: JSON.stringify({
-          refresh_token,
-          grant_type: 'refresh_token',
-        }),
-      }),
-    ).pipe(
-      switchMap(
-        (res) =>
-          res.json() as Promise<{
-            access_token: string;
-            expires_in: string;
-            token_type: 'Baerer';
-            refresh_token: string;
-            id_token: string;
-            user_id: string;
-          }>,
-      ),
-      switchMap((cfg) =>
-        combineLatest([
-          writeFileAsObservable(tokenDirectory, cfg.id_token),
-          writeFileAsObservable(refreshTokenDirectory, cfg.refresh_token),
-          writeFileAsObservable(generationTimeDirectory, Date.now().toString()),
-        ]).pipe(map(() => cfg)),
-      ),
     );
   }
 
@@ -2194,22 +2129,6 @@ export class GraphqlClienAPI {
       `,
       variables: { projectId, description, current },
     }).pipe(map((res) => res.generateWorkflowDraft));
-  }
-
-  public static signIn(customToken: string) {
-    return from(firebase.auth().signInWithCustomToken(customToken)).pipe(
-      switchMap(({ user }) =>
-        combineLatest([user.getIdToken(), of(user.refreshToken)]).pipe(
-          map(([token, refresh]) => ({ user, token, refresh })),
-        ),
-      ),
-    );
-  }
-
-  public static init(apiKey: string) {
-    firebase.initializeApp({
-      apiKey,
-    });
   }
 }
 

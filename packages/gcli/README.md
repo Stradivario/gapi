@@ -79,20 +79,25 @@ A token can also be limited to some lambdas (lambda, schedule and queue-trigger 
 
 ## Authentication
 
-Before interacting with the platform, you must authenticate. You can log in using an API key or a personal access token.
+Before interacting with the platform, you must authenticate. A person logs in through the browser, CI with an API key.
 
 ```bash
 # Through the browser: prints a link + code, opens the browser and waits
 gcli login
 gcli login --no-browser        # headless: only print the link, open it on any device
 
-# Login with specific credentials (the command from Profile -> CLI Settings)
-gcli login --token 'YOUR_GRAPHQL_TOKEN' --key 'YOUR_API_KEY' --url 'API_URL'
+# With the one-time code from Profile -> CLI (works once, for five minutes)
+gcli login --token 'lfgo_...'
+
+# CI/CD: an API key of the project
+gcli login --ci --token 'lfk_...'
 ```
 
 The browser login is approved on lambforge.com: when you are not signed in,
-the sign-in dialog opens and the terminal continues as soon as you are. The
-token is created on the server and handed to this terminal once.
+the sign-in page opens and the terminal continues as soon as you are. The
+sign-in is kept in `~/.graphql-server/session.json`, readable by you alone, and
+renews itself. It ends after 30 unused days, when you end it in Profile ->
+Active sessions, or with a new password: then run `gcli login` again.
 `gcli mcp:start` without a login serves a single `LambforgeLogin` tool that
 gives your AI agent the link to show you.
 

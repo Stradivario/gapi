@@ -172,10 +172,11 @@ Log in. Without --token: prints a link, opens your browser and waits for you to 
 
 Options:
   --no-browser            Only print the login link, do not open a browser
-  -k, --key <key>         Specify api key
   -uu, --uploadUrl <key>  Specify upload server
-  -ci, --ci               Initialize directories for CI/CD purposes
-  -t, --token <token>     Specify custom token generated from the website
+  -ci, --ci               For CI/CD: --token is an API key (lfk_...)
+  -t, --token <token>     The one-time code from Profile -> CLI, or with --ci
+                          an API key
+  --issuer <url>          Who signs in for your own copy of Lambforge
   -u, --url <url>         Specify api url
   -h, --help              display help for command
 i  

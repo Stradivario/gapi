@@ -16,7 +16,7 @@ side in `reactive-solutions/`; each has its own `AGENTS.md`.
 | Repo | Role |
 |---|---|
 | `gql-fission` | Frontend SPA (Lit + @rxdi/@rhtml, Parcel, Apollo) - talks only to the gateway (+ `/subscriptions` WS) |
-| `graphql-server-federated` | Apollo federation gateway (dev :9004): verifies Firebase/CI tokens, forwards the user as a `user` header, composes subgraphs at startup |
+| `graphql-server-federated` | Apollo federation gateway (dev :9004): verifies sign-in tokens and API keys, forwards the user as a `user` header, composes subgraphs at startup |
 | `graphql-server` | Main subgraph: users, teams, projects, billing, AI chat & agents, MCP server, local AI runners; hosts `/subscriptions` (dev :9000, RabbitMQ pub/sub) |
 | `graphql-server-lambdas` | Lambdas/Fission, environments, secrets/configs, RabbitMQ, plugins, private clusters (multi-cluster), Atlas connector |
 | `graphql-server-functions` | Monorepo of Fission lambdas: cluster-provisioner, billing/cost scrapers, invoices, code-runner, gateway-federation, mcp, ... |
@@ -55,8 +55,9 @@ fragment in every repo the change touches.
   lazy `import('./<verb>')` action; register the area in
   `src/commands/index.ts`.
 - API: `GraphqlClienAPI.query` (`src/services/gql-client.ts`) talks to the
-  gateway as the `gcli login` user (token refreshed after 30 min). Login
-  state: `~/.graphql-server/` (paths in `src/types.ts`).
+  gateway as the `gcli login` user (the sign-in and
+  its renewal: `src/services/session.ts`). Login state: `~/.graphql-server/`
+  (paths in `src/types.ts`).
 - `release/index.js` is COMMITTED and rewritten by every `npm run build` -
   restore it (`git checkout -- release/index.js`) unless you are releasing.
 - `README-CLI.md` = `node release/index.js --all-help` output.
@@ -134,7 +135,10 @@ to debug" live.
 
 ## Pitfalls
 
-- `gcli login` overwrites `~/.graphql-server/url`: logging into a dev
+- A test that writes the login state must mock `os.homedir()` (as
+  `test/session.spec.ts` does): setting `HOME` inside jest changes nothing, and
+  the test then deletes the real `gcli login` of whoever runs it (2026-12-22).
+- `gcli login` overwrites `~/.graphql-server/session.json`: logging into a dev
   gateway points every later command (and `runner:start`) at dev.
 - Jest needs the `moduleNameMapper` in `jest.config.js` for the `~/` alias -
   without it any spec importing command code fails to resolve.

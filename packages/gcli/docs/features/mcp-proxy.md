@@ -10,20 +10,20 @@ forwards every request to the platform's MCP endpoint
 
 ## Auth
 
-The login token is a Firebase ID token (1 h). Every forwarded request reads
-it through `GraphqlClienAPI.getConfig()`, which refreshes it after 30 min
+The login token lives 15 minutes. Every forwarded request reads it through
+`GraphqlClienAPI.getConfig()`, which renews it in time
 (`currentToken()`, one shared refresh for concurrent requests). An HTTP
 401/403 forces a refresh and one retry.
 
 Until 2026-11-02 the token was fixed at startup: after an hour every tool
 call failed with `401: Unauthorized`. The upstream answers HTTP 200 with the
 subgraph's 401 inside the tool result, so the 401 retry never fired - the
-gateway logs `auth/id-token-expired`.
+gateway logs `invalid-token`.
 
 ## How to debug
 
 - All tools 401 at once: the gateway's `[GATEWAY][ERROR]` log names the
-  reason (`auth/id-token-expired` = token). `gcli project:list` refreshes
+  reason (`invalid-token` = token). `gcli project:list` refreshes
   the stored token; a proxy older than this fix needs a reconnect (`/mcp`).
 - Tools missing from the list: the proxy forwards whatever the deployed
   `mcp` lambda serves - compare with
