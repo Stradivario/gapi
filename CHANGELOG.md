@@ -1,4 +1,4 @@
-# [1.9.0](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.0) (2026-12-22)
+## [1.9.1](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.1) (2026-12-27)
 
 
 ### Bug Fixes
@@ -170,6 +170,7 @@
 * **gcli:** agent key scope usage:read (agent:key:create --scope, agent:key:update --add-scope) for lf.usage.get() ([50c3551](https://github.com/Stradivario/gapi/commit/50c35513834ce7772cb4387eb17f2f42aab75a31))
 * **gcli:** agent usage, budgets, webhooks, instruction versions, experiments and agent:init (plan 67) ([d924822](https://github.com/Stradivario/gapi/commit/d924822e864f107b2bf22b3be8c41c8e59910c11))
 * **gcli:** agent:* - project agents, publishing (embedding) and agent keys ([fbbc683](https://github.com/Stradivario/gapi/commit/fbbc6836c5729880045f4e233adcad7282b10a1d))
+* **gcli:** agent:create / agent:update --kind audio --language ([7a346dc](https://github.com/Stradivario/gapi/commit/7a346dc9e0a7ce161815911ebac1c8b6e2b95221))
 * **gcli:** agent:init creates a project API key and writes @lambforge/sdk routes (plan 68) ([f7acc2f](https://github.com/Stradivario/gapi/commit/f7acc2fa86cf599bcb074cf15adebac469358298))
 * **gcli:** agent:key:update --add-agent / --remove-agent / --agent / --all-agents (same key) ([3670003](https://github.com/Stradivario/gapi/commit/3670003d21f28f943122e4b22713c35869cc0677))
 * **gcli:** agent:key:update (change a key's scopes, same key); create accepts skills/knowledge/embeddings scopes ([68b32dc](https://github.com/Stradivario/gapi/commit/68b32dc4783eb045dda74c55bca408da50f7e871))

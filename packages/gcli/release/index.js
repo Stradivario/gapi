@@ -30893,7 +30893,7 @@ var init_agents_api = __esm({
   "src/services/agents-api.ts"() {
     import_operators5 = __toESM(require_operators());
     init_gql_client();
-    AGENT = `id name type description instructions tools isActive modelName mcpLambdaId mcpLambdaName
+    AGENT = `id name type kind language description instructions tools isActive modelName mcpLambdaId mcpLambdaName
   embed { published identity allowedOrigins welcome publishedAt }`;
     SKILL = "id name title description instructions examples projectDefault knowledge version usedBy updatedAt";
     COLLECTION = "id name title description builtIn items usedByAgents usedBySkills updatedAt";
@@ -31200,6 +31200,7 @@ var init_shared = __esm({
     agentRow = (a) => ({
       name: a.name,
       type: a.type,
+      kind: a.kind ?? "chat",
       id: a.id,
       mcp: a.mcpLambdaName,
       tools: (a.tools ?? []).length,
@@ -31272,7 +31273,7 @@ __export(agents_exports, {
   remove: () => remove,
   update: () => update
 });
-var import_rxjs7, import_operators7, print, list, create, fallbackModel, update, remove, publish;
+var import_rxjs7, import_operators7, orNull, AUDIO_MODEL, print, list, create, update, remove, publish;
 var init_agents = __esm({
   "src/commands/agent/agents.ts"() {
     import_rxjs7 = __toESM(require_cjs());
@@ -31281,6 +31282,8 @@ var init_agents = __esm({
     init_agents_api();
     init_ui();
     init_shared();
+    orNull = (v) => v === void 0 ? void 0 : /^(none|off|-)$/i.test(v.trim()) ? null : v;
+    AUDIO_MODEL = "audio/openai/whisper-large-v3";
     print = (json2, value, line2) => json2 ? ui.print(JSON.stringify(value, null, 2)) : line2();
     list = (cmd) => (0, import_rxjs7.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
@@ -31298,9 +31301,10 @@ var init_agents = __esm({
       projectIdForChange(cmd.project).pipe(
         (0, import_operators7.switchMap)(
           (projectId) => withInputs(projectId, cmd, ({ instructions, mcpLambdaId }) => {
-            if (!cmd.name || !cmd.type || instructions === void 0) {
+            const audio = cmd.kind === "audio";
+            if (!cmd.name || !cmd.type || instructions === void 0 && !audio) {
               throw new Error(
-                "agent:create needs --name, --type and --instructions (or --instructions-file)"
+                "agent:create needs --name, --type and --instructions (or --instructions-file); --kind audio needs no instructions"
               );
             }
             return AgentsApi.create(
@@ -31308,10 +31312,12 @@ var init_agents = __esm({
               defined({
                 name: cmd.name,
                 type: cmd.type,
-                instructions,
+                kind: cmd.kind,
+                language: orNull(cmd.language),
+                instructions: instructions ?? "",
                 description: cmd.description,
                 tools: cmd.tools,
-                modelName: cmd.model,
+                modelName: cmd.model ?? (audio ? AUDIO_MODEL : void 0),
                 mcpLambdaId,
                 isActive: cmd.active
               })
@@ -31327,7 +31333,6 @@ var init_agents = __esm({
         )
       )
     );
-    fallbackModel = (v) => v === void 0 ? void 0 : /^(none|off|-)$/i.test(v.trim()) ? null : v;
     update = (ref, cmd) => (0, import_rxjs7.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
         (0, import_operators7.switchMap)(
@@ -31337,11 +31342,13 @@ var init_agents = __esm({
                 const payload = defined({
                   name: cmd.name,
                   type: cmd.type,
+                  kind: cmd.kind,
+                  language: orNull(cmd.language),
                   instructions,
                   description: cmd.description,
                   tools: cmd.tools,
                   modelName: cmd.model,
-                  fallbackModelName: fallbackModel(cmd.fallbackModel),
+                  fallbackModelName: orNull(cmd.fallbackModel),
                   mcpLambdaId,
                   isActive: cmd.active
                 });
@@ -321905,7 +321912,13 @@ init_src();
 init_helpers();
 init_shared();
 function registerAgentCommands(program2) {
-  const agentFlags = (c) => c.option("-p, --project <project>").option("--name <name>").option("--type <type>", "slug, unique in the project (SUPPORT)").option("--description <text>").option("--instructions <text>").option("--instructions-file <path>", "read the instructions from a file").option(
+  const agentFlags = (c) => c.option("-p, --project <project>").option("--name <name>").option("--type <type>", "slug, unique in the project (SUPPORT)").option(
+    "--kind <kind>",
+    "chat (default) or audio: it turns the sound files sent to it into text"
+  ).option(
+    "--language <code>",
+    "audio: the language of the sound, two letters (none = found by the model)"
+  ).option("--description <text>").option("--instructions <text>").option("--instructions-file <path>", "read the instructions from a file").option(
     "--tools <names>",
     "tools visitors may use (repeat or comma-separate)",
     collect
@@ -323052,7 +323065,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.9.0" : "development";
+var version2 = true ? "1.9.1" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
