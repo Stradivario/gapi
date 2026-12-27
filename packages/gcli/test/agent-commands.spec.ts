@@ -1,6 +1,6 @@
 import { of } from 'rxjs';
 
-import { publish, update } from '../src/commands/agent/agents';
+import { create, publish, update } from '../src/commands/agent/agents';
 import { createKey } from '../src/commands/agent/keys';
 import { collect, findAgent$ } from '../src/commands/agent/shared';
 import { GraphqlClienAPI } from '../src/services/gql-client';
@@ -34,6 +34,8 @@ describe('gcli agent:* (plan 51)', () => {
           },
         });
       }
+      if (query.includes('createProjectAgent'))
+        return of({ createProjectAgent: agents[0] });
       if (query.includes('updateProjectAgent'))
         return of({ updateProjectAgent: agents[0] });
       if (query.includes('createAgentKey')) {
@@ -79,6 +81,27 @@ describe('gcli agent:* (plan 51)', () => {
     await expect(update('Support', { project: PROJECT })).rejects.toThrow(
       /Nothing to change/,
     );
+  });
+
+  it('create --kind audio needs no instructions and picks the audio model', async () => {
+    const audio = { project: PROJECT, name: 'Listener', type: 'LISTENER' };
+    await create({ ...audio, kind: 'audio', language: 'bg' });
+    expect(calls[calls.length - 1].variables).toEqual({
+      projectId: PROJECT,
+      payload: {
+        name: 'Listener',
+        type: 'LISTENER',
+        kind: 'audio',
+        language: 'bg',
+        instructions: '',
+        modelName: 'audio/openai/whisper-large-v3',
+      },
+    });
+    await expect(create(audio)).rejects.toThrow(/--instructions/);
+    await update('Support', { project: PROJECT, language: 'none' });
+    expect(calls[calls.length - 1].variables).toMatchObject({
+      payload: { language: null },
+    });
   });
 
   it('publish: origins and identity; a publish without sites warns', async () => {

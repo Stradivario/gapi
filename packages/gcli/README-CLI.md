@@ -1751,6 +1751,10 @@ Options:
   -p, --project <project>
   --name <name>
   --type <type>               slug, unique in the project (SUPPORT)
+  --kind <kind>               chat (default) or audio: it turns the sound files
+                              sent to it into text
+  --language <code>           audio: the language of the sound, two letters
+                              (none = found by the model)
   --description <text>
   --instructions <text>
   --instructions-file <path>  read the instructions from a file
@@ -1772,6 +1776,10 @@ Options:
   -p, --project <project>
   --name <name>
   --type <type>               slug, unique in the project (SUPPORT)
+  --kind <kind>               chat (default) or audio: it turns the sound files
+                              sent to it into text
+  --language <code>           audio: the language of the sound, two letters
+                              (none = found by the model)
   --description <text>
   --instructions <text>
   --instructions-file <path>  read the instructions from a file

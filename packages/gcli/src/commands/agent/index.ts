@@ -11,6 +11,14 @@ export function registerAgentCommands(program: Command) {
       .option('-p, --project <project>')
       .option('--name <name>')
       .option('--type <type>', 'slug, unique in the project (SUPPORT)')
+      .option(
+        '--kind <kind>',
+        'chat (default) or audio: it turns the sound files sent to it into text',
+      )
+      .option(
+        '--language <code>',
+        'audio: the language of the sound, two letters (none = found by the model)',
+      )
       .option('--description <text>')
       .option('--instructions <text>')
       .option('--instructions-file <path>', 'read the instructions from a file')

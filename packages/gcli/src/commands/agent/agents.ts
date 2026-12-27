@@ -11,6 +11,9 @@ interface AgentFlags {
   project?: string;
   name?: string;
   type?: string;
+  /** audio = it turns sound into text (graphql-server audio-agents) */
+  kind?: string;
+  language?: string;
   description?: string;
   instructions?: string;
   instructionsFile?: string;
@@ -20,6 +23,13 @@ interface AgentFlags {
   active?: boolean;
   json?: boolean;
 }
+
+/** `--fallback-model none`, `--language none` clear it. */
+const orNull = (v?: string) =>
+  v === undefined ? undefined : /^(none|off|-)$/i.test(v.trim()) ? null : v;
+
+/** What an audio agent hears with when no --model is given. */
+const AUDIO_MODEL = 'audio/openai/whisper-large-v3';
 
 const print = (json: boolean | undefined, value: unknown, line: () => void) =>
   json ? ui.print(JSON.stringify(value, null, 2)) : line();
@@ -43,9 +53,14 @@ export const create = (cmd: AgentFlags) =>
     projectIdForChange(cmd.project).pipe(
       switchMap((projectId) =>
         withInputs(projectId, cmd, ({ instructions, mcpLambdaId }) => {
-          if (!cmd.name || !cmd.type || instructions === undefined) {
+          const audio = cmd.kind === 'audio';
+          if (
+            !cmd.name ||
+            !cmd.type ||
+            (instructions === undefined && !audio)
+          ) {
             throw new Error(
-              'agent:create needs --name, --type and --instructions (or --instructions-file)',
+              'agent:create needs --name, --type and --instructions (or --instructions-file); --kind audio needs no instructions',
             );
           }
           return AgentsApi.create(
@@ -53,10 +68,12 @@ export const create = (cmd: AgentFlags) =>
             defined({
               name: cmd.name,
               type: cmd.type,
-              instructions,
+              kind: cmd.kind,
+              language: orNull(cmd.language),
+              instructions: instructions ?? '',
               description: cmd.description,
               tools: cmd.tools,
-              modelName: cmd.model,
+              modelName: cmd.model ?? (audio ? AUDIO_MODEL : undefined),
               mcpLambdaId,
               isActive: cmd.active,
             }),
@@ -70,10 +87,6 @@ export const create = (cmd: AgentFlags) =>
       ),
     ),
   );
-
-/** `--fallback-model none` clears it. */
-const fallbackModel = (v?: string) =>
-  v === undefined ? undefined : /^(none|off|-)$/i.test(v.trim()) ? null : v;
 
 export const update = (
   ref: string,
@@ -95,11 +108,13 @@ export const update = (
               const payload = defined({
                 name: cmd.name,
                 type: cmd.type,
+                kind: cmd.kind,
+                language: orNull(cmd.language),
                 instructions,
                 description: cmd.description,
                 tools: cmd.tools,
                 modelName: cmd.model,
-                fallbackModelName: fallbackModel(cmd.fallbackModel),
+                fallbackModelName: orNull(cmd.fallbackModel),
                 mcpLambdaId,
                 isActive: cmd.active,
               });

@@ -8,6 +8,9 @@ export interface ProjectAgentRow {
   id: string;
   name: string;
   type: string;
+  /** chat, or audio = it turns sound into text */
+  kind?: string | null;
+  language?: string | null;
   description?: string | null;
   instructions?: string | null;
   tools?: string[] | null;
@@ -268,7 +271,7 @@ export interface ProjectAgentWithVersionRow extends ProjectAgentRow {
   } | null;
 }
 
-const AGENT = `id name type description instructions tools isActive modelName mcpLambdaId mcpLambdaName
+const AGENT = `id name type kind language description instructions tools isActive modelName mcpLambdaId mcpLambdaName
   embed { published identity allowedOrigins welcome publishedAt }`;
 const SKILL =
   'id name title description instructions examples projectDefault knowledge version usedBy updatedAt';

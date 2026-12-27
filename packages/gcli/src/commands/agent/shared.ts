@@ -88,6 +88,7 @@ export const agentIdOf = (
 export const agentRow = (a: ProjectAgentRow) => ({
   name: a.name,
   type: a.type,
+  kind: a.kind ?? 'chat',
   id: a.id,
   mcp: a.mcpLambdaName,
   tools: (a.tools ?? []).length,

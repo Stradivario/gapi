@@ -8,7 +8,7 @@ rules apply: project managers, MFA where the dashboard asks for it.
 | Command | What |
 |---|---|
 | `agent:list [-p] [--json]` | agents with MCP server, tool count, model, published + identity, sites |
-| `agent:create --name --type --instructions \| --instructions-file [--tools a,b] [--mcp <lambda>] [--model] [--description] [--no-active]` | `createProjectAgent`; `--mcp` = an MCP-server lambda by name or id |
+| `agent:create --name --type --instructions \| --instructions-file [--tools a,b] [--mcp <lambda>] [--model] [--description] [--no-active]` | `createProjectAgent`; `--kind audio [--language bg]` = an agent that turns sound into text (graphql-server `docs/features/audio-agents.md`): no instructions, tools or MCP server, `--model` defaults to `audio/openai/whisper-large-v3`, `--language none` = found by the model; `--mcp` = an MCP-server lambda by name or id |
 | `agent:update <agent> [same flags] [--fallback-model m\|none] [--live-answer\|--no-live-answer] [--session-model m]...` | only the flags given (`<agent>` = name, type in any case, or id). Plan 67 B: `--fallback-model` -> `updateProjectAgent` `fallbackModelName`; `--live-answer` / `--session-model` (REPLACES the list, `none` = empty) -> `updateAgentEmbed` `liveAnswer` / `sessionModels` |
 | `agent:delete <agent>` | |
 | `agent:publish <agent> [--origin url]... [--identity auto\|signed\|forward] [--welcome] [--suggestion]... [--show-tool-details] [--max-messages n] [--max-message-length n] [--retention-days n]` | `updateAgentEmbed(published: true)`; warns when no site is allowed yet (browsers are refused). Only an explicit `false` (agent:unpublish) unpublishes: commander passes the Command as a third argument, which used to be sent in the request ("Converting circular structure to JSON") |
