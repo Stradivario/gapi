@@ -6,9 +6,9 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import prettierConfig from 'eslint-config-prettier';
 
 export default defineConfig([
-  globalIgnores(['dist/*', './bash']),
+  globalIgnores(['dist/*', './bash', 'coverage']),
   {
-    files: ['./src/**/*.ts', './src/**/*.tsx'],
+    files: ['./src/**/*.ts', './src/**/*.tsx', './test/**/*.ts'],
     languageOptions: {
       parser: tsParser,
       ecmaVersion: 2018,

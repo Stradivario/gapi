@@ -1,18 +1,21 @@
 import { LZWService } from '@rxdi/compressor';
 import { Container, Service } from '@rxdi/core';
-import { exists, readFile, unlink, writeFile } from 'fs';
+import { execFile } from 'child_process';
+import { exists, writeFile } from 'fs';
 import { DocumentNode, print } from 'graphql';
 import fetch from 'node-fetch';
+import { basename, join } from 'path';
 import { from } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 import { promisify } from 'util';
 
-import { isWindows } from '../core/helpers';
 import { mkdirp } from '../core/helpers/mkdirp';
 import { ArgsService } from '../core/services/args.service';
 import { ConfigService } from '../core/services/config.service';
-import { ExecService } from '../core/services/exec.service';
-import { GAPI_DAEMON_CACHE_FOLDER } from '../daemon-server/daemon.config';
+import { collectDocuments } from './collect-documents';
+
+/** The generator of the interfaces: `bash/` beside `dist/` (and `src/`). */
+const GQL2TS = join(__dirname, '..', '..', 'bash', 'gql2ts', 'index.js');
 
 @Service()
 export class SchemaTask {
@@ -21,10 +24,7 @@ export class SchemaTask {
   private headers: string;
   /** NonNull output fields stay required in the generated interfaces. */
   private strictNullability = false;
-  private node_modules: string;
-  private bashFolder: string;
   private pattern: string;
-  private execService: ExecService = Container.get(ExecService);
   private argsService: ArgsService = Container.get(ArgsService);
   private configService: ConfigService = Container.get(ConfigService);
 
@@ -35,10 +35,9 @@ export class SchemaTask {
   ) {
     const originalConsole = console.log.bind(console);
     console.log = function () {
-      const cwd = process.cwd().split('/');
       return originalConsole.apply(console, [
         '\x1b[36m%s\x1b[0m',
-        `${cwd[cwd.length - 1]} =>`,
+        `${basename(process.cwd())} =>`,
 
         ...arguments,
       ]);
@@ -50,8 +49,6 @@ export class SchemaTask {
       introspectionEndpoint ||
       this.configService.config.config.schema.introspectionEndpoint;
     this.pattern = pattern || this.configService.config.config.schema.pattern;
-    this.node_modules = __dirname.replace('dist/tasks', 'node_modules');
-    this.bashFolder = __dirname.replace('dist/tasks', 'bash');
     this.headers = this.configService.config.config.schema.headers;
     this.strictNullability =
       !!this.configService.config.config.schema.strictNullability ||
@@ -78,7 +75,6 @@ export class SchemaTask {
     if (!(await promisify(exists)(this.folder))) {
       await promisify(mkdirp as never)(this.folder);
     }
-    await promisify(mkdirp as never)(GAPI_DAEMON_CACHE_FOLDER);
   }
 
   private async collectFragments() {
@@ -147,34 +143,21 @@ export const introspectionQueryResultData = ${JSON.stringify(
   }
   public async collectQueries() {
     console.log('[CollectQueries]: queries collection started');
-    const randomString = Math.random().toString(36).substring(2);
-    console.log(
-      `[CollectQueries]: generating temporary documents file ${GAPI_DAEMON_CACHE_FOLDER}/${randomString}.json`,
+    const collected = JSON.stringify(
+      await collectDocuments(
+        process.cwd(),
+        this.pattern || '**/*.{graphql,gql}',
+      ).toPromise(),
     );
-    await this.execService.call(
-      `node ${this.modulePath(
-        'graphql-document-collector/bin/graphql-document-collector',
-      )} '${
-        this.pattern ? this.pattern : '**/*.{graphql,gql}'
-      }' > ${GAPI_DAEMON_CACHE_FOLDER}/${randomString}.json`,
-    );
-    console.log(
-      `[CollectQueries]: reading temporary documents file ${GAPI_DAEMON_CACHE_FOLDER}/${randomString}.json`,
-    );
-    const readDocumentsTemp = await promisify(readFile)(
-      `${GAPI_DAEMON_CACHE_FOLDER}/${randomString}.json`,
-      'utf-8',
-    );
-    await promisify(unlink)(`${GAPI_DAEMON_CACHE_FOLDER}/${randomString}.json`);
     if (this.argsService.args.includes('--collect-types')) {
       console.log(`[CollectQueries]: generating types`);
-      await this.generateTypes(readDocumentsTemp);
+      await this.generateTypes(collected);
     }
     const parsedDocuments = this.argsService.args.includes(
       '--documents-as-text',
     )
-      ? documentsAsText(readDocumentsTemp)
-      : `/* tslint:disable */\n/* eslint-disable prettier/prettier */ \nexport const DOCUMENTS = ${readDocumentsTemp};`;
+      ? documentsAsText(collected)
+      : `/* tslint:disable */\n/* eslint-disable prettier/prettier */ \nexport const DOCUMENTS = ${collected};`;
     console.log(
       `[CollectQueries]: writing file to disc ${this.folder}/documents.ts`,
     );
@@ -187,7 +170,7 @@ export const introspectionQueryResultData = ${JSON.stringify(
       await promisify(writeFile)(
         `${this.folder}/documents.compressed.ts`,
         'export const DocumentsCompressed = `' +
-          LZWService.compress(JSON.parse(readDocumentsTemp)) +
+          LZWService.compress(JSON.parse(collected)) +
           '`',
         'utf8',
       );
@@ -197,46 +180,53 @@ export const introspectionQueryResultData = ${JSON.stringify(
   }
 
   /**
-   * A dependency's file wherever npm put it: nested under the CLI (global
-   * install) or hoisted into the project's node_modules (local install -
-   * the nested path used to fail with "Cannot find module").
+   * Runs a script of this package or of a dependency with the same node, with
+   * no shell between: quotes, `set` / `export` and paths with spaces differ
+   * from system to system.
    */
-  private modulePath(file: string): string {
-    try {
-      return require.resolve(file);
-    } catch {
-      return `${this.node_modules}/${file}`;
-    }
+  private runScript(script: string, args: string[]) {
+    return new Promise<void>((done, fail) => {
+      execFile(
+        process.execPath,
+        [script, ...args],
+        {
+          env: { ...process.env, NODE_TLS_REJECT_UNAUTHORIZED: '0' },
+          maxBuffer: Infinity,
+        },
+        (error, stdout, stderr) => {
+          process.stdout.write(stdout);
+          // never `error` itself: its message carries the headers (a token)
+          if (error) fail(stderr || new Error(`${basename(script)} failed`));
+          else done();
+        },
+      );
+    });
   }
 
   public async generateSchema() {
     console.log(`[GenerateSchema]: Trying to hit ${this.endpoint} ...`);
-    await this.execService.call(
-      `${
-        isWindows() ? 'set' : 'export'
-      } NODE_TLS_REJECT_UNAUTHORIZED=0 && node ${this.modulePath(
-        'apollo-codegen/lib/cli.js',
-      )} introspect-schema ${this.endpoint} ${
-        this.headers ? `--header "${this.headers}"` : ''
-      } --output ${this.folder}/schema.json`,
-    );
+    // resolved by node: npm nests it under the CLI or hoists it
+    await this.runScript(require.resolve('apollo-codegen/lib/cli.js'), [
+      'introspect-schema',
+      this.endpoint,
+      ...(this.headers ? ['--header', this.headers] : []),
+      '--output',
+      `${this.folder}/schema.json`,
+    ]);
     console.log(`[GenerateSchema]: Endpoint ${this.endpoint} hit!`);
-    await this.execService.call(
-      `${
-        isWindows() ? 'set' : 'export'
-      } NODE_TLS_REJECT_UNAUTHORIZED=0 && node  ${
-        this.bashFolder
-      }/gql2ts/index.js ${this.folder}/schema.json -o ${this.folder}/index.ts${
-        this.strictNullability ? ' --strict-nullability' : ''
-      }`,
-    );
+    await this.runScript(GQL2TS, [
+      `${this.folder}/schema.json`,
+      '-o',
+      `${this.folder}/index.ts`,
+      ...(this.strictNullability ? ['--strict-nullability'] : []),
+    ]);
     console.log(
       `[GenerateSchema]: Typescript interfaces generated inside folder: ${this.folder}/index.d.ts`,
     );
   }
 
-  public async generateTypes(readDocumentsTemp) {
-    const savedDocuments = Object.keys(JSON.parse(readDocumentsTemp))
+  public async generateTypes(collected) {
+    const savedDocuments = Object.keys(JSON.parse(collected))
       .map((key) => {
         const n = key.lastIndexOf('/');
         const result = key.substring(n + 1);
