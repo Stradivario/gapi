@@ -1,4 +1,4 @@
-## [1.9.1](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.1) (2026-12-27)
+## [1.9.2](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.2) (2026-12-28)
 
 
 ### Bug Fixes
@@ -56,6 +56,7 @@
 * **gcli:** authorization token passed also to upload lambda logic ([26e5126](https://github.com/Stradivario/gapi/commit/26e512698fd471fb73ecf302e857631609eecc8e))
 * **gcli:** browser login uses Node's built-in fetch - node-fetch v3 is ESM-only and broke the jest run in CI ([17049f0](https://github.com/Stradivario/gapi/commit/17049f0eb3340abd59a52642b21c9108853b56dc))
 * **gcli:** browser terminal PTY starts at the browser's size (stty) - no 80-column wrap ([2c95540](https://github.com/Stradivario/gapi/commit/2c9554091e48782e1fab0a6863a159057cad479d))
+* **gcli:** build keeps constructor types whatever quotes a file has; own decorators plugin instead of @anatine/esbuild-decorators ([6bad686](https://github.com/Stradivario/gapi/commit/6bad6867a69317318507cce6237eb88d3eaf5035))
 * **gcli:** build reads lambforge.yaml, environment flags as numbers, plan-safe scale defaults ([1fd8120](https://github.com/Stradivario/gapi/commit/1fd8120678a9ce13b4539d62d488529aac69dc24))
 * **gcli:** builded again the package with namespace import from all ([f655951](https://github.com/Stradivario/gapi/commit/f6559518341065cef27d9404d8941480ff704ee0))
 * **gcli:** commit build/isolated.ts - the root .gitignore 'build' rule hid it, CI could not find the module ([d291ab0](https://github.com/Stradivario/gapi/commit/d291ab049dd690a66d0086449bbe31fd587d755e))
