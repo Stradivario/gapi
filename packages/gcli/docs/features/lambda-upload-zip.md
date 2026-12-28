@@ -14,6 +14,11 @@ has `uploadAsZip: true` (`src/commands/lambda/package.ts`, globs in
   `.gignore` pattern still removes it. Since 1.8.284 - before that it was
   silently skipped and a site had to ship `well-known/` and rename it in
   `build.sh` (graphql-server-functions `packages/lambforge-app`, 2026-11-25).
+- **Scripts are executable** (0755): every `*.sh` and the spec's `script`,
+  whatever their mode on the disk, because the platform runs `./build.sh`
+  and Windows has no execute bit (`Permission denied` in the build until
+  1.9.2). Other files keep their mode. A `script` that is not there stops
+  the command before the upload.
 
 **Test:** `npx jest test/archive-globs.spec.ts`.
 **Debug:** the zip is written to `.gcache/<name>.zip` before the upload -

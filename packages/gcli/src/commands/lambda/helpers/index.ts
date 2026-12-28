@@ -324,7 +324,7 @@ const reportBuildProblems = (lambdaId: string, scope: string) =>
 
 /** Waits for the build + rollout (spinner with the build status), reports
     a failure with the log tail and stops the command with exit code 1. */
-const followDeploy = (
+export const followDeploy = (
   lambda: SavedLambda,
   type: 'createLambda' | 'updateLambda',
   scope: string,
@@ -359,6 +359,10 @@ const followDeploy = (
         tap((b) => {
           if (b?.logsTail) ui.print(ui.dim(b.logsTail.replace(/^/gm, '   │ ')));
           ui.print(`\n   Full build log: ${ui.bold(logsHint)}`);
+          if (type === 'createLambda')
+            ui.print(
+              `   ${lambda.name} is created already: fix the build, then run ${ui.bold('gcli lambda:update')}`,
+            );
         }),
         switchMap(() =>
           throwError(
@@ -383,7 +387,7 @@ const followDeploy = (
     (no project in any lambforge.yaml, no --project) needs a yes - that is how
     Legends' engine and backend were created in another project on
     2026-12-10 (feature project-guard). Not on a terminal: --yes. */
-const confirmCreateOnDefault = (
+export const confirmCreateOnDefault = (
   cmd: CreateOrUpdateLambdaArguments,
   type: 'createLambda' | 'updateLambda',
   project: { id: string; name?: string; source: ProjectSource },
@@ -393,6 +397,7 @@ const confirmCreateOnDefault = (
     : ui
         .confirm(
           `Create a NEW lambda in project ${project.name ?? project.id} (from gcli project:use)?`,
+          'pin the project in the root lambforge.yaml (`project: { id, name }`), or pass --yes to go ahead',
         )
         .pipe(
           switchMap((yes) =>

@@ -1,7 +1,7 @@
 import 'jest';
 
 import * as archiver from 'archiver';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 
@@ -17,22 +17,26 @@ describe('[lambda] upload zip contents', () => {
       writeFileSync(join(dir, p), p);
     });
 
-  const zipped = (ignore: string[] = []) =>
-    new Promise<string[]>((resolve, reject) => {
-      const names: string[] = [];
+  /** The files of the zip and their modes there. */
+  const modes = (ignore: string[] = [], script?: string) =>
+    new Promise<Record<string, number>>((resolve, reject) => {
+      const found: Record<string, number> = {};
       const archive = archiver('zip');
-      archive.on('entry', (e) => names.push(e.name));
+      archive.on('entry', (e) => {
+        // folders are entries too; compare the files
+        if (!e.name.endsWith('/')) found[e.name] = (e.mode ?? 0) & 0o777;
+      });
       archive.on('error', reject);
       archive.on('data', () => undefined);
-      // folders are entries too; compare the files
-      archive.on('end', () =>
-        resolve(names.filter((n) => !n.endsWith('/')).sort()),
-      );
-      archiveGlobs(ignore, dir).forEach(({ pattern, options }) =>
-        archive.glob(pattern, options),
+      archive.on('end', () => resolve(found));
+      archiveGlobs(ignore, { cwd: dir, script }).forEach(
+        ({ pattern, options, data }) => archive.glob(pattern, options, data),
       );
       archive.finalize();
     });
+
+  const zipped = (ignore?: string[]) =>
+    modes(ignore).then((found) => Object.keys(found).sort());
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'gcli-zip-'));
@@ -68,5 +72,27 @@ describe('[lambda] upload zip contents', () => {
   it('.gignore still excludes a .well-known folder', async () => {
     const names = await zipped(['node_modules/**', 'site/**']);
     expect(names).toEqual(['.well-known/assetlinks.json', 'index.html']);
+  });
+
+  /* Windows has no execute bit: 0644 on the disk is what gcli sees there. */
+  it('scripts are executable in the zip, whatever the disk says', async () => {
+    files(['build.sh', 'tools/run.sh', 'make']);
+    ['build.sh', 'tools/run.sh', 'make', 'index.html'].forEach((p) =>
+      chmodSync(join(dir, p), 0o644),
+    );
+    const found = await modes(['node_modules/**'], '.\\make');
+    expect(found).toMatchObject({
+      'build.sh': 0o755,
+      'tools/run.sh': 0o755,
+      make: 0o755,
+      'index.html': 0o644,
+    });
+  });
+
+  it('.gignore still excludes a script', async () => {
+    files(['build.sh', 'tools/run.sh']);
+    expect(await zipped(['node_modules/**', 'tools/**'])).not.toContain(
+      'tools/run.sh',
+    );
   });
 });

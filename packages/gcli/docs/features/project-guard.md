@@ -50,7 +50,8 @@ environment variable `LAMBFORGE_FORCE_PROJECT=1` does the same.
 
 `lambda:create` also asks `Create a NEW lambda in project X (from gcli
 project:use)?` when the project came only from the global default. Off a
-terminal it stops unless `--yes` is given. `lambda:update` never creates
+terminal it stops unless `--yes` is given; the message names both ways on
+(pin the project in the root `lambforge.yaml`, or `--yes`). `lambda:update` never creates
 anything: the API answers `missing-lambda`.
 
 ## Files

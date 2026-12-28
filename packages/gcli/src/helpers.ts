@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Command } from 'commander';
-import { Observable, of, throwError } from 'rxjs';
+import { defer, lastValueFrom, Observable, of, throwError } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
 import { readFileAsObservable } from './commands/lambda/helpers/read-file';
+import { endCommand } from './end';
 import {
   describeSource,
   findProjectPin,
@@ -48,32 +49,31 @@ export class ReportedError extends CustomError {
   }
 }
 
-export function exitWithError(error: Error): never {
+/** What went wrong (unless the command has said it), and the exit code. */
+const failCommand = (error: Error): void => {
   if (error instanceof ReportedError) {
-    process.exit(error.code);
-  }
-  if (error instanceof ExitCodeError) {
+    endCommand(error.code);
+  } else if (error instanceof ExitCodeError) {
     Logger.error(error.message);
-    process.exit(error.code);
+    endCommand(error.code);
   } else {
     Logger.error(error);
-    process.exit(1);
+    endCommand(1);
   }
-}
+};
+
+/** The action of a command: loaded when it is called, ended when it is done. */
 export function lazy(
   getActionFunc: () => Promise<(...args: any[]) => Promise<unknown>>,
 ): (...args: any[]) => Promise<void> {
-  return async (...args: any[]) => {
-    try {
-      const actionFunc = await getActionFunc();
-      await actionFunc(...args);
-
-      process.exit(0);
-    } catch (e) {
-      const error = e as Error;
-      exitWithError(error);
-    }
-  };
+  return (...args) =>
+    lastValueFrom(
+      defer(getActionFunc).pipe(
+        switchMap((action) => action(...args)),
+        map(() => endCommand()),
+        catchError((e) => of(failCommand(e as Error))),
+      ),
+    );
 }
 
 export const isMongoId = (mongoId: string) =>

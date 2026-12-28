@@ -1,7 +1,13 @@
 import archiver from 'archiver';
-import { exec } from 'child_process';
-import { mkdir, writeFile } from 'fs';
-import { defer, forkJoin, lastValueFrom, Observable, of } from 'rxjs';
+import { access, mkdir, writeFile } from 'fs';
+import {
+  defer,
+  forkJoin,
+  lastValueFrom,
+  Observable,
+  of,
+  throwError,
+} from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { promisify } from 'util';
 
@@ -24,6 +30,14 @@ export interface PackageStats {
 const ReadFile = (file: string): Observable<string> =>
   readFileAsObservable(file).pipe(catchError(() => of('')));
 
+/** A build script the spec names and nobody wrote: said before the upload. */
+const buildScript = (script: string): Observable<void> =>
+  defer(() => promisify(access)(script)).pipe(
+    catchError(() =>
+      throwError(() => new Error(`the build script ${script} is not there`)),
+    ),
+  );
+
 /** Zips the package (minus .gignore and the built-in ignores) into
     .gcache/<name>.zip and says how many files and bytes went in. */
 export const packageArchive = (
@@ -33,7 +47,7 @@ export const packageArchive = (
     map((spec) => spec?.function ?? spec),
     switchMap((data) =>
       forkJoin([
-        defer(() => promisify(exec)(['chmod', '+x', data.script].join(' '))),
+        buildScript(`${data.script}`),
         ReadFile('.gignore').pipe(
           map((ignore) => parseIgnoredFiles(ignore) as string[]),
         ),
@@ -44,8 +58,9 @@ export const packageArchive = (
           archive.on('entry', (entry) => {
             if (entry.type === 'file') files++;
           });
-          archiveGlobs(ignore).forEach(({ pattern, options }) =>
-            archive.glob(pattern, options),
+          archiveGlobs(ignore, { script: data.script }).forEach(
+            ({ pattern, options, data: entry }) =>
+              archive.glob(pattern, options, entry),
           );
           archive.finalize();
           const path = `.gcache/${data.name}.zip`;

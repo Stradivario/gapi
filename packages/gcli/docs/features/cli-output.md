@@ -46,6 +46,12 @@ Logs:  gcli lambda:logs --name api
   text (`GCLI_DEBUG=1` adds the stack). `ReportedError` (helpers.ts) = the
   command already explained the failure: exit with its code, print nothing
   more.
+- **The end** (`endCommand`, `src/end.ts`): `lazy()` sets the exit code and
+  lets node finish; only what is still open after a second is cut off. Do
+  not call `process.exit` after a request: Node 24 on Windows aborts there
+  with `Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)`. A command
+  sets its own code with `process.exitCode` (`validate`, `plan
+  --exit-code`); until 1.9.2 it was overwritten with 0.
 
 ## lambda:create / lambda:update
 
@@ -59,7 +65,9 @@ with URL / Site / Logs.
   `getLambda(deployStatus)` every 3 s. A new lambda is followed through
   `getLambdaBuildStatus`. An update without a new build is LIVE at once.
 - Failed: `✖ the deploy failed`, the build log tail, the `lambda:logs-builder`
-  command, exit code 1 (CI fails on a broken build now).
+  command, exit code 1 (CI fails on a broken build now). After
+  a failed `lambda:create` it also says that the lambda exists already and
+  `gcli lambda:update` is next.
 - Live but with build or runtime errors in the logs: a `⚠` with them.
 - After 15 minutes, or when the status cannot be read (older API): a `⚠`
   with the logs command, and the deploy carries on.

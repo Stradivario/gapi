@@ -301,14 +301,14 @@ export const ui = {
   spin,
 
   /** `?  question [y/N]` - yes only on y / yes. Not on a terminal: an error
-      that names the flag to pass instead (CI must never wait for input). */
-  confirm: (question: string, flag = '--yes'): Observable<boolean> =>
+      that names the way on without an answer (CI must never wait for input). */
+  confirm: (
+    question: string,
+    wayOn = 'pass --yes to go ahead',
+  ): Observable<boolean> =>
     !process.stdin.isTTY
       ? throwError(
-          () =>
-            new Error(
-              `${question} - no terminal to ask on; pass ${flag} to go ahead`,
-            ),
+          () => new Error(`${question} - no terminal to ask on; ${wayOn}`),
         )
       : new Observable<boolean>((subscriber) => {
           const rl = createInterface({
