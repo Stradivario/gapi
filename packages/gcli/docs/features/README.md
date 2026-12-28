@@ -39,6 +39,7 @@ Outline (drop sections that don't apply):
 | `dedicated-platform-cluster` | [dedicated-platform-cluster.md](dedicated-platform-cluster.md) | `cluster:status/health/scale/autoscale/...` commands; canonical doc in lambforge-agent |
 | `ci-token-scopes` | [ci-token-scopes.md](ci-token-scopes.md) | Which permission each command needs; `mq-trigger:*` commands; `token:*` API keys (lfk_, plan 68); canonical doc in graphql-server |
 | `billing-api` | [billing-api.md](billing-api.md) | `project:bill`, `project:cost`, `project:invoices`, `project:bill:csv` (plan 68); canonical in graphql-server |
+| `build-decorators` | [build-decorators.md](build-decorators.md) | `gcli build` keeps constructor types for dependency injection |
 | `workflows` | [workflows.md](workflows.md) | `workflow:*` commands incl. AI drafts (`workflow:generate`); canonical doc in graphql-server-lambdas |
 | `virtual-clusters` | [virtual-clusters.md](virtual-clusters.md) | cluster:create --virtual, provider: vcluster (slice; canonical in graphql-server-functions) |
 | `node-storage` | [node-storage.md](node-storage.md) | `cluster:attach --storage`, `cluster:node-storage`, `cluster.machines` in the cluster spec - slice; canonical in graphql-server-functions |

@@ -1,4 +1,3 @@
-import { esbuildDecorators } from '@anatine/esbuild-decorators';
 import { BuildOptions, Message, Platform } from 'esbuild';
 import esbuild from 'esbuild';
 import { existsSync, statSync } from 'fs';
@@ -9,6 +8,7 @@ import { map, switchMap, tap } from 'rxjs/operators';
 import { bytes, errorText, step, ui } from '~/services/ui';
 
 import { loadSpec } from '../lambda/helpers/load-spec';
+import { decoratorsPlugin } from './decorators';
 import { isolatedPlugin } from './isolated';
 
 export interface BuildArguments {
@@ -66,12 +66,7 @@ export default async (args: BuildArguments) => {
                     ? [isolatedPlugin(process.cwd())]
                     : []),
                   ...(existsSync(join(process.cwd(), 'tsconfig.json'))
-                    ? [
-                        esbuildDecorators({
-                          tsconfig: './tsconfig.json',
-                          cwd: process.cwd(),
-                        }),
-                      ]
+                    ? [decoratorsPlugin(join(process.cwd(), 'tsconfig.json'))]
                     : []),
                 ],
               }),
