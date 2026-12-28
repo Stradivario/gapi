@@ -64,7 +64,7 @@ with URL / Site / Logs.
   (graphql-server-lambdas `completeDeferredLambdaUpdate`); gcli polls
   `getLambda(deployStatus)` every 3 s. A new lambda is followed through
   `getLambdaBuildStatus`. An update without a new build is LIVE at once.
-- Failed: `✖ the deploy failed`, the build log tail, the `lambda:logs-builder`
+- Failed: `✖ the deploy failed`, the build log tail, the `lambda:build:log`
   command, exit code 1 (CI fails on a broken build now). After
   a failed `lambda:create` it also says that the lambda exists already and
   `gcli lambda:update` is next.

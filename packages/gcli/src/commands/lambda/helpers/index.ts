@@ -335,7 +335,7 @@ export const followDeploy = (
   if (!wait || !lambda?.id) return of(lambda);
   const started = Date.now();
   const spinner = ui.spin('building and rolling out', scope);
-  const logsHint = `gcli lambda:logs-builder --name ${lambda.name}`;
+  const logsHint = `gcli lambda:build:log --name ${lambda.name}`;
   return timer(DEPLOY_POLL_MS, DEPLOY_POLL_MS).pipe(
     switchMap(() => deployState(lambda)),
     tap(({ status }) =>

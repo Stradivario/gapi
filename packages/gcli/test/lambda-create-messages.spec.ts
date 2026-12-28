@@ -50,6 +50,7 @@ describe('lambda:create messages', () => {
   it('a failed first build: the lambda is there, lambda:update is next', async () => {
     const said = await failed('createLambda');
     expect(said).toContain('deploy of api failed');
+    expect(said).toContain('gcli lambda:build:log --name api');
     expect(said).toMatch(/api is created already.*gcli lambda:update/);
   });
 
