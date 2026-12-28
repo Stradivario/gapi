@@ -1,4 +1,4 @@
-## [1.9.2](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.2) (2026-12-28)
+## [1.9.3](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.3) (2026-12-28)
 
 
 ### Bug Fixes
@@ -32,6 +32,7 @@
 * **cli:** if not defined headers property it throws error and intrupting previews flow without headers ([178d5a6](https://github.com/Stradivario/gapi/commit/178d5a6d69ddae7ec00770a4767865ffafa36090))
 * **cli:** lint removed from generated files ([8a75cf4](https://github.com/Stradivario/gapi/commit/8a75cf4b6e6132f1c4cbad9256eb7a981e9ec757))
 * **cli:** removed daemon service from @gapi/cli and @gapi/core as a dependency ([3b7c655](https://github.com/Stradivario/gapi/commit/3b7c65563a0e03c6c5c7dcb53295de3ba843d236))
+* **cli:** schema introspect and --collect-documents work on Windows - no shell, paths with / ([4c15949](https://github.com/Stradivario/gapi/commit/4c15949ad745be270aeb536de9a085cc481a3fe7))
 * **cli:** schema introspect works from a local (hoisted) install ([2865cc2](https://github.com/Stradivario/gapi/commit/2865cc260d34f4f99543a995b30d0900bfff1a01))
 * **cli:** yaml parsing is broken in the new version 20.19 of nodejs ([5e82d52](https://github.com/Stradivario/gapi/commit/5e82d525e9ed8daa1ccc3b752a47510d6353638f))
 * **commander:** bumped to latest version ([0b03e40](https://github.com/Stradivario/gapi/commit/0b03e401e0bdc54d039a23840b66f38b5761a47b))
@@ -63,6 +64,7 @@
 * **gcli:** decompress logs ([705241b](https://github.com/Stradivario/gapi/commit/705241b05fcba9d8375c4cf8a73710f1989323e3))
 * **gcli:** default export of form data and stream to buffer ([94800cb](https://github.com/Stradivario/gapi/commit/94800cb9fa946b6843dd9a7517c987007b254821))
 * **gcli:** deploys follow the build status and deployStatus ([d8a8e73](https://github.com/Stradivario/gapi/commit/d8a8e735a9b52e74000628a118abf6dd482c0318))
+* **gcli:** deploys from Windows - executable scripts in the zip, a clean end, clearer lambda:create messages ([1fb7686](https://github.com/Stradivario/gapi/commit/1fb7686692aa6fc2085acfdef574be9b16a07281))
 * **gcli:** documentation fix [ci-skip] ([8fd6a46](https://github.com/Stradivario/gapi/commit/8fd6a46c8cc2b417d8edc1121ef4178b7e7e7e29))
 * **gcli:** environment update ([b1815c5](https://github.com/Stradivario/gapi/commit/b1815c599163dc8aeade8409f2941a3a3c4191db))
 * **gcli:** environment:delete honours --name instead of deleting the environment of the folder's spec ([897d4d0](https://github.com/Stradivario/gapi/commit/897d4d030f64382c2002550b3cab5bb70f1e54a5))
@@ -90,6 +92,7 @@
 * **gcli:** schema describes rabbitmq.storage ([2eada97](https://github.com/Stradivario/gapi/commit/2eada977ac6d4ff403a501f793fd84f24c096185))
 * **gcli:** spread operator was breaking plugin initialization ([f2e6745](https://github.com/Stradivario/gapi/commit/f2e674513a29b9c13fdfe79fe8aba2b6e07e53a1))
 * **gcli:** the browser terminal's watch and listings honour .gitignore, with or without git ([86936dc](https://github.com/Stradivario/gapi/commit/86936dc0685454972b24982aaa5bee44c034d14c))
+* **gcli:** the build log hint names a command that exists ([61a9b1b](https://github.com/Stradivario/gapi/commit/61a9b1bce1e87de240d057c35e13434d6e40072a))
 * **gcli:** token authentication after expire fixed ([fc099eb](https://github.com/Stradivario/gapi/commit/fc099ebd5af0b5094e5b1919f875e9dbdfd035e3))
 * **gcli:** upload lambda was not working due to attempt to use native node fetch but it does not handle very well multipart form data... ([9652c3b](https://github.com/Stradivario/gapi/commit/9652c3b7c5ac18b9242a3e18d250d54687eafbcb))
 * **gcli:** uploadAsZip ships .well-known/ folders ([af5678b](https://github.com/Stradivario/gapi/commit/af5678b7b29b620110ec2c47ee3ea0d49454b9d1))

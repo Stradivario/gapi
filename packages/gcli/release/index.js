@@ -12268,7 +12268,7 @@ var require_throwError = __commonJS({
     exports2.throwError = void 0;
     var Observable_1 = require_Observable();
     var isFunction_1 = require_isFunction();
-    function throwError17(errorOrErrorFactory, scheduler) {
+    function throwError18(errorOrErrorFactory, scheduler) {
       var errorFactory = isFunction_1.isFunction(errorOrErrorFactory) ? errorOrErrorFactory : function() {
         return errorOrErrorFactory;
       };
@@ -12279,7 +12279,7 @@ var require_throwError = __commonJS({
         return scheduler.schedule(init2, 0, subscriber);
       } : init2);
     }
-    exports2.throwError = throwError17;
+    exports2.throwError = throwError18;
   }
 });
 
@@ -12391,7 +12391,7 @@ var require_lastValueFrom = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.lastValueFrom = void 0;
     var EmptyError_1 = require_EmptyError();
-    function lastValueFrom89(source, config2) {
+    function lastValueFrom90(source, config2) {
       var hasConfig = typeof config2 === "object";
       return new Promise(function(resolve7, reject) {
         var _hasValue = false;
@@ -12414,7 +12414,7 @@ var require_lastValueFrom = __commonJS({
         });
       });
     }
-    exports2.lastValueFrom = lastValueFrom89;
+    exports2.lastValueFrom = lastValueFrom90;
   }
 });
 
@@ -13069,12 +13069,12 @@ var require_defer = __commonJS({
     exports2.defer = void 0;
     var Observable_1 = require_Observable();
     var innerFrom_1 = require_innerFrom();
-    function defer19(observableFactory) {
+    function defer20(observableFactory) {
       return new Observable_1.Observable(function(subscriber) {
         innerFrom_1.innerFrom(observableFactory()).subscribe(subscriber);
       });
     }
-    exports2.defer = defer19;
+    exports2.defer = defer20;
   }
 });
 
@@ -18743,6 +18743,18 @@ var init_read_file = __esm({
     import_util = require("util");
     readFileAsObservable = (file2) => (0, import_rxjs.defer)(() => (0, import_util.promisify)(import_fs.readFile)(file2, { encoding: "utf-8" }));
     writeFileAsObservable = (file2, body) => (0, import_rxjs.defer)(() => (0, import_util.promisify)(import_fs.writeFile)(file2, body, { encoding: "utf-8" }));
+  }
+});
+
+// src/end.ts
+var GRACE_MS, endCommand;
+var init_end = __esm({
+  "src/end.ts"() {
+    GRACE_MS = 1e3;
+    endCommand = (code) => {
+      if (code !== void 0) process.exitCode = code;
+      setTimeout(() => process.exit(), GRACE_MS).unref();
+    };
   }
 });
 
@@ -30685,11 +30697,9 @@ ${paint(SYMBOLS.success, KIND_STYLE.success)}  ${paint(text, ["bold", "underline
       },
       spin,
       /** `?  question [y/N]` - yes only on y / yes. Not on a terminal: an error
-          that names the flag to pass instead (CI must never wait for input). */
-      confirm: (question, flag = "--yes") => !process.stdin.isTTY ? (0, import_rxjs4.throwError)(
-        () => new Error(
-          `${question} - no terminal to ask on; pass ${flag} to go ahead`
-        )
+          that names the way on without an answer (CI must never wait for input). */
+      confirm: (question, wayOn = "pass --yes to go ahead") => !process.stdin.isTTY ? (0, import_rxjs4.throwError)(
+        () => new Error(`${question} - no terminal to ask on; ${wayOn}`)
       ) : new import_rxjs4.Observable((subscriber) => {
         const rl = (0, import_node_readline.createInterface)({
           input: process.stdin,
@@ -30751,29 +30761,14 @@ var init_log = __esm({
 });
 
 // src/helpers.ts
-function exitWithError(error48) {
-  if (error48 instanceof ReportedError) {
-    process.exit(error48.code);
-  }
-  if (error48 instanceof ExitCodeError) {
-    Logger.error(error48.message);
-    process.exit(error48.code);
-  } else {
-    Logger.error(error48);
-    process.exit(1);
-  }
-}
 function lazy(getActionFunc) {
-  return async (...args) => {
-    try {
-      const actionFunc = await getActionFunc();
-      await actionFunc(...args);
-      process.exit(0);
-    } catch (e2) {
-      const error48 = e2;
-      exitWithError(error48);
-    }
-  };
+  return (...args) => (0, import_rxjs5.lastValueFrom)(
+    (0, import_rxjs5.defer)(getActionFunc).pipe(
+      (0, import_operators4.switchMap)((action) => action(...args)),
+      (0, import_operators4.map)(() => endCommand()),
+      (0, import_operators4.catchError)((e2) => (0, import_rxjs5.of)(failCommand(e2)))
+    )
+  );
 }
 function resolveProject(projectId, startDir = process.cwd()) {
   return readFileAsObservable(projectDirectory).pipe(
@@ -30842,12 +30837,13 @@ function outputAllHelp(cmd) {
     outputAllHelp(subCmd);
   });
 }
-var import_rxjs5, import_operators4, CustomError, ExitCodeError, ReportedError, isMongoId, projectIdForChange;
+var import_rxjs5, import_operators4, CustomError, ExitCodeError, ReportedError, failCommand, isMongoId, projectIdForChange;
 var init_helpers = __esm({
   "src/helpers.ts"() {
     import_rxjs5 = __toESM(require_cjs());
     import_operators4 = __toESM(require_operators());
     init_read_file();
+    init_end();
     init_project_pin();
     init_gql_client();
     init_log();
@@ -30872,6 +30868,17 @@ var init_helpers = __esm({
       constructor(message, code = 1) {
         super(message);
         this.code = code;
+      }
+    };
+    failCommand = (error48) => {
+      if (error48 instanceof ReportedError) {
+        endCommand(error48.code);
+      } else if (error48 instanceof ExitCodeError) {
+        Logger.error(error48.message);
+        endCommand(error48.code);
+      } else {
+        Logger.error(error48);
+        endCommand(1);
       }
     };
     isMongoId = (mongoId) => (0, import_rxjs5.of)(mongoId.trim()).pipe(
@@ -58583,15 +58590,15 @@ ${lanes.join("\n")}
         if (isAccessExpression(name.parent) && isRightSideOfAccessExpression(name)) {
           return walkAccessExpression(name.parent);
         }
-        function walkAccessExpression(access) {
-          if (access.kind === 212) {
-            const res = action(access.name);
+        function walkAccessExpression(access2) {
+          if (access2.kind === 212) {
+            const res = action(access2.name);
             if (res !== void 0) {
               return res;
             }
-          } else if (access.kind === 213) {
-            if (isIdentifier(access.argumentExpression) || isStringLiteralLike(access.argumentExpression)) {
-              const res = action(access.argumentExpression);
+          } else if (access2.kind === 213) {
+            if (isIdentifier(access2.argumentExpression) || isStringLiteralLike(access2.argumentExpression)) {
+              const res = action(access2.argumentExpression);
               if (res !== void 0) {
                 return res;
               }
@@ -58599,11 +58606,11 @@ ${lanes.join("\n")}
               return void 0;
             }
           }
-          if (isAccessExpression(access.expression)) {
-            return walkAccessExpression(access.expression);
+          if (isAccessExpression(access2.expression)) {
+            return walkAccessExpression(access2.expression);
           }
-          if (isIdentifier(access.expression)) {
-            return action(access.expression);
+          if (isIdentifier(access2.expression)) {
+            return action(access2.expression);
           }
           return void 0;
         }
@@ -67856,11 +67863,11 @@ ${lanes.join("\n")}
             )
           );
         }
-        function createESDecorateClassElementAccessObject(name, access) {
+        function createESDecorateClassElementAccessObject(name, access2) {
           const properties2 = [];
           properties2.push(createESDecorateClassElementAccessHasMethod(name));
-          if (access.get) properties2.push(createESDecorateClassElementAccessGetMethod(name));
-          if (access.set) properties2.push(createESDecorateClassElementAccessSetMethod(name));
+          if (access2.get) properties2.push(createESDecorateClassElementAccessGetMethod(name));
+          if (access2.set) properties2.push(createESDecorateClassElementAccessSetMethod(name));
           return factory2.createObjectLiteralExpression(properties2);
         }
         function createESDecorateClassElementContextObject(contextIn) {
@@ -95377,7 +95384,7 @@ ${lanes.join("\n")}
           return false;
         }
         function isTypeSymbolAccessible(typeSymbol, enclosingDeclaration) {
-          const access = isSymbolAccessibleWorker(
+          const access2 = isSymbolAccessibleWorker(
             typeSymbol,
             enclosingDeclaration,
             788968,
@@ -95386,10 +95393,10 @@ ${lanes.join("\n")}
             /*allowModules*/
             true
           );
-          return access.accessibility === 0;
+          return access2.accessibility === 0;
         }
         function isValueSymbolAccessible(typeSymbol, enclosingDeclaration) {
-          const access = isSymbolAccessibleWorker(
+          const access2 = isSymbolAccessibleWorker(
             typeSymbol,
             enclosingDeclaration,
             111551,
@@ -95398,10 +95405,10 @@ ${lanes.join("\n")}
             /*allowModules*/
             true
           );
-          return access.accessibility === 0;
+          return access2.accessibility === 0;
         }
         function isSymbolAccessibleByFlags(typeSymbol, enclosingDeclaration, flags) {
-          const access = isSymbolAccessibleWorker(
+          const access2 = isSymbolAccessibleWorker(
             typeSymbol,
             enclosingDeclaration,
             flags,
@@ -95410,7 +95417,7 @@ ${lanes.join("\n")}
             /*allowModules*/
             false
           );
-          return access.accessibility === 0;
+          return access2.accessibility === 0;
         }
         function isAnySymbolAccessible(symbols, enclosingDeclaration, initialSymbol, meaning, shouldComputeAliasesToMakeVisible, allowModules) {
           if (!length(symbols)) return;
@@ -115720,19 +115727,19 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function getAccessedPropertyName(access) {
-          if (isPropertyAccessExpression(access)) {
-            return access.name.escapedText;
+        function getAccessedPropertyName(access2) {
+          if (isPropertyAccessExpression(access2)) {
+            return access2.name.escapedText;
           }
-          if (isElementAccessExpression(access)) {
-            return tryGetElementAccessExpressionName(access);
+          if (isElementAccessExpression(access2)) {
+            return tryGetElementAccessExpressionName(access2);
           }
-          if (isBindingElement(access)) {
-            const name = getDestructuringPropertyName(access);
+          if (isBindingElement(access2)) {
+            const name = getDestructuringPropertyName(access2);
             return name ? escapeLeadingUnderscores(name) : void 0;
           }
-          if (isParameter(access)) {
-            return "" + access.parent.parameters.indexOf(access);
+          if (isParameter(access2)) {
+            return "" + access2.parent.parameters.indexOf(access2);
           }
           return void 0;
         }
@@ -116947,9 +116954,9 @@ ${lanes.join("\n")}
                   type2 = narrowTypeBySwitchOptionalChainContainment(type2, flow.node, (t2) => !(t2.flags & 131072 || t2.flags & 128 && t2.value === "undefined"));
                 }
               }
-              const access = getDiscriminantPropertyAccess(expr, type2);
-              if (access) {
-                type2 = narrowTypeBySwitchOnDiscriminantProperty(type2, access, flow.node);
+              const access2 = getDiscriminantPropertyAccess(expr, type2);
+              if (access2) {
+                type2 = narrowTypeBySwitchOnDiscriminantProperty(type2, access2, flow.node);
               }
             }
             return createFlowType(type2, isIncomplete(flowType));
@@ -117111,26 +117118,26 @@ ${lanes.join("\n")}
           }
           function getDiscriminantPropertyAccess(expr, computedType) {
             if (declaredType.flags & 1048576 || computedType.flags & 1048576) {
-              const access = getCandidateDiscriminantPropertyAccess(expr);
-              if (access) {
-                const name = getAccessedPropertyName(access);
+              const access2 = getCandidateDiscriminantPropertyAccess(expr);
+              if (access2) {
+                const name = getAccessedPropertyName(access2);
                 if (name) {
                   const type2 = declaredType.flags & 1048576 && isTypeSubsetOf(computedType, declaredType) ? declaredType : computedType;
                   if (isDiscriminantProperty(type2, name)) {
-                    return access;
+                    return access2;
                   }
                 }
               }
             }
             return void 0;
           }
-          function narrowTypeByDiscriminant(type2, access, narrowType2) {
-            const propName = getAccessedPropertyName(access);
+          function narrowTypeByDiscriminant(type2, access2, narrowType2) {
+            const propName = getAccessedPropertyName(access2);
             if (propName === void 0) {
               return type2;
             }
-            const optionalChain = isOptionalChain(access);
-            const removeNullable = strictNullChecks && (optionalChain || isNonNullAccess(access)) && maybeTypeOfKind(
+            const optionalChain = isOptionalChain(access2);
+            const removeNullable = strictNullChecks && (optionalChain || isNonNullAccess(access2)) && maybeTypeOfKind(
               type2,
               98304
               /* Nullable */
@@ -117150,27 +117157,27 @@ ${lanes.join("\n")}
               return !(discriminantType.flags & 131072) && !(narrowedPropType.flags & 131072) && areTypesComparable(narrowedPropType, discriminantType);
             });
           }
-          function narrowTypeByDiscriminantProperty(type2, access, operator, value, assumeTrue) {
+          function narrowTypeByDiscriminantProperty(type2, access2, operator, value, assumeTrue) {
             if ((operator === 37 || operator === 38) && type2.flags & 1048576) {
               const keyPropertyName = getKeyPropertyName(type2);
-              if (keyPropertyName && keyPropertyName === getAccessedPropertyName(access)) {
+              if (keyPropertyName && keyPropertyName === getAccessedPropertyName(access2)) {
                 const candidate = getConstituentTypeForKeyType(type2, getTypeOfExpression(value));
                 if (candidate) {
                   return operator === (assumeTrue ? 37 : 38) ? candidate : isUnitType(getTypeOfPropertyOfType(candidate, keyPropertyName) || unknownType2) ? removeType(type2, candidate) : type2;
                 }
               }
             }
-            return narrowTypeByDiscriminant(type2, access, (t2) => narrowTypeByEquality(t2, operator, value, assumeTrue));
+            return narrowTypeByDiscriminant(type2, access2, (t2) => narrowTypeByEquality(t2, operator, value, assumeTrue));
           }
-          function narrowTypeBySwitchOnDiscriminantProperty(type2, access, data) {
-            if (data.clauseStart < data.clauseEnd && type2.flags & 1048576 && getKeyPropertyName(type2) === getAccessedPropertyName(access)) {
+          function narrowTypeBySwitchOnDiscriminantProperty(type2, access2, data) {
+            if (data.clauseStart < data.clauseEnd && type2.flags & 1048576 && getKeyPropertyName(type2) === getAccessedPropertyName(access2)) {
               const clauseTypes = getSwitchClauseTypes(data.switchStatement).slice(data.clauseStart, data.clauseEnd);
               const candidate = getUnionType(map59(clauseTypes, (t2) => getConstituentTypeForKeyType(type2, t2) || unknownType2));
               if (candidate !== unknownType2) {
                 return candidate;
               }
             }
-            return narrowTypeByDiscriminant(type2, access, (t2) => narrowTypeBySwitchOnDiscriminant(t2, data));
+            return narrowTypeByDiscriminant(type2, access2, (t2) => narrowTypeBySwitchOnDiscriminant(t2, data));
           }
           function narrowTypeByTruthiness(type2, expr, assumeTrue) {
             if (isMatchingReference(reference, expr)) {
@@ -117187,9 +117194,9 @@ ${lanes.join("\n")}
                 /* NEUndefinedOrNull */
               );
             }
-            const access = getDiscriminantPropertyAccess(expr, type2);
-            if (access) {
-              return narrowTypeByDiscriminant(type2, access, (t2) => getTypeWithFacts(
+            const access2 = getDiscriminantPropertyAccess(expr, type2);
+            if (access2) {
+              return narrowTypeByDiscriminant(type2, access2, (t2) => getTypeWithFacts(
                 t2,
                 assumeTrue ? 4194304 : 8388608
                 /* Falsy */
@@ -117817,9 +117824,9 @@ ${lanes.join("\n")}
                     /* NEUndefinedOrNull */
                   );
                 }
-                const access = getDiscriminantPropertyAccess(predicateArgument, type2);
-                if (access) {
-                  return narrowTypeByDiscriminant(type2, access, (t2) => getNarrowedType(
+                const access2 = getDiscriminantPropertyAccess(predicateArgument, type2);
+                if (access2) {
+                  return narrowTypeByDiscriminant(type2, access2, (t2) => getNarrowedType(
                     t2,
                     predicate.type,
                     assumeTrue,
@@ -117879,9 +117886,9 @@ ${lanes.join("\n")}
                 /* EQUndefinedOrNull */
               );
             }
-            const access = getDiscriminantPropertyAccess(expr, type2);
-            if (access) {
-              return narrowTypeByDiscriminant(type2, access, (t2) => getTypeWithFacts(
+            const access2 = getDiscriminantPropertyAccess(expr, type2);
+            if (access2) {
+              return narrowTypeByDiscriminant(type2, access2, (t2) => getTypeWithFacts(
                 t2,
                 assumePresent ? 2097152 : 262144
                 /* EQUndefinedOrNull */
@@ -193224,13 +193231,13 @@ interface Symbol {
         for (const element of toConvert.elements) {
           const propertyName = element.propertyName || element.name;
           ts_FindAllReferences_exports.Core.eachSymbolReferenceInFile(element.name, checker, sourceFile, (id) => {
-            const access = propertyName.kind === 11 ? factory.createElementAccessExpression(factory.createIdentifier(namespaceImportName), factory.cloneNode(propertyName)) : factory.createPropertyAccessExpression(factory.createIdentifier(namespaceImportName), factory.cloneNode(propertyName));
+            const access2 = propertyName.kind === 11 ? factory.createElementAccessExpression(factory.createIdentifier(namespaceImportName), factory.cloneNode(propertyName)) : factory.createPropertyAccessExpression(factory.createIdentifier(namespaceImportName), factory.cloneNode(propertyName));
             if (isShorthandPropertyAssignment(id.parent)) {
-              changes.replaceNode(sourceFile, id.parent, factory.createPropertyAssignment(id.text, access));
+              changes.replaceNode(sourceFile, id.parent, factory.createPropertyAssignment(id.text, access2));
             } else if (isExportSpecifier(id.parent)) {
               neededNamedImports.add(element);
             } else {
-              changes.replaceNode(sourceFile, id, access);
+              changes.replaceNode(sourceFile, id, access2);
             }
           });
         }
@@ -249085,14 +249092,14 @@ var init_reset_machine = __esm({
           `${name} is still in the cluster. Detach it first: gcli cluster:detach --cluster ${clusterId} --name ${name}`
         );
       }
-      const access = await (0, import_rxjs37.lastValueFrom)(
+      const access2 = await (0, import_rxjs37.lastValueFrom)(
         GraphqlClienAPI.clusterTalosconfig(clusterId, 15)
       );
-      const binary = access.talosVersion ? await ensureTalosctl(access.talosVersion) : "talosctl";
+      const binary = access2.talosVersion ? await ensureTalosctl(access2.talosVersion) : "talosctl";
       const dir = await (0, import_promises9.mkdtemp)((0, import_path9.join)((0, import_os4.tmpdir)(), "gcli-reset-"));
       const config2 = (0, import_path9.join)(dir, "talosconfig");
       try {
-        await (0, import_promises9.writeFile)(config2, access.talosconfig, { mode: 384 });
+        await (0, import_promises9.writeFile)(config2, access2.talosconfig, { mode: 384 });
         const talos = (args, timeoutMs = 3e4) => runBinary(
           binary,
           ["--talosconfig", config2, "-e", ip, "-n", ip, ...args],
@@ -259673,8 +259680,8 @@ var require_mime_types = __commonJS({
 // ../../node_modules/asynckit/lib/defer.js
 var require_defer2 = __commonJS({
   "../../node_modules/asynckit/lib/defer.js"(exports2, module2) {
-    module2.exports = defer19;
-    function defer19(fn) {
+    module2.exports = defer20;
+    function defer20(fn) {
       var nextTick = typeof setImmediate == "function" ? setImmediate : typeof process == "object" && typeof process.nextTick == "function" ? process.nextTick : null;
       if (nextTick) {
         nextTick(fn);
@@ -259688,18 +259695,18 @@ var require_defer2 = __commonJS({
 // ../../node_modules/asynckit/lib/async.js
 var require_async2 = __commonJS({
   "../../node_modules/asynckit/lib/async.js"(exports2, module2) {
-    var defer19 = require_defer2();
+    var defer20 = require_defer2();
     module2.exports = async;
     function async(callback) {
       var isAsync2 = false;
-      defer19(function() {
+      defer20(function() {
         isAsync2 = true;
       });
       return function async_callback(err, result) {
         if (isAsync2) {
           callback(err, result);
         } else {
-          defer19(function nextTick_callback() {
+          defer20(function nextTick_callback() {
             callback(err, result);
           });
         }
@@ -262340,8 +262347,8 @@ var require_async3 = __commonJS({
       function fallback(fn) {
         setTimeout(fn, 0);
       }
-      function wrap(defer19) {
-        return (fn, ...args) => defer19(() => fn(...args));
+      function wrap(defer20) {
+        return (fn, ...args) => defer20(() => fn(...args));
       }
       var _defer;
       if (hasQueueMicrotask) {
@@ -268233,7 +268240,7 @@ var require_fs = __commonJS({
 var require_path_is_absolute = __commonJS({
   "../../node_modules/path-is-absolute/index.js"(exports2, module2) {
     "use strict";
-    function posix(path2) {
+    function posix2(path2) {
       return path2.charAt(0) === "/";
     }
     function win32(path2) {
@@ -268243,8 +268250,8 @@ var require_path_is_absolute = __commonJS({
       var isUnc = Boolean(device && device.charAt(1) !== ":");
       return Boolean(result[2] || isUnc);
     }
-    module2.exports = process.platform === "win32" ? win32 : posix;
-    module2.exports.posix = posix;
+    module2.exports = process.platform === "win32" ? win32 : posix2;
+    module2.exports.posix = posix2;
     module2.exports.win32 = win32;
   }
 });
@@ -282191,14 +282198,27 @@ var require_archiver = __commonJS({
 });
 
 // src/commands/lambda/helpers/archive-globs.ts
-var archiveGlobs;
+var import_path10, EXECUTABLE, globPath, archiveGlobs;
 var init_archive_globs = __esm({
   "src/commands/lambda/helpers/archive-globs.ts"() {
-    archiveGlobs = (ignore, cwd) => {
+    import_path10 = require("path");
+    EXECUTABLE = 493;
+    globPath = (path2) => import_path10.posix.normalize(path2.replace(/\\/g, "/"));
+    archiveGlobs = (ignore, { script, cwd } = {}) => {
       const skip = [".gcache/**", ...ignore];
       const at = cwd ? { cwd } : {};
+      const build2 = script ? globPath(script) : "";
+      const executable = [
+        "**/*.sh",
+        ...build2 && !build2.endsWith(".sh") ? [build2] : []
+      ];
       return [
-        { pattern: "**", options: { ignore: skip, ...at } },
+        { pattern: "**", options: { ignore: [...skip, ...executable], ...at } },
+        ...executable.map((pattern) => ({
+          pattern,
+          options: { ignore: skip, ...at },
+          data: { mode: EXECUTABLE }
+        })),
         {
           pattern: "**/.well-known/**",
           options: {
@@ -282226,11 +282246,10 @@ __export(package_exports, {
   default: () => package_default,
   packageArchive: () => packageArchive
 });
-var import_archiver, import_child_process3, import_fs7, import_rxjs58, import_operators44, import_util2, ReadFile, packageArchive, package_default;
+var import_archiver, import_fs7, import_rxjs58, import_operators44, import_util2, ReadFile, buildScript, packageArchive, package_default;
 var init_package = __esm({
   "src/commands/lambda/package.ts"() {
     import_archiver = __toESM(require_archiver());
-    import_child_process3 = require("child_process");
     import_fs7 = require("fs");
     import_rxjs58 = __toESM(require_cjs());
     import_operators44 = __toESM(require_operators());
@@ -282241,11 +282260,16 @@ var init_package = __esm({
     init_parse_ignore();
     init_read_file();
     ReadFile = (file2) => readFileAsObservable(file2).pipe((0, import_operators44.catchError)(() => (0, import_rxjs58.of)("")));
+    buildScript = (script) => (0, import_rxjs58.defer)(() => (0, import_util2.promisify)(import_fs7.access)(script)).pipe(
+      (0, import_operators44.catchError)(
+        () => (0, import_rxjs58.throwError)(() => new Error(`the build script ${script} is not there`))
+      )
+    );
     packageArchive = (cmd) => loadSpec(cmd.spec).pipe(
       (0, import_operators44.map)((spec) => spec?.function ?? spec),
       (0, import_operators44.switchMap)(
         (data) => (0, import_rxjs58.forkJoin)([
-          (0, import_rxjs58.defer)(() => (0, import_util2.promisify)(import_child_process3.exec)(["chmod", "+x", data.script].join(" "))),
+          buildScript(`${data.script}`),
           ReadFile(".gignore").pipe(
             (0, import_operators44.map)((ignore) => parseIgnoredFiles(ignore))
           )
@@ -282256,8 +282280,8 @@ var init_package = __esm({
             archive.on("entry", (entry) => {
               if (entry.type === "file") files++;
             });
-            archiveGlobs(ignore).forEach(
-              ({ pattern, options }) => archive.glob(pattern, options)
+            archiveGlobs(ignore, { script: data.script }).forEach(
+              ({ pattern, options, data: entry }) => archive.glob(pattern, options, entry)
             );
             archive.finalize();
             const path2 = `.gcache/${data.name}.zip`;
@@ -282583,7 +282607,7 @@ ${ui.dim(b.runtimeErrors)}`,
       if (!wait || !lambda?.id) return (0, import_rxjs60.of)(lambda);
       const started = Date.now();
       const spinner = ui.spin("building and rolling out", scope);
-      const logsHint = `gcli lambda:logs-builder --name ${lambda.name}`;
+      const logsHint = `gcli lambda:build:log --name ${lambda.name}`;
       return (0, import_rxjs60.timer)(DEPLOY_POLL_MS, DEPLOY_POLL_MS).pipe(
         (0, import_operators46.switchMap)(() => deployState(lambda)),
         (0, import_operators46.tap)(
@@ -282608,6 +282632,10 @@ ${ui.dim(b.runtimeErrors)}`,
               if (b?.logsTail) ui.print(ui.dim(b.logsTail.replace(/^/gm, "   \u2502 ")));
               ui.print(`
    Full build log: ${ui.bold(logsHint)}`);
+              if (type2 === "createLambda")
+                ui.print(
+                  `   ${lambda.name} is created already: fix the build, then run ${ui.bold("gcli lambda:update")}`
+                );
             }),
             (0, import_operators46.switchMap)(
               () => (0, import_rxjs60.throwError)(
@@ -282625,7 +282653,8 @@ ${ui.dim(b.runtimeErrors)}`,
       );
     };
     confirmCreateOnDefault = (cmd, type2, project) => type2 !== "createLambda" || project.source !== "default" || cmd.yes ? (0, import_rxjs60.of)(void 0) : ui.confirm(
-      `Create a NEW lambda in project ${project.name ?? project.id} (from gcli project:use)?`
+      `Create a NEW lambda in project ${project.name ?? project.id} (from gcli project:use)?`,
+      "pin the project in the root lambforge.yaml (`project: { id, name }`), or pass --yes to go ahead"
     ).pipe(
       (0, import_operators46.switchMap)(
         (yes) => yes ? (0, import_rxjs60.of)(void 0) : (0, import_rxjs60.throwError)(
@@ -314860,12 +314889,12 @@ function unitsOfFile(id, file2, content) {
   return units;
 }
 function repoRoot(start3) {
-  let dir = (0, import_path10.resolve)(start3);
-  while ((0, import_path10.dirname)(dir) !== dir) {
-    if ((0, import_fs12.existsSync)((0, import_path10.join)(dir, ".git"))) return dir;
-    dir = (0, import_path10.dirname)(dir);
+  let dir = (0, import_path11.resolve)(start3);
+  while ((0, import_path11.dirname)(dir) !== dir) {
+    if ((0, import_fs12.existsSync)((0, import_path11.join)(dir, ".git"))) return dir;
+    dir = (0, import_path11.dirname)(dir);
   }
-  return (0, import_path10.resolve)(start3);
+  return (0, import_path11.resolve)(start3);
 }
 function findFiles(root) {
   const ignore = new GitignoreMatcher(root);
@@ -314873,8 +314902,8 @@ function findFiles(root) {
   const walk = (dir, depth) => {
     if (depth > MAX_DEPTH) return;
     for (const entry of (0, import_fs12.readdirSync)(dir, { withFileTypes: true })) {
-      const path2 = (0, import_path10.join)(dir, entry.name);
-      const rel = (0, import_path10.relative)(root, path2).split(import_path10.sep).join("/");
+      const path2 = (0, import_path11.join)(dir, entry.name);
+      const rel = (0, import_path11.relative)(root, path2).split(import_path11.sep).join("/");
       if (entry.isDirectory()) {
         if (!SKIP.has(entry.name) && !ignore.ignored(rel, true))
           walk(path2, depth + 1);
@@ -314888,7 +314917,7 @@ function findFiles(root) {
 }
 function discover(root) {
   const units = findFiles(root).flatMap((file2) => {
-    const id = (0, import_path10.relative)(root, (0, import_path10.dirname)(file2)).split(import_path10.sep).join("/") || ".";
+    const id = (0, import_path11.relative)(root, (0, import_path11.dirname)(file2)).split(import_path11.sep).join("/") || ".";
     try {
       return unitsOfFile(id, file2, (0, import_fs12.readFileSync)(file2, "utf8"));
     } catch (e2) {
@@ -314900,7 +314929,7 @@ function discover(root) {
   const parentOf = (id) => {
     let dir = id;
     while (dir !== ".") {
-      dir = (0, import_path10.dirname)(dir) === "." || (0, import_path10.dirname)(dir) === dir ? "." : (0, import_path10.dirname)(dir);
+      dir = (0, import_path11.dirname)(dir) === "." || (0, import_path11.dirname)(dir) === dir ? "." : (0, import_path11.dirname)(dir);
       const unit = byFolder.get(dir);
       if (unit && unit.id !== id) return unit;
     }
@@ -314916,11 +314945,11 @@ function discover(root) {
   }
   return units;
 }
-var import_fs12, import_path10, SKIP, MAX_DEPTH, unitKey, MAX_VARIANTS;
+var import_fs12, import_path11, SKIP, MAX_DEPTH, unitKey, MAX_VARIANTS;
 var init_discover = __esm({
   "src/commands/repo/discover.ts"() {
     import_fs12 = require("fs");
-    import_path10 = require("path");
+    import_path11 = require("path");
     init_yaml_schema();
     init_gitignore();
     SKIP = /* @__PURE__ */ new Set(["node_modules", ".git", ".gcache", "dist", "release"]);
@@ -317416,19 +317445,19 @@ var init_connection = __esm({
 });
 
 // src/commands/runner/daemon.ts
-var import_child_process4, import_fs14, import_promises12, import_os5, import_path11, import_util10, DEFAULT_SERVICE_NAME, RUNNER_AUTH_EXIT_CODE, systemdQuote, unitPath, buildUnit, resolveGcliCommand, defaultExec, SystemdUserService, assertSystemdAvailable;
+var import_child_process3, import_fs14, import_promises12, import_os5, import_path12, import_util10, DEFAULT_SERVICE_NAME, RUNNER_AUTH_EXIT_CODE, systemdQuote, unitPath, buildUnit, resolveGcliCommand, defaultExec, SystemdUserService, assertSystemdAvailable;
 var init_daemon = __esm({
   "src/commands/runner/daemon.ts"() {
-    import_child_process4 = require("child_process");
+    import_child_process3 = require("child_process");
     import_fs14 = require("fs");
     import_promises12 = require("fs/promises");
     import_os5 = require("os");
-    import_path11 = require("path");
+    import_path12 = require("path");
     import_util10 = require("util");
     DEFAULT_SERVICE_NAME = "lambforge-runner";
     RUNNER_AUTH_EXIT_CODE = 78;
     systemdQuote = (word) => /^[A-Za-z0-9_@%+=:,./-]+$/.test(word) ? word : `"${word.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-    unitPath = (serviceName, home = (0, import_os5.homedir)()) => (0, import_path11.join)(home, ".config", "systemd", "user", `${serviceName}.service`);
+    unitPath = (serviceName, home = (0, import_os5.homedir)()) => (0, import_path12.join)(home, ".config", "systemd", "user", `${serviceName}.service`);
     buildUnit = ({
       serviceName,
       execStart,
@@ -317476,11 +317505,11 @@ var init_daemon = __esm({
         warning: ephemeral ? `gcli is running from the npx cache (${script}), which npm may clean up and break the service. Install it globally first: npm i -g @gapi/gcli, then re-run this command with \`gcli\`.` : void 0
       };
     };
-    defaultExec = (file2, args) => (0, import_util10.promisify)(import_child_process4.execFile)(file2, args, { encoding: "utf8" });
+    defaultExec = (file2, args) => (0, import_util10.promisify)(import_child_process3.execFile)(file2, args, { encoding: "utf8" });
     SystemdUserService = class {
-      constructor(serviceName = DEFAULT_SERVICE_NAME, exec2 = defaultExec, home = (0, import_os5.homedir)()) {
+      constructor(serviceName = DEFAULT_SERVICE_NAME, exec = defaultExec, home = (0, import_os5.homedir)()) {
         this.serviceName = serviceName;
-        this.exec = exec2;
+        this.exec = exec;
         this.home = home;
       }
       get unit() {
@@ -317489,7 +317518,7 @@ var init_daemon = __esm({
       /** install -> daemon-reload -> enable -> restart (picks up a changed unit). */
       async install(unitContent) {
         const path2 = unitPath(this.serviceName, this.home);
-        await (0, import_promises12.mkdir)((0, import_path11.join)(path2, ".."), { recursive: true });
+        await (0, import_promises12.mkdir)((0, import_path12.join)(path2, ".."), { recursive: true });
         await (0, import_promises12.writeFile)(path2, unitContent, "utf-8");
         await this.systemctl("daemon-reload");
         await this.systemctl("enable", this.unit);
@@ -317654,10 +317683,10 @@ __export(daemon_commands_exports, {
   stop: () => stop,
   uninstall: () => uninstall
 });
-var import_child_process5, install, uninstall, installedService, reportStarted, start, restart, stop, status, logs;
+var import_child_process4, install, uninstall, installedService, reportStarted, start, restart, stop, status, logs;
 var init_daemon_commands = __esm({
   "src/commands/runner/daemon-commands.ts"() {
-    import_child_process5 = require("child_process");
+    import_child_process4 = require("child_process");
     init_log();
     init_spec();
     init_config();
@@ -317782,7 +317811,7 @@ var init_daemon_commands = __esm({
       assertSystemdAvailable();
       const serviceName = cmd.service || DEFAULT_SERVICE_NAME;
       return new Promise((resolve7) => {
-        (0, import_child_process5.spawn)(
+        (0, import_child_process4.spawn)(
           "journalctl",
           ["--user", "-u", `${serviceName}.service`, "-f", "-n", cmd.lines || "50"],
           { stdio: "inherit" }
@@ -319485,16 +319514,16 @@ var init_config2 = __esm({
 });
 
 // src/commands/workspace/files.ts
-var import_child_process6, import_crypto2, import_fs15, import_path12, import_util11, run, WorkspaceError, MAX_READ_BYTES, MAX_WRITE_BYTES, DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, DEFAULT_SEARCH_RESULTS, MAX_SEARCH_RESULTS, MAX_MATCH_TEXT, SKIP_DIRS, SECRET_FILE, SECRET_TEMPLATE, isSecretFile, contentHash, toPosix, WorkspaceFiles;
+var import_child_process5, import_crypto2, import_fs15, import_path13, import_util11, run, WorkspaceError, MAX_READ_BYTES, MAX_WRITE_BYTES, DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, DEFAULT_SEARCH_RESULTS, MAX_SEARCH_RESULTS, MAX_MATCH_TEXT, SKIP_DIRS, SECRET_FILE, SECRET_TEMPLATE, isSecretFile, contentHash, toPosix, WorkspaceFiles;
 var init_files = __esm({
   "src/commands/workspace/files.ts"() {
-    import_child_process6 = require("child_process");
+    import_child_process5 = require("child_process");
     import_crypto2 = require("crypto");
     import_fs15 = require("fs");
-    import_path12 = require("path");
+    import_path13 = require("path");
     import_util11 = require("util");
     init_gitignore();
-    run = (0, import_util11.promisify)(import_child_process6.execFile);
+    run = (0, import_util11.promisify)(import_child_process5.execFile);
     WorkspaceError = class extends Error {
       constructor(message, status2 = 400) {
         super(message);
@@ -319512,11 +319541,11 @@ var init_files = __esm({
     SECRET_FILE = /^(\.env(\..+)?|.*\.(pem|key|p12|pfx|keystore|jks)|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?|\.npmrc|\.pypirc|\.netrc|credentials(\.json)?)$/i;
     SECRET_TEMPLATE = /\.(example|sample|template|dist|defaults)$/i;
     isSecretFile = (path2) => {
-      const name = (0, import_path12.basename)(path2);
+      const name = (0, import_path13.basename)(path2);
       return SECRET_FILE.test(name) && !SECRET_TEMPLATE.test(name);
     };
     contentHash = (content) => (0, import_crypto2.createHash)("sha256").update(content).digest("hex").slice(0, 16);
-    toPosix = (p) => p.split(import_path12.sep).join("/");
+    toPosix = (p) => p.split(import_path13.sep).join("/");
     WorkspaceFiles = class {
       constructor(root, options = {}) {
         this.root = root;
@@ -319526,9 +319555,9 @@ var init_files = __esm({
       /** Absolute path for a workspace-relative one, or a WorkspaceError. */
       async resolvePath(input, { forWrite = false } = {}) {
         const rel = (input ?? ".").trim() || ".";
-        const abs = (0, import_path12.resolve)(this.root, rel);
-        const fromRoot = (0, import_path12.relative)(this.root, abs);
-        if (fromRoot.startsWith("..") || (0, import_path12.isAbsolute)(fromRoot)) {
+        const abs = (0, import_path13.resolve)(this.root, rel);
+        const fromRoot = (0, import_path13.relative)(this.root, abs);
+        if (fromRoot.startsWith("..") || (0, import_path13.isAbsolute)(fromRoot)) {
           throw new WorkspaceError(
             `${input} is outside the workspace root - paths are relative to ${this.root}`,
             403
@@ -319538,8 +319567,8 @@ var init_files = __esm({
         for (; ; ) {
           try {
             const real = await import_fs15.promises.realpath(existing);
-            const realFromRoot = (0, import_path12.relative)(this.root, real);
-            if (realFromRoot.startsWith("..") || (0, import_path12.isAbsolute)(realFromRoot)) {
+            const realFromRoot = (0, import_path13.relative)(this.root, real);
+            if (realFromRoot.startsWith("..") || (0, import_path13.isAbsolute)(realFromRoot)) {
               throw new WorkspaceError(
                 `${input} resolves outside the workspace root (symlink)`,
                 403
@@ -319548,22 +319577,22 @@ var init_files = __esm({
             break;
           } catch (e2) {
             if (e2 instanceof WorkspaceError) throw e2;
-            const parent = (0, import_path12.dirname)(existing);
+            const parent = (0, import_path13.dirname)(existing);
             if (parent === existing) break;
             existing = parent;
           }
         }
-        const posix = toPosix(fromRoot) || ".";
-        if (forWrite && (posix === ".git" || posix.startsWith(".git/"))) {
+        const posix2 = toPosix(fromRoot) || ".";
+        if (forWrite && (posix2 === ".git" || posix2.startsWith(".git/"))) {
           throw new WorkspaceError(".git is not writable from the chat", 403);
         }
         if (!this.options.allowSecrets && isSecretFile(abs)) {
           throw new WorkspaceError(
-            `${posix} looks like a secrets file and is not accessible from the chat (start gcli with --allow-secrets to change that)`,
+            `${posix2} looks like a secrets file and is not accessible from the chat (start gcli with --allow-secrets to change that)`,
             403
           );
         }
-        return { abs, rel: posix };
+        return { abs, rel: posix2 };
       }
       isGitRepo() {
         this.gitRepo ??= run("git", ["rev-parse", "--is-inside-work-tree"], {
@@ -319603,7 +319632,7 @@ var init_files = __esm({
       /** The ignored ones of `paths` by git itself; null when git cannot run. */
       gitCheckIgnore(paths) {
         return new Promise((done) => {
-          const git = (0, import_child_process6.spawn)("git", ["check-ignore", "--stdin", "-z"], {
+          const git = (0, import_child_process5.spawn)("git", ["check-ignore", "--stdin", "-z"], {
             cwd: this.root
           });
           let out = "";
@@ -319631,7 +319660,7 @@ var init_files = __esm({
         const out = [];
         const walk = async (relDir) => {
           if (out.length > limit2) return;
-          const entries = await import_fs15.promises.readdir((0, import_path12.join)(this.root, relDir), { withFileTypes: true }).catch(() => []);
+          const entries = await import_fs15.promises.readdir((0, import_path13.join)(this.root, relDir), { withFileTypes: true }).catch(() => []);
           for (const entry of entries) {
             if (SKIP_DIRS.has(entry.name)) continue;
             const rel = relDir === "." ? entry.name : `${relDir}/${entry.name}`;
@@ -319675,7 +319704,7 @@ var init_files = __esm({
         entries = entries.slice(0, limit2);
         await Promise.all(
           entries.filter((e2) => e2.type === "file").map(async (e2) => {
-            const stat4 = await import_fs15.promises.stat((0, import_path12.join)(this.root, e2.path)).catch(() => void 0);
+            const stat4 = await import_fs15.promises.stat((0, import_path13.join)(this.root, e2.path)).catch(() => void 0);
             e2.size = stat4?.size;
             e2.mtimeMs = stat4 ? Math.floor(stat4.mtimeMs) : void 0;
           })
@@ -319743,7 +319772,7 @@ var init_files = __esm({
             );
           }
         }
-        await import_fs15.promises.mkdir((0, import_path12.dirname)(abs), { recursive: true });
+        await import_fs15.promises.mkdir((0, import_path13.dirname)(abs), { recursive: true });
         await import_fs15.promises.writeFile(abs, content, "utf-8");
         return {
           path: rel,
@@ -319846,7 +319875,7 @@ var init_files = __esm({
           raw = [];
           for (const file2 of await this.allFiles(rel, 2e4)) {
             if (globRe && !globRe.test(file2)) continue;
-            const text = await import_fs15.promises.readFile((0, import_path12.join)(this.root, file2)).catch(() => null);
+            const text = await import_fs15.promises.readFile((0, import_path13.join)(this.root, file2)).catch(() => null);
             if (!text || text.subarray(0, 8e3).includes(0)) continue;
             text.toString("utf-8").split("\n").forEach((line2, i2) => {
               if (raw.length <= max && re.test(line2)) {
@@ -319867,10 +319896,10 @@ var init_files = __esm({
 });
 
 // src/commands/workspace/processes.ts
-var import_child_process7, DEFAULT_TIMEOUT_S, MAX_TIMEOUT_S, MAX_STREAM_CHARS, MAX_PROCESS_LINES, MAX_PROCESSES, DEFAULT_WAIT_S, MAX_WAIT_S, KILL_GRACE_MS, ANSI2, stripAnsi, BASE_ENV, buildEnv, shellOf, killTree, terminate, TailBuffer, runCommand, ProcessManager;
+var import_child_process6, DEFAULT_TIMEOUT_S, MAX_TIMEOUT_S, MAX_STREAM_CHARS, MAX_PROCESS_LINES, MAX_PROCESSES, DEFAULT_WAIT_S, MAX_WAIT_S, KILL_GRACE_MS, ANSI2, stripAnsi, BASE_ENV, buildEnv, shellOf, killTree, terminate, TailBuffer, runCommand, ProcessManager;
 var init_processes = __esm({
   "src/commands/workspace/processes.ts"() {
-    import_child_process7 = require("child_process");
+    import_child_process6 = require("child_process");
     init_files();
     DEFAULT_TIMEOUT_S = 300;
     MAX_TIMEOUT_S = 1800;
@@ -319953,7 +319982,7 @@ var init_processes = __esm({
       if (!child.pid || child.exitCode !== null) return;
       try {
         if (process.platform === "win32") {
-          (0, import_child_process7.spawn)("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
+          (0, import_child_process6.spawn)("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
         } else {
           process.kill(-child.pid, signal);
         }
@@ -319995,7 +320024,7 @@ ${this.text}` : this.text;
       );
       const started = Date.now();
       const [shell, shellArgs] = shellOf(args.command);
-      const child = (0, import_child_process7.spawn)(shell, shellArgs, {
+      const child = (0, import_child_process6.spawn)(shell, shellArgs, {
         cwd: args.cwd,
         env: args.env,
         stdio: ["ignore", "pipe", "pipe"],
@@ -320085,7 +320114,7 @@ ${this.text}` : this.text;
           }
         }
         const [shell, shellArgs] = shellOf(args.command);
-        const child = (0, import_child_process7.spawn)(shell, shellArgs, {
+        const child = (0, import_child_process6.spawn)(shell, shellArgs, {
           cwd: args.cwd,
           env: args.env,
           stdio: ["ignore", "pipe", "pipe"],
@@ -320287,12 +320316,12 @@ function shellTty(scriptPid) {
       return tty.startsWith("/dev/pts/") ? tty : null;
     }
     if (process.platform === "darwin") {
-      const children = (0, import_child_process8.spawnSync)("pgrep", ["-P", String(scriptPid)], {
+      const children = (0, import_child_process7.spawnSync)("pgrep", ["-P", String(scriptPid)], {
         encoding: "utf8"
       }).stdout.trim();
       const pid = children.split("\n")[0];
       if (!pid) return null;
-      const tty = (0, import_child_process8.spawnSync)("ps", ["-o", "tty=", "-p", pid], {
+      const tty = (0, import_child_process7.spawnSync)("ps", ["-o", "tty=", "-p", pid], {
         encoding: "utf8"
       }).stdout.trim();
       return tty && tty !== "??" ? `/dev/${tty}` : null;
@@ -320305,7 +320334,7 @@ function dimension(value, fallback) {
   const n = Math.trunc(Number(value));
   return Number.isFinite(n) && n >= 10 && n <= 1e3 ? n : fallback;
 }
-function shellCommand(size = {}, platform2 = process.platform, hasScript = () => !(0, import_child_process8.spawnSync)("script", ["--version"]).error) {
+function shellCommand(size = {}, platform2 = process.platform, hasScript = () => !(0, import_child_process7.spawnSync)("script", ["--version"]).error) {
   if (platform2 === "win32") {
     return [process.env.ComSpec || "cmd.exe", []];
   }
@@ -320328,13 +320357,13 @@ function kill(child) {
   } catch {
   }
 }
-var import_child_process8, import_crypto3, import_fs16, import_path13, import_rxjs104, import_operators96, MAX_SESSIONS, WATCH_BATCH_MS, TerminalManager;
+var import_child_process7, import_crypto3, import_fs16, import_path14, import_rxjs104, import_operators96, MAX_SESSIONS, WATCH_BATCH_MS, TerminalManager;
 var init_terminals = __esm({
   "src/commands/workspace/terminals.ts"() {
-    import_child_process8 = require("child_process");
+    import_child_process7 = require("child_process");
     import_crypto3 = require("crypto");
     import_fs16 = require("fs");
-    import_path13 = require("path");
+    import_path14 = require("path");
     import_rxjs104 = __toESM(require_cjs());
     import_operators96 = __toESM(require_operators());
     init_files();
@@ -320365,7 +320394,7 @@ var init_terminals = __esm({
         }
         const sessionId = (0, import_crypto3.randomUUID)();
         const [command, args] = shellCommand(size);
-        const child = (0, import_child_process8.spawn)(command, args, {
+        const child = (0, import_child_process7.spawn)(command, args, {
           cwd: this.root,
           env: {
             ...this.env(),
@@ -320423,7 +320452,7 @@ ${e2.message}\r
           return { resized: false };
         }
         const flag = process.platform === "darwin" ? "-f" : "-F";
-        const result = (0, import_child_process8.spawnSync)(
+        const result = (0, import_child_process7.spawnSync)(
           "stty",
           [flag, tty, "cols", String(cols), "rows", String(rows)],
           { stdio: "ignore" }
@@ -320483,7 +320512,7 @@ ${e2.message}\r
       watchRoot(onChange) {
         try {
           return (0, import_fs16.watch)(this.root, { recursive: true }, (_event, filename) => {
-            const path2 = filename?.toString().split(import_path13.sep).join("/");
+            const path2 = filename?.toString().split(import_path14.sep).join("/");
             if (path2) {
               onChange(path2);
             }
@@ -320968,11 +320997,11 @@ __export(start_exports4, {
   WORKSPACE_VERSION: () => WORKSPACE_VERSION,
   default: () => start_default2
 });
-var import_promises18, import_path14, import_rxjs106, import_operators97, WORKSPACE_VERSION, csv, resolveWorkspace, start_default2;
+var import_promises18, import_path15, import_rxjs106, import_operators97, WORKSPACE_VERSION, csv, resolveWorkspace, start_default2;
 var init_start4 = __esm({
   "src/commands/workspace/start.ts"() {
     import_promises18 = require("fs/promises");
-    import_path14 = require("path");
+    import_path15 = require("path");
     import_rxjs106 = __toESM(require_cjs());
     import_operators97 = __toESM(require_operators());
     init_helpers();
@@ -320992,7 +321021,7 @@ var init_start4 = __esm({
       if (cmd.token) {
         return {
           id: "(from --token)",
-          name: cmd.name ?? (0, import_path14.basename)(root),
+          name: cmd.name ?? (0, import_path15.basename)(root),
           token: cmd.token,
           projectId: cmd.project ?? "",
           root
@@ -321016,7 +321045,7 @@ var init_start4 = __esm({
           )
         )
       );
-      const name = cmd.name || (0, import_path14.basename)(root);
+      const name = cmd.name || (0, import_path15.basename)(root);
       Logger.info(`Registering ${root} as local workspace "${name}"...`);
       const { workspace, token } = await (0, import_rxjs106.lastValueFrom)(
         GraphqlClienAPI.createLocalWorkspace(projectId, name)
@@ -322351,7 +322380,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.9.2" : "development";
+var version2 = true ? "1.9.3" : "development";
 var main = (argv) => {
   import_commander.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander.program));
