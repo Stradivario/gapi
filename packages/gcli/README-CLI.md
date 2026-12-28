@@ -6,6 +6,7 @@ Options:
 
 Commands:
   login [options]                                        Log in. Without --token: prints a link, opens your browser and waits for you to approve it on lambforge.com
+  setup [options]                                        Everything Claude Code needs for Lambforge: installs or updates gcli, saves the skill files, connects the MCP server and signs you in. Run it again to update
   lambda:list [options]                                  List of all lambdas for project
   lambda:get [options]                                   Get lambda by id
   lambda:create [options]
@@ -179,6 +180,21 @@ Options:
   --issuer <url>          Who signs in for your own copy of Lambforge
   -u, --url <url>         Specify api url
   -h, --help              display help for command
+i  
+   --- Subcommand: setup ---
+Usage: gcli setup [options]
+
+Everything Claude Code needs for Lambforge: installs or updates gcli, saves the skill files, connects the MCP server and signs you in. Run it again to update
+
+Options:
+  --claude-dir <dir>  The folder of Claude Code (default: the one it uses,
+                      ~/.claude)
+  --no-gcli           Do not install or update gcli
+  --no-skill          Do not save the skill files
+  --no-mcp            Do not connect the MCP server
+  --no-login          Do not sign in
+  --no-browser        Only print the login link, do not open a browser
+  -h, --help          display help for command
 i  
    --- Subcommand: lambda:list ---
 Usage: gcli lambda:list [options]

@@ -8,6 +8,7 @@ topic files next to it; source in gql-fission `src/skills/`) teaches AI
 agents to drive this CLI. `cli.md` lists every command, and `platform.md`,
 `deploy.md`, `events.md`, `clusters.md` and `agents.md` quote gcli exactly:
 
+- everything at once: `npx -y @gapi/gcli@latest setup` ([setup-command](setup-command.md));
 - install: `npm i -g @gapi/gcli` (or `npx @gapi/gcli`);
 - login: the command from Profile -> CLI (`login --token --url
   --uploadUrl`), run by the human;

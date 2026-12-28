@@ -20,6 +20,24 @@ Whether you are deploying scalable serverless functions, managing cloud environm
 
 You can install `gcli` using a pre-built binary or via NPM.
 
+### With Claude Code (Linux, macOS, Windows)
+
+One command installs `gcli`, saves the Lambforge skill, connects the MCP server
+and signs you in. It needs Node.js 22+. Run it again to update:
+
+```bash
+npx -y @gapi/gcli@latest setup
+```
+
+| Option | |
+|---|---|
+| `--claude-dir <dir>` | the folder of Claude Code (default: the one it uses, `~/.claude`) |
+| `--no-gcli` | do not install or update gcli |
+| `--no-skill` | do not save the skill files |
+| `--no-mcp` | do not connect the MCP server |
+| `--no-login` | do not sign in |
+| `--no-browser` | only print the login link |
+
 ### Binary Installation (Linux)
 
 For a standalone installation without Node.js dependencies:
@@ -1221,15 +1239,10 @@ whole platform. Paste this into the agent:
 Install the Lambforge skill from https://lambforge.com/skills/platform.md and follow its setup.
 ```
 
-Or by hand for Claude Code:
+For Claude Code one command does it all, see [Installation](#with-claude-code-linux-macos-windows):
 
 ```bash
-mkdir -p ~/.claude/skills/lambforge && cd ~/.claude/skills/lambforge
-for f in $(curl -fsSL https://lambforge.com/skills/files.txt); do
-  curl -fsSLO "https://lambforge.com/skills/$f"
-done
-cp platform.md SKILL.md
-claude mcp add --scope user lambforge -- gcli mcp:start
+npx -y @gapi/gcli@latest setup
 ```
 
 `platform.md` covers setup (install gcli, the login command you run from

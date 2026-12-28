@@ -13,6 +13,7 @@ import { registerMcpCommands } from './proxy';
 import { registerRabbitMqCommands } from './rabbitmq';
 import { registerRepoCommands } from './repo';
 import { registerRunnerCommands } from './runner';
+import { registerSetupCommands } from './setup';
 import { startCommands } from './start';
 import { registerTokenCommands } from './token';
 import { registerCronTriggerCommands } from './triggers/cron';
@@ -22,6 +23,7 @@ import { registerWorkspaceCommands } from './workspace';
 
 export const commands = [
   registerAuthCommands,
+  registerSetupCommands,
   registerLambdaCommands,
   registerProjectCommands,
   buildCommands,
