@@ -72,7 +72,15 @@ try {
     tools(serverIn(join(homedir(), '.claude.json'))),
     /LambforgeLogin/,
   );
-  assert.match(type('claude mcp list'), /lambforge:.*Connected/i);
+  // Claude Code connects only in a folder the person trusts: here it lists it
+  assert.match(type('claude mcp list'), /lambforge: .*gcli mcp:start/);
+  if (process.platform === 'win32') {
+    // the line of the home page, in the PowerShell of a new Windows
+    assert.match(
+      type('powershell -Command "npx.cmd -y @gapi/gcli@latest --version"'),
+      /^\d+\.\d+\.\d+/m,
+    );
+  }
 
   assert.match(setup(), /already connected/);
 
