@@ -1,4 +1,4 @@
-## [1.9.3](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.3) (2026-12-28)
+## [1.9.4](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.4) (2026-12-28)
 
 
 ### Bug Fixes
@@ -195,6 +195,7 @@
 * **gcli:** federation and envSecret are adopted to the cli ([244b451](https://github.com/Stradivario/gapi/commit/244b4515ae93fddbc9aace6cef917181982f9f06))
 * **gcli:** firebase-style output, deploys wait for the build ([1d689c5](https://github.com/Stradivario/gapi/commit/1d689c5e00bc29836f8db6f4b1a6b2d0f11674c6))
 * **gcli:** gcli apply - plan, confirm, then apply every lambforge.yaml ([f53fea5](https://github.com/Stradivario/gapi/commit/f53fea53fbd98972558fdd2e8abbf5feac841f1a))
+* **gcli:** gcli setup - Claude Code ready in one command on Linux, macOS and Windows ([aecb4d9](https://github.com/Stradivario/gapi/commit/aecb4d9a11c25ae88f04f28d76e9c0379ccaef82))
 * **gcli:** implement legacy URL shim to resolve url.parse() deprecation warning ([971c50e](https://github.com/Stradivario/gapi/commit/971c50e9b8ed9662d00771664cd9777a8344e7d3))
 * **gcli:** lambda:create / lambda:update apply triggers.time from lambforge.yaml ([e74b79f](https://github.com/Stradivario/gapi/commit/e74b79fa19b6adc42c98f1fa30aa97e037aeac50))
 * **gcli:** lambda:logs reads the platform log store (-f, --since, --level, --grep) [ci-skip] ([f6049dc](https://github.com/Stradivario/gapi/commit/f6049dc61992a2cce4eb194b99971f1ba75b37db))
