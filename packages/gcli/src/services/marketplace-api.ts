@@ -4,6 +4,16 @@ import type { AppManifest } from '~/commands/marketplace/manifest';
 
 import { GraphqlClienAPI } from './gql-client';
 
+/** What was said about a version: by Lambforge or by who publishes it. */
+export interface ReleaseNote {
+  at: string;
+  name?: string | null;
+  side: string;
+  text: string;
+  /** the state it was decided with; null = only said */
+  decision?: string | null;
+}
+
 /** A version of an app a project gave to the marketplace
     (graphql-server-lambdas, feature marketplace-apps). */
 export interface AppRelease {
@@ -11,13 +21,20 @@ export interface AppRelease {
   app: string;
   name: string;
   version: string;
-  approved: boolean;
-  waiting: boolean;
+  /** waiting, changes-asked, approved, rejected, replaced */
+  state: string;
+  /** listed, withdrawn, stopped */
+  appState: string;
+  appReason?: string | null;
   trialProjectId?: string | null;
   createdAt?: string | null;
+  decidedAt?: string | null;
+  /** the oldest first */
+  notes: ReleaseNote[];
 }
 
-const FIELDS = 'id app name version approved waiting trialProjectId createdAt';
+const FIELDS = `id app name version state appState appReason trialProjectId createdAt decidedAt
+  notes { at name side text decision }`;
 
 export class MarketplaceApi {
   static propose(

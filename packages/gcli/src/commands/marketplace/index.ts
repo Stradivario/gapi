@@ -3,7 +3,7 @@ import { Command } from 'commander';
 import { lazy } from '~/helpers';
 
 const DECISION =
-  '\nWhether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or declines a version.';
+  '\nWhether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or rejects a version.';
 
 /** An app for the marketplace (feature marketplace-apps): `marketplace:` of
     the lambforge.yaml at the root of a repository. */
@@ -31,7 +31,7 @@ export function registerMarketplaceCommands(program: Command) {
   program
     .command('marketplace:status')
     .description(
-      'The versions a project has sent: waiting, for everybody or declined, and where each can be tried',
+      'The versions a project has sent, how each stands, where it can be tried, and what Lambforge said about the newest',
     )
     .option('-p, --project <project>', 'The project that publishes the app')
     .option('--json', 'Machine-readable output')

@@ -22,7 +22,7 @@ import {
   AppManifest,
   manifestProblem,
 } from '../src/commands/marketplace/manifest';
-import statusCommand, { stateOf } from '../src/commands/marketplace/status';
+import statusCommand from '../src/commands/marketplace/status';
 import submitCommand from '../src/commands/marketplace/submit';
 import { discover } from '../src/commands/repo/discover';
 import { crossChecks } from '../src/commands/repo/validate';
@@ -254,8 +254,9 @@ describe('[marketplace] gcli marketplace:submit', () => {
     app: 'talk',
     name: 'Talk',
     version: '1.10.0',
-    approved: false,
-    waiting: true,
+    state: 'waiting',
+    appState: 'listed',
+    notes: [],
     trialProjectId: TRIAL,
   };
   const pinned = `project: { id: ${OURS}, name: talk }\n${APP}`;
@@ -326,40 +327,73 @@ describe('[marketplace] gcli marketplace:status', () => {
     app: 'talk',
     name: 'Talk',
     version,
-    approved: false,
-    waiting: false,
+    state: 'waiting',
+    appState: 'listed',
+    notes: [],
     trialProjectId: TRIAL,
     createdAt: '2026-12-31T10:20:30.000Z',
     ...over,
   });
 
-  it('what became of each version', () => {
-    const state = (all: AppRelease[]) => all.map((r) => stateOf(r, all));
-    expect(
-      state([
-        row('1.2.0', { waiting: true }),
-        row('1.1.0', { approved: true }),
-        row('1.0.0'),
-      ]),
-    ).toEqual(['waiting', 'for everybody', 'declined or replaced']);
-    // only the newest of an app waits, so a closed one was declined
-    expect(state([row('1.2.0'), row('3.0.0', { app: 'home' })])).toEqual([
-      'declined',
-      'declined',
-    ]);
-  });
-
-  it('a table, or JSON', async () => {
+  it('a table in our words, JSON in the words of the server', async () => {
     query.mockReturnValue(
-      of({ marketplaceAppReleases: [row('1.2.0', { waiting: true })] }),
+      of({
+        marketplaceAppReleases: [
+          row('1.2.0', { state: 'changes-asked' }),
+          row('1.1.0', { state: 'approved' }),
+          row('1.0.0', { state: 'replaced' }),
+        ],
+      }),
     );
     await statusCommand({ project: OURS });
-    expect(out).toMatch(/talk +1\.2\.0 +waiting +6b0f\w+ +2026-12-31 10:20/);
+    expect(out).toMatch(
+      /talk +1\.2\.0 +changes asked +6b0f\w+ +2026-12-31 10:20/,
+    );
+    expect(out).toMatch(/1\.1\.0 +for everybody/);
+    expect(out).toMatch(/1\.0\.0 +replaced/);
+    // nothing was said, so nothing is under the table
+    expect(out).not.toContain('===');
     expect(query.mock.calls[0][0].variables).toEqual({ projectId: OURS });
     out = '';
     await statusCommand({ project: OURS, json: true });
-    expect(JSON.parse(out)).toEqual([
-      expect.objectContaining({ version: '1.2.0', state: 'waiting' }),
-    ]);
+    expect(JSON.parse(out)[0]).toMatchObject({
+      version: '1.2.0',
+      state: 'changes-asked',
+    });
+  });
+
+  it('what was said about the newest version only', async () => {
+    const note = (text: string, over = {}) => ({
+      at: '2027-01-02T08:30:00.000Z',
+      name: 'Mira Example',
+      side: 'lambforge',
+      text,
+      decision: null,
+      ...over,
+    });
+    query.mockReturnValue(
+      of({
+        marketplaceAppReleases: [
+          row('1.2.0', {
+            state: 'changes-asked',
+            notes: [
+              note('Name the address\nin the text', {
+                decision: 'changes-asked',
+              }),
+              note('Done', { name: null, side: 'publisher' }),
+            ],
+          }),
+          row('1.1.0', { state: 'rejected', notes: [note('An old word')] }),
+        ],
+      }),
+    );
+    await statusCommand({ project: OURS });
+    expect(out).toContain('=== Talk 1.2.0: changes asked');
+    expect(out).toContain(
+      'Mira Example (Lambforge) - 2027-01-02 08:30 - changes asked',
+    );
+    expect(out).toContain('  Name the address\n  in the text');
+    expect(out).toContain('publisher - 2027-01-02 08:30');
+    expect(out).not.toContain('An old word');
   });
 });
