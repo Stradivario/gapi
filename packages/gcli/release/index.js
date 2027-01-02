@@ -247458,6 +247458,8 @@ var init_build = __esm({
                 return (0, import_rxjs22.defer)(
                   () => esbuild2.build({
                     ...options,
+                    // modules, error types and log lines go by the names of classes
+                    keepNames: options.minify,
                     // Decorator metadata needs the project's tsconfig; without one
                     // the plugin failed with "[plugin: tsc] failed to open
                     // 'undefined'" - plain esbuild handles a project without it.
@@ -323277,7 +323279,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.9.6" : "development";
+var version2 = true ? "1.9.7" : "development";
 var main = (argv) => {
   import_commander2.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander2.program));
