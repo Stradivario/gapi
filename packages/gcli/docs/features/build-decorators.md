@@ -17,6 +17,10 @@ removed strings and comments with regular expressions first. An empty string
 bundled without its types, with no warning, and got the wrong objects at run
 time. Of 2253 files with decorators in our repositories it missed 11.
 
+`minify: true` (`options.bundler`, or `--minify`) keeps the names of classes and
+functions: modules are registered by the name of their class, and logs and
+errors name them. Everything else is shortened and comments are gone.
+
 ## Files
 
 - `src/commands/build/decorators.ts` - the plugin

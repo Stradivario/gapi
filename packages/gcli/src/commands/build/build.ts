@@ -56,6 +56,8 @@ export default async (args: BuildArguments) => {
             return defer(() =>
               esbuild.build({
                 ...options,
+                // modules, error types and log lines go by the names of classes
+                keepNames: options.minify,
                 // Decorator metadata needs the project's tsconfig; without one
                 // the plugin failed with "[plugin: tsc] failed to open
                 // 'undefined'" - plain esbuild handles a project without it.
