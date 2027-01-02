@@ -101,7 +101,7 @@ Commands:
   domain:apply [options]                                 Claim, add and route the domains listed under domains: in lambforge.yaml
   marketplace:check [path]                               Check the app under marketplace: in the lambforge.yaml at the root of the repository, before anything is sent. Needs no sign-in
   marketplace:submit [options] [path]                    Check the app, then send it as a new version, with the lambdas that run in its project now (deploy first). Only the --try project can install it until a person approves it. A version that was sent never changes
-  marketplace:status [options]                           The versions a project has sent: waiting, for everybody or declined, and where each can be tried
+  marketplace:status [options]                           The versions a project has sent, how each stands, where it can be tried, and what Lambforge said about the newest
   validate [options] [path]                              Check every lambforge.yaml of the repository (unknown keys, wrong types, clashing names); --online also against the live platform API
   plan [options] [path]                                  Compare every lambforge.yaml of the repository with what runs in the project: in sync, will change, missing, unmanaged
   apply [options] [path]                                 Make every lambforge.yaml of the repository true: shows the plan, asks, then creates / updates environments, lambdas (waiting for each build), time + queue triggers and domains. Never deletes.
@@ -1604,19 +1604,19 @@ Options:
   -p, --project <project>  The project that publishes the app
   -h, --help               display help for command
 
-Whether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or declines a version.
+Whether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or rejects a version.
 i  
    --- Subcommand: marketplace:status ---
 Usage: gcli marketplace:status [options]
 
-The versions a project has sent: waiting, for everybody or declined, and where each can be tried
+The versions a project has sent, how each stands, where it can be tried, and what Lambforge said about the newest
 
 Options:
   -p, --project <project>  The project that publishes the app
   --json                   Machine-readable output
   -h, --help               display help for command
 
-Whether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or declines a version.
+Whether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or rejects a version.
 i  
    --- Subcommand: validate ---
 Usage: gcli validate [options] [path]

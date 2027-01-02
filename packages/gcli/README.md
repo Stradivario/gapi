@@ -777,13 +777,14 @@ marketplace:
 ```bash
 gcli marketplace:check                     # every mistake; sends nothing, needs no sign-in
 gcli marketplace:submit --try <project id> # check, then send the version
-gcli marketplace:status                    # waiting, for everybody or declined
+gcli marketplace:status                    # how each version stands, and what was said
 ```
 
 `marketplace:submit` copies the lambdas that run in the project at that moment,
 so deploy first. Until a person at Lambforge approves the version, only the
-`--try` project can install it. Approving and declining are done in the
-dashboard, never by a command. A version that was sent never changes: raise
+`--try` project can install it. Approving and rejecting are done in the
+dashboard, never by a command; `marketplace:status` shows the words that came
+with it, and you answer in the Marketplace of your project. A version that was sent never changes: raise
 `version` for the next one.
 
 ### MCP Server Functions
