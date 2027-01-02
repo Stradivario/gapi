@@ -9498,19 +9498,19 @@ var require_Observable = __commonJS({
     var config_1 = require_config();
     var isFunction_1 = require_isFunction();
     var errorContext_1 = require_errorContext();
-    var Observable31 = (function() {
-      function Observable32(subscribe) {
+    var Observable32 = (function() {
+      function Observable33(subscribe) {
         if (subscribe) {
           this._subscribe = subscribe;
         }
       }
-      Observable32.prototype.lift = function(operator) {
-        var observable = new Observable32();
+      Observable33.prototype.lift = function(operator) {
+        var observable = new Observable33();
         observable.source = this;
         observable.operator = operator;
         return observable;
       };
-      Observable32.prototype.subscribe = function(observerOrNext, error48, complete) {
+      Observable33.prototype.subscribe = function(observerOrNext, error48, complete) {
         var _this = this;
         var subscriber = isSubscriber(observerOrNext) ? observerOrNext : new Subscriber_1.SafeSubscriber(observerOrNext, error48, complete);
         errorContext_1.errorContext(function() {
@@ -9519,14 +9519,14 @@ var require_Observable = __commonJS({
         });
         return subscriber;
       };
-      Observable32.prototype._trySubscribe = function(sink) {
+      Observable33.prototype._trySubscribe = function(sink) {
         try {
           return this._subscribe(sink);
         } catch (err) {
           sink.error(err);
         }
       };
-      Observable32.prototype.forEach = function(next, promiseCtor) {
+      Observable33.prototype.forEach = function(next, promiseCtor) {
         var _this = this;
         promiseCtor = getPromiseCtor(promiseCtor);
         return new promiseCtor(function(resolve8, reject) {
@@ -9545,21 +9545,21 @@ var require_Observable = __commonJS({
           _this.subscribe(subscriber);
         });
       };
-      Observable32.prototype._subscribe = function(subscriber) {
+      Observable33.prototype._subscribe = function(subscriber) {
         var _a2;
         return (_a2 = this.source) === null || _a2 === void 0 ? void 0 : _a2.subscribe(subscriber);
       };
-      Observable32.prototype[observable_1.observable] = function() {
+      Observable33.prototype[observable_1.observable] = function() {
         return this;
       };
-      Observable32.prototype.pipe = function() {
+      Observable33.prototype.pipe = function() {
         var operations = [];
         for (var _i = 0; _i < arguments.length; _i++) {
           operations[_i] = arguments[_i];
         }
         return pipe_1.pipeFromArray(operations)(this);
       };
-      Observable32.prototype.toPromise = function(promiseCtor) {
+      Observable33.prototype.toPromise = function(promiseCtor) {
         var _this = this;
         promiseCtor = getPromiseCtor(promiseCtor);
         return new promiseCtor(function(resolve8, reject) {
@@ -9573,12 +9573,12 @@ var require_Observable = __commonJS({
           });
         });
       };
-      Observable32.create = function(subscribe) {
-        return new Observable32(subscribe);
+      Observable33.create = function(subscribe) {
+        return new Observable33(subscribe);
       };
-      return Observable32;
+      return Observable33;
     })();
-    exports2.Observable = Observable31;
+    exports2.Observable = Observable32;
     function getPromiseCtor(promiseCtor) {
       var _a2;
       return (_a2 = promiseCtor !== null && promiseCtor !== void 0 ? promiseCtor : config_1.config.Promise) !== null && _a2 !== void 0 ? _a2 : Promise;
@@ -12248,7 +12248,7 @@ var require_of = __commonJS({
     exports2.of = void 0;
     var args_1 = require_args();
     var from_1 = require_from();
-    function of44() {
+    function of46() {
       var args = [];
       for (var _i = 0; _i < arguments.length; _i++) {
         args[_i] = arguments[_i];
@@ -12256,7 +12256,7 @@ var require_of = __commonJS({
       var scheduler = args_1.popScheduler(args);
       return from_1.from(args, scheduler);
     }
-    exports2.of = of44;
+    exports2.of = of46;
   }
 });
 
@@ -12391,7 +12391,7 @@ var require_lastValueFrom = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.lastValueFrom = void 0;
     var EmptyError_1 = require_EmptyError();
-    function lastValueFrom91(source, config2) {
+    function lastValueFrom94(source, config2) {
       var hasConfig = typeof config2 === "object";
       return new Promise(function(resolve8, reject) {
         var _hasValue = false;
@@ -12414,7 +12414,7 @@ var require_lastValueFrom = __commonJS({
         });
       });
     }
-    exports2.lastValueFrom = lastValueFrom91;
+    exports2.lastValueFrom = lastValueFrom94;
   }
 });
 
@@ -12591,7 +12591,7 @@ var require_map = __commonJS({
     exports2.map = void 0;
     var lift_1 = require_lift();
     var OperatorSubscriber_1 = require_OperatorSubscriber();
-    function map63(project, thisArg) {
+    function map66(project, thisArg) {
       return lift_1.operate(function(source, subscriber) {
         var index = 0;
         source.subscribe(OperatorSubscriber_1.createOperatorSubscriber(subscriber, function(value) {
@@ -12599,7 +12599,7 @@ var require_map = __commonJS({
         }));
       });
     }
-    exports2.map = map63;
+    exports2.map = map66;
   }
 });
 
@@ -13069,12 +13069,12 @@ var require_defer = __commonJS({
     exports2.defer = void 0;
     var Observable_1 = require_Observable();
     var innerFrom_1 = require_innerFrom();
-    function defer22(observableFactory) {
+    function defer24(observableFactory) {
       return new Observable_1.Observable(function(subscriber) {
         innerFrom_1.innerFrom(observableFactory()).subscribe(subscriber);
       });
     }
-    exports2.defer = defer22;
+    exports2.defer = defer24;
   }
 });
 
@@ -16648,7 +16648,7 @@ var require_switchMap = __commonJS({
     var innerFrom_1 = require_innerFrom();
     var lift_1 = require_lift();
     var OperatorSubscriber_1 = require_OperatorSubscriber();
-    function switchMap88(project, resultSelector) {
+    function switchMap90(project, resultSelector) {
       return lift_1.operate(function(source, subscriber) {
         var innerSubscriber = null;
         var index = 0;
@@ -16672,7 +16672,7 @@ var require_switchMap = __commonJS({
         }));
       });
     }
-    exports2.switchMap = switchMap88;
+    exports2.switchMap = switchMap90;
   }
 });
 
@@ -16792,7 +16792,7 @@ var require_tap = __commonJS({
     var lift_1 = require_lift();
     var OperatorSubscriber_1 = require_OperatorSubscriber();
     var identity_1 = require_identity();
-    function tap84(observerOrNext, error48, complete) {
+    function tap87(observerOrNext, error48, complete) {
       var tapObserver = isFunction_1.isFunction(observerOrNext) || error48 || complete ? { next: observerOrNext, error: error48, complete } : observerOrNext;
       return tapObserver ? lift_1.operate(function(source, subscriber) {
         var _a2;
@@ -16821,7 +16821,7 @@ var require_tap = __commonJS({
         }));
       }) : identity_1.identity;
     }
-    exports2.tap = tap84;
+    exports2.tap = tap87;
   }
 });
 
@@ -20473,7 +20473,7 @@ function build(state2, object3) {
     }
     return node2;
   }
-  const map63 = tag.represent(object3);
+  const map66 = tag.represent(object3);
   const style = new Style();
   style.tagged = !implicitTag;
   const node = {
@@ -20483,7 +20483,7 @@ function build(state2, object3) {
     items: []
   };
   if (!state2.noRefs) state2.refs.set(object3, node);
-  for (const [objectKey, objectValue] of map63) {
+  for (const [objectKey, objectValue] of map66) {
     const key = build(state2, objectKey);
     if (key === INVALID) continue;
     const value = build(state2, objectValue);
@@ -21304,9 +21304,9 @@ var init_js_yaml = __esm({
       create: () => ({}),
       identify: isPlainObject,
       represent: (o) => {
-        const map63 = /* @__PURE__ */ new Map();
-        for (const key of Object.keys(o)) map63.set(key, o[key]);
-        return map63;
+        const map66 = /* @__PURE__ */ new Map();
+        for (const key of Object.keys(o)) map66.set(key, o[key]);
+        return map66;
       },
       addPair: (container, key, value) => {
         if (key !== null && typeof key === "object") return "object-based map does not support complex keys";
@@ -21331,9 +21331,9 @@ var init_js_yaml = __esm({
       create: () => /* @__PURE__ */ new Set(),
       identify: (data) => data instanceof Set,
       represent: (data) => {
-        const map63 = /* @__PURE__ */ new Map();
-        for (const key of data) map63.set(key, null);
-        return map63;
+        const map66 = /* @__PURE__ */ new Map();
+        for (const key of data) map66.set(key, null);
+        return map66;
       },
       addPair: (container, key, value) => {
         if (value !== null) return "cannot resolve a set item";
@@ -21446,19 +21446,19 @@ var init_js_yaml = __esm({
       identify: (data) => data instanceof Map || isPlainObject(data),
       represent: (data) => {
         if (data instanceof Map) return data;
-        const map63 = /* @__PURE__ */ new Map();
+        const map66 = /* @__PURE__ */ new Map();
         const obj = data;
-        for (const key of Object.keys(obj)) map63.set(key, obj[key]);
-        return map63;
+        for (const key of Object.keys(obj)) map66.set(key, obj[key]);
+        return map66;
       }
     });
     legacyMapTag = defineMappingTag("tag:yaml.org,2002:map", {
       create: () => ({}),
       identify: isPlainObject,
       represent: (o) => {
-        const map63 = /* @__PURE__ */ new Map();
-        for (const key of Object.keys(o)) map63.set(key, o[key]);
-        return map63;
+        const map66 = /* @__PURE__ */ new Map();
+        for (const key of Object.keys(o)) map66.set(key, o[key]);
+        return map66;
       },
       addPair: (container, key, value) => {
         const normalizedKey = normalizeKey(key);
@@ -22030,7 +22030,7 @@ var require_buffer_list = __commonJS({
         }
       }, {
         key: "join",
-        value: function join16(s2) {
+        value: function join17(s2) {
           if (this.length === 0) return "";
           var p = this.head;
           var ret = "" + p.data;
@@ -25048,7 +25048,7 @@ var require_buffer_list2 = __commonJS({
         }
       }, {
         key: "join",
-        value: function join16(s2) {
+        value: function join17(s2) {
           if (this.length === 0) return "";
           var p = this.head;
           var ret = "" + p.data;
@@ -27647,16 +27647,16 @@ var require_encoder = __commonJS({
       }
       return bl(acc);
     }
-    function encodeMap(map63, options, encode3) {
-      const acc = [getHeader(map63.size, 128, 222)];
-      const keys = [...map63.keys()];
+    function encodeMap(map66, options, encode3) {
+      const acc = [getHeader(map66.size, 128, 222)];
+      const keys = [...map66.keys()];
       if (!options.preferMap) {
         if (keys.every((item) => typeof item === "string")) {
           console.warn("Map with string only keys will be deserialized as an object!");
         }
       }
       keys.forEach((key) => {
-        acc.push(encode3(key), encode3(map63.get(key)));
+        acc.push(encode3(key), encode3(map66.get(key)));
       });
       return bl(acc);
     }
@@ -34522,7 +34522,7 @@ var require_util = __commonJS({
       return path2;
     }
     exports2.normalize = normalize2;
-    function join16(aRoot, aPath) {
+    function join17(aRoot, aPath) {
       if (aRoot === "") {
         aRoot = ".";
       }
@@ -34554,7 +34554,7 @@ var require_util = __commonJS({
       }
       return joined;
     }
-    exports2.join = join16;
+    exports2.join = join17;
     exports2.isAbsolute = function(aPath) {
       return aPath.charAt(0) === "/" || urlRegexp.test(aPath);
     };
@@ -34727,7 +34727,7 @@ var require_util = __commonJS({
             parsed.path = parsed.path.substring(0, index + 1);
           }
         }
-        sourceURL = join16(urlGenerate(parsed), sourceURL);
+        sourceURL = join17(urlGenerate(parsed), sourceURL);
       }
       return normalize2(sourceURL);
     }
@@ -35096,22 +35096,22 @@ var require_source_map_generator = __commonJS({
       }, this);
     };
     SourceMapGenerator.prototype.toJSON = function SourceMapGenerator_toJSON() {
-      var map63 = {
+      var map66 = {
         version: this._version,
         sources: this._sources.toArray(),
         names: this._names.toArray(),
         mappings: this._serializeMappings()
       };
       if (this._file != null) {
-        map63.file = this._file;
+        map66.file = this._file;
       }
       if (this._sourceRoot != null) {
-        map63.sourceRoot = this._sourceRoot;
+        map66.sourceRoot = this._sourceRoot;
       }
       if (this._sourcesContents) {
-        map63.sourcesContent = this._generateSourcesContent(map63.sources, map63.sourceRoot);
+        map66.sourcesContent = this._generateSourcesContent(map66.sources, map66.sourceRoot);
       }
-      return map63;
+      return map66;
     };
     SourceMapGenerator.prototype.toString = function SourceMapGenerator_toString() {
       return JSON.stringify(this.toJSON());
@@ -36004,7 +36004,7 @@ var require_source_node = __commonJS({
         line: 1,
         column: 0
       };
-      var map63 = new SourceMapGenerator(aArgs);
+      var map66 = new SourceMapGenerator(aArgs);
       var sourceMappingActive = false;
       var lastOriginalSource = null;
       var lastOriginalLine = null;
@@ -36014,7 +36014,7 @@ var require_source_node = __commonJS({
         generated.code += chunk;
         if (original.source !== null && original.line !== null && original.column !== null) {
           if (lastOriginalSource !== original.source || lastOriginalLine !== original.line || lastOriginalColumn !== original.column || lastOriginalName !== original.name) {
-            map63.addMapping({
+            map66.addMapping({
               source: original.source,
               original: {
                 line: original.line,
@@ -36033,7 +36033,7 @@ var require_source_node = __commonJS({
           lastOriginalName = original.name;
           sourceMappingActive = true;
         } else if (sourceMappingActive) {
-          map63.addMapping({
+          map66.addMapping({
             generated: {
               line: generated.line,
               column: generated.column
@@ -36050,7 +36050,7 @@ var require_source_node = __commonJS({
               lastOriginalSource = null;
               sourceMappingActive = false;
             } else if (sourceMappingActive) {
-              map63.addMapping({
+              map66.addMapping({
                 source: original.source,
                 original: {
                   line: original.line,
@@ -36069,9 +36069,9 @@ var require_source_node = __commonJS({
         }
       });
       this.walkSourceContents(function(sourceFile, sourceContent) {
-        map63.setSourceContent(sourceFile, sourceContent);
+        map66.setSourceContent(sourceFile, sourceContent);
       });
-      return { code: generated.code, map: map63 };
+      return { code: generated.code, map: map66 };
     };
     exports2.SourceNode = SourceNode;
   }
@@ -38411,7 +38411,7 @@ var require_typescript = __commonJS({
         makeImport: () => makeImport,
         makeStringLiteral: () => makeStringLiteral,
         mangleScopedPackageName: () => mangleScopedPackageName,
-        map: () => map63,
+        map: () => map66,
         mapAllOrFail: () => mapAllOrFail,
         mapDefined: () => mapDefined,
         mapDefinedIterator: () => mapDefinedIterator,
@@ -39055,7 +39055,7 @@ var require_typescript = __commonJS({
       function clear(array2) {
         array2.length = 0;
       }
-      function map63(array2, f3) {
+      function map66(array2, f3) {
         let result;
         if (array2 !== void 0) {
           result = [];
@@ -40584,7 +40584,7 @@ Node ${formatSyntaxKind(node.kind)} was unexpected.`,
         }
         Debug2.getFunctionName = getFunctionName;
         function formatSymbol(symbol2) {
-          return `{ name: ${unescapeLeadingUnderscores(symbol2.escapedName)}; flags: ${formatSymbolFlags(symbol2.flags)}; declarations: ${map63(symbol2.declarations, (node) => formatSyntaxKind(node.kind))} }`;
+          return `{ name: ${unescapeLeadingUnderscores(symbol2.escapedName)}; flags: ${formatSymbolFlags(symbol2.flags)}; declarations: ${map66(symbol2.declarations, (node) => formatSyntaxKind(node.kind))} }`;
         }
         Debug2.formatSymbol = formatSymbol;
         function formatEnum(value = 0, enumObject, isFlags) {
@@ -41010,7 +41010,7 @@ Node ${formatSyntaxKind(node.kind)} was unexpected.`,
               case 1:
                 return zipWith(
                   this.sources,
-                  this.targets || map63(this.sources, () => "any"),
+                  this.targets || map66(this.sources, () => "any"),
                   (s2, t2) => `${s2.__debugTypeToString()} -> ${typeof t2 === "string" ? t2 : t2.__debugTypeToString()}`
                 ).join(", ");
               case 2:
@@ -41645,10 +41645,10 @@ ${lanes.join("\n")}
         }
       }
       function formatDisjunction(alternatives) {
-        return map63(alternatives, formatAlternative).join(" || ") || "*";
+        return map66(alternatives, formatAlternative).join(" || ") || "*";
       }
       function formatAlternative(comparators) {
-        return map63(comparators, formatComparator).join(" ");
+        return map66(comparators, formatComparator).join(" ");
       }
       function formatComparator(comparator) {
         return `${comparator.operator}${comparator.operand}`;
@@ -59575,7 +59575,7 @@ ${lanes.join("\n")}
         currentDirectory = normalizePath(currentDirectory);
         const absolutePath = combinePaths(currentDirectory, path2);
         return {
-          includeFilePatterns: map63(getRegularExpressionsForWildcards(includes, absolutePath, "files"), (pattern) => `^${pattern}$`),
+          includeFilePatterns: map66(getRegularExpressionsForWildcards(includes, absolutePath, "files"), (pattern) => `^${pattern}$`),
           includeFilePattern: getRegularExpressionForWildcard(includes, absolutePath, "files"),
           includeDirectoryPattern: getRegularExpressionForWildcard(includes, absolutePath, "directories"),
           excludePattern: getRegularExpressionForWildcard(excludes, absolutePath, "exclude"),
@@ -62085,7 +62085,7 @@ ${lanes.join("\n")}
           if (isObjectBindingPattern(node)) {
             return setOriginalNode(
               setTextRange(
-                factory2.createObjectLiteralExpression(map63(node.elements, convertToObjectAssignmentElement)),
+                factory2.createObjectLiteralExpression(map66(node.elements, convertToObjectAssignmentElement)),
                 node
               ),
               node
@@ -62097,7 +62097,7 @@ ${lanes.join("\n")}
           if (isArrayBindingPattern(node)) {
             return setOriginalNode(
               setTextRange(
-                factory2.createArrayLiteralExpression(map63(node.elements, convertToArrayAssignmentElement)),
+                factory2.createArrayLiteralExpression(map66(node.elements, convertToArrayAssignmentElement)),
                 node
               ),
               node
@@ -69919,7 +69919,7 @@ ${lanes.join("\n")}
               if (some(helperNames)) {
                 helperNames.sort(compareStringsCaseSensitive);
                 const namedBindings = nodeFactory.createNamedImports(
-                  map63(helperNames, (name) => isFileLevelUniqueName(sourceFile, name) ? nodeFactory.createImportSpecifier(
+                  map66(helperNames, (name) => isFileLevelUniqueName(sourceFile, name) ? nodeFactory.createImportSpecifier(
                     /*isTypeOnly*/
                     false,
                     /*propertyName*/
@@ -80122,7 +80122,7 @@ ${lanes.join("\n")}
               break;
             }
             case "amd-dependency": {
-              context.amdDependencies = map63(
+              context.amdDependencies = map66(
                 toArray11(entryOrList),
                 (x2) => ({ name: x2.arguments.name, path: x2.arguments.path })
               );
@@ -82471,7 +82471,7 @@ ${lanes.join("\n")}
       function convertToTSConfig(configParseResult, configFileName, host) {
         var _a2, _b, _c;
         const getCanonicalFileName = createGetCanonicalFileName(host.useCaseSensitiveFileNames);
-        const files = map63(
+        const files = map66(
           filter7(
             configParseResult.fileNames,
             !((_b = (_a2 = configParseResult.options.configFile) == null ? void 0 : _a2.configFileSpecs) == null ? void 0 : _b.validatedIncludeSpecs) ? returnTrue : matchesSpecs(
@@ -82501,7 +82501,7 @@ ${lanes.join("\n")}
             version: void 0
           },
           watchOptions: watchOptionMap && optionMapToObject(watchOptionMap),
-          references: map63(configParseResult.projectReferences, (r2) => ({ ...r2, path: r2.originalPath ? r2.originalPath : "", originalPath: void 0 })),
+          references: map66(configParseResult.projectReferences, (r2) => ({ ...r2, path: r2.originalPath ? r2.originalPath : "", originalPath: void 0 })),
           files: length(files) ? files : void 0,
           ...((_c = configParseResult.options.configFile) == null ? void 0 : _c.configFileSpecs) ? {
             include: filterSameAsDefaultInclude(configParseResult.options.configFile.configFileSpecs.validatedIncludeSpecs),
@@ -83190,7 +83190,7 @@ ${lanes.join("\n")}
             const setPropertyInResultIfNotUndefined = (propertyName) => {
               if (ownConfig.raw[propertyName]) return;
               if (extendsRaw[propertyName]) {
-                result[propertyName] = map63(extendsRaw[propertyName], (path2) => startsWithConfigDirTemplate(path2) || isRootedDiskPath(path2) ? path2 : combinePaths(
+                result[propertyName] = map66(extendsRaw[propertyName], (path2) => startsWithConfigDirTemplate(path2) || isRootedDiskPath(path2) ? path2 : combinePaths(
                   relativeDifference || (relativeDifference = convertToRelativePath(getDirectoryPath(extendedConfigPath), basePath, createGetCanonicalFileName(host.useCaseSensitiveFileNames))),
                   path2
                 ));
@@ -83499,7 +83499,7 @@ ${lanes.join("\n")}
         }
       }
       function convertJsonOptionOfListType(option, values, basePath, errors, propertyAssignment, valueExpression, sourceFile) {
-        return filter7(map63(values, (v, index) => convertJsonOption(option.element, v, basePath, errors, propertyAssignment, valueExpression == null ? void 0 : valueExpression.elements[index], sourceFile)), (v) => option.listPreserveFalsyValues ? true : !!v);
+        return filter7(map66(values, (v, index) => convertJsonOption(option.element, v, basePath, errors, propertyAssignment, valueExpression == null ? void 0 : valueExpression.elements[index], sourceFile)), (v) => option.listPreserveFalsyValues ? true : !!v);
       }
       var invalidTrailingRecursionPattern = /(?:^|\/)\*\*\/?$/;
       var wildcardDirectoryPattern = /^[^*?]*(?=\/[^/]*[*?])/;
@@ -83539,7 +83539,7 @@ ${lanes.join("\n")}
                   ".json"
                   /* Json */
                 ));
-                const includeFilePatterns = map63(getRegularExpressionsForWildcards(includes, basePath, "files"), (pattern) => `^${pattern}$`);
+                const includeFilePatterns = map66(getRegularExpressionsForWildcards(includes, basePath, "files"), (pattern) => `^${pattern}$`);
                 jsonOnlyIncludeRegexes = includeFilePatterns ? includeFilePatterns.map((pattern) => getRegexFromPattern(pattern, host.useCaseSensitiveFileNames)) : emptyArray;
               }
               const includeIndex = findIndex(jsonOnlyIncludeRegexes, (re) => re.test(file2));
@@ -90839,7 +90839,7 @@ ${lanes.join("\n")}
         }
         const normalizedSourcePaths = getPathsRelativeToRootDirs(sourceDirectory, rootDirs, getCanonicalFileName);
         const relativePaths = flatMap(normalizedSourcePaths, (sourcePath) => {
-          return map63(normalizedTargetPaths, (targetPath) => ensurePathIsNonModuleName(getRelativePathFromDirectory(sourcePath, targetPath, getCanonicalFileName)));
+          return map66(normalizedTargetPaths, (targetPath) => ensurePathIsNonModuleName(getRelativePathFromDirectory(sourcePath, targetPath, getCanonicalFileName)));
         });
         const shortest = min(relativePaths, compareNumberOfDirectorySeparators);
         if (!shortest) {
@@ -93884,7 +93884,7 @@ ${lanes.join("\n")}
               const exportedSymbol = exports22 ? find(symbolsToArray(exports22), (symbol2) => !!getSymbolIfSameReference(symbol2, localSymbol)) : void 0;
               const diagnostic = exportedSymbol ? error210(name, Diagnostics.Module_0_declares_1_locally_but_it_is_exported_as_2, moduleName, declarationName, symbolToString(exportedSymbol)) : error210(name, Diagnostics.Module_0_declares_1_locally_but_it_is_not_exported, moduleName, declarationName);
               if (localSymbol.declarations) {
-                addRelatedInfo(diagnostic, ...map63(localSymbol.declarations, (decl, index) => createDiagnosticForNode(decl, index === 0 ? Diagnostics._0_is_declared_here : Diagnostics.and_here, declarationName)));
+                addRelatedInfo(diagnostic, ...map66(localSymbol.declarations, (decl, index) => createDiagnosticForNode(decl, index === 0 ? Diagnostics._0_is_declared_here : Diagnostics.and_here, declarationName)));
               }
             }
           } else {
@@ -96665,7 +96665,7 @@ ${lanes.join("\n")}
               const types3 = type2.types;
               const templateHead = factory.createTemplateHead(texts[0]);
               const templateSpans = factory.createNodeArray(
-                map63(types3, (t2, i2) => factory.createTemplateLiteralTypeSpan(
+                map66(types3, (t2, i2) => factory.createTemplateLiteralTypeSpan(
                   typeToTypeNodeHelper(t2, context),
                   (i2 < types3.length - 1 ? factory.createTemplateMiddle : factory.createTemplateTail)(texts[i2 + 1])
                 ))
@@ -97034,7 +97034,7 @@ ${lanes.join("\n")}
               }
               const abstractSignatures = filter7(resolved.constructSignatures, (signature) => !!(signature.flags & 4));
               if (some(abstractSignatures)) {
-                const types3 = map63(abstractSignatures, getOrCreateTypeFromSignature);
+                const types3 = map66(abstractSignatures, getOrCreateTypeFromSignature);
                 const typeElementCount = resolved.callSignatures.length + (resolved.constructSignatures.length - abstractSignatures.length) + resolved.indexInfos.length + // exclude `prototype` when writing a class expression as a type literal, as per
                 // the logic in `createTypeNodesFromResolvedType`.
                 (context.flags & 2048 ? countWhere(resolved.properties, (p) => !(p.flags & 4194304)) : length(resolved.properties));
@@ -97252,7 +97252,7 @@ ${lanes.join("\n")}
                   const newComponents = filter7(indexInfo.components, (e2) => {
                     return !hasLateBindableName(e2);
                   });
-                  return map63(newComponents, (e2) => {
+                  return map66(newComponents, (e2) => {
                     trackComputedName(e2.name.expression, context2.enclosingDeclaration, context2);
                     return setTextRange2(
                       context2,
@@ -98061,7 +98061,7 @@ ${lanes.join("\n")}
             const parameterDeclaration = getEffectiveParameterDeclaration(parameterSymbol);
             const parameterType = getTypeOfSymbol(parameterSymbol);
             const parameterTypeNode = serializeTypeForDeclaration(context, parameterDeclaration, parameterType, parameterSymbol);
-            const modifiers = !(context.flags & 8192) && preserveModifierFlags && parameterDeclaration && canHaveModifiers(parameterDeclaration) ? map63(getModifiers(parameterDeclaration), factory.cloneNode) : void 0;
+            const modifiers = !(context.flags & 8192) && preserveModifierFlags && parameterDeclaration && canHaveModifiers(parameterDeclaration) ? map66(getModifiers(parameterDeclaration), factory.cloneNode) : void 0;
             const isRest = parameterDeclaration && isRestParameter(parameterDeclaration) || getCheckFlags(parameterSymbol) & 32768;
             const dotDotDotToken = isRest ? factory.createToken(
               26
@@ -98259,7 +98259,7 @@ ${lanes.join("\n")}
             let typeParameterNodes;
             const targetSymbol = getTargetSymbol(symbol2);
             if (targetSymbol.flags & (32 | 64 | 524288)) {
-              typeParameterNodes = factory.createNodeArray(map63(getLocalTypeParametersOfClassOrInterfaceOrTypeAlias(symbol2), (tp) => typeParameterToDeclaration(tp, context)));
+              typeParameterNodes = factory.createNodeArray(map66(getLocalTypeParametersOfClassOrInterfaceOrTypeAlias(symbol2), (tp) => typeParameterToDeclaration(tp, context)));
             }
             return typeParameterNodes;
           }
@@ -98284,7 +98284,7 @@ ${lanes.join("\n")}
                 const params = getTypeParametersOfClassOrInterface(
                   parentSymbol.flags & 2097152 ? resolveAlias(parentSymbol) : parentSymbol
                 );
-                typeParameterNodes = mapToTypeNodes(map63(params, (t2) => getMappedType(t2, nextSymbol.links.mapper)), context);
+                typeParameterNodes = mapToTypeNodes(map66(params, (t2) => getMappedType(t2, nextSymbol.links.mapper)), context);
               } else {
                 typeParameterNodes = typeParametersToTypeParameterDeclarations(symbol2, context);
               }
@@ -99107,7 +99107,7 @@ ${lanes.join("\n")}
             }
             function getNamesOfDeclaration(statement) {
               if (isVariableStatement(statement)) {
-                return filter7(map63(statement.declarationList.declarations, getNameOfDeclaration), isIdentifierAndNotUndefined);
+                return filter7(map66(statement.declarationList.declarations, getNameOfDeclaration), isIdentifierAndNotUndefined);
               }
               return filter7([getNameOfDeclaration(statement)], isIdentifierAndNotUndefined);
             }
@@ -99133,7 +99133,7 @@ ${lanes.join("\n")}
                           void 0,
                           /*isTypeOnly*/
                           false,
-                          factory.createNamedExports(map63(flatMap(excessExports, (e2) => getNamesOfDeclaration(e2)), (id) => factory.createExportSpecifier(
+                          factory.createNamedExports(map66(flatMap(excessExports, (e2) => getNamesOfDeclaration(e2)), (id) => factory.createExportSpecifier(
                             /*isTypeOnly*/
                             false,
                             /*propertyName*/
@@ -99553,7 +99553,7 @@ ${lanes.join("\n")}
               var _a22;
               const aliasType = getDeclaredTypeOfTypeAlias(symbol2);
               const typeParams = getSymbolLinks(symbol2).typeParameters;
-              const typeParamDecls = map63(typeParams, (p) => typeParameterToDeclaration(p, context));
+              const typeParamDecls = map66(typeParams, (p) => typeParameterToDeclaration(p, context));
               const jsdocAliasDecl = (_a22 = symbol2.declarations) == null ? void 0 : _a22.find(isJSDocTypeAlias);
               const commentText = getTextOfJSDocComment(jsdocAliasDecl ? jsdocAliasDecl.comment || jsdocAliasDecl.parent.comment : void 0);
               const restoreFlags = saveRestoreFlags(context);
@@ -99584,7 +99584,7 @@ ${lanes.join("\n")}
               context.approximateLength += 14 + internalSymbolName.length;
               const interfaceType = getDeclaredTypeOfClassOrInterface(symbol2);
               const localParams = getLocalTypeParametersOfClassOrInterfaceOrTypeAlias(symbol2);
-              const typeParamDecls = map63(localParams, (p) => typeParameterToDeclaration(p, context));
+              const typeParamDecls = map66(localParams, (p) => typeParameterToDeclaration(p, context));
               const baseTypes = getBaseTypes(interfaceType);
               const baseType = length(baseTypes) ? getIntersectionType(baseTypes) : void 0;
               const members = serializePropertySymbolsForClassOrInterface(
@@ -99897,7 +99897,7 @@ ${lanes.join("\n")}
                 addingDeclare = oldAddingDeclare;
                 const declarations = results;
                 results = oldResults;
-                const defaultReplaced = map63(declarations, (d) => isExportAssignment(d) && !d.isExportEquals && isIdentifier(d.expression) ? factory.createExportDeclaration(
+                const defaultReplaced = map66(declarations, (d) => isExportAssignment(d) && !d.isExportEquals && isIdentifier(d.expression) ? factory.createExportDeclaration(
                   /*modifiers*/
                   void 0,
                   /*isTypeOnly*/
@@ -99916,7 +99916,7 @@ ${lanes.join("\n")}
                   d,
                   32
                   /* Export */
-                )) ? map63(defaultReplaced, removeExportModifier) : defaultReplaced;
+                )) ? map66(defaultReplaced, removeExportModifier) : defaultReplaced;
                 fakespace = factory.updateModuleDeclaration(
                   fakespace,
                   fakespace.modifiers,
@@ -99964,7 +99964,7 @@ ${lanes.join("\n")}
                 }
                 return cleanup(factory.createExpressionWithTypeArguments(
                   expr,
-                  map63(e2.typeArguments, (a) => syntacticNodeBuilder.tryReuseExistingTypeNode(context, a) || typeToTypeNodeHelper(getTypeFromTypeNode2(context, a), context))
+                  map66(e2.typeArguments, (a) => syntacticNodeBuilder.tryReuseExistingTypeNode(context, a) || typeToTypeNodeHelper(getTypeFromTypeNode2(context, a), context))
                 ));
                 function cleanup(result2) {
                   context.enclosingDeclaration = oldEnclosing;
@@ -99983,7 +99983,7 @@ ${lanes.join("\n")}
               const oldEnclosing = context.enclosingDeclaration;
               context.enclosingDeclaration = originalDecl || oldEnclosing;
               const localParams = getLocalTypeParametersOfClassOrInterfaceOrTypeAlias(symbol2);
-              const typeParamDecls = map63(localParams, (p) => typeParameterToDeclaration(p, context));
+              const typeParamDecls = map66(localParams, (p) => typeParameterToDeclaration(p, context));
               forEach(localParams, (p) => context.approximateLength += symbolName(p.symbol).length);
               const classType = getTypeWithThisArgument(getDeclaredTypeOfClassOrInterface(symbol2));
               const baseTypes = getBaseTypes(classType);
@@ -99994,7 +99994,7 @@ ${lanes.join("\n")}
               const staticBaseType = isClass ? getBaseConstructorTypeOfClass(staticType) : anyType2;
               context.approximateLength += (length(baseTypes) ? 8 : 0) + (length(implementsExpressions) ? 11 : 0);
               const heritageClauses = [
-                ...!length(baseTypes) ? [] : [factory.createHeritageClause(96, map63(baseTypes, (b) => serializeBaseType(b, staticBaseType, localName)))],
+                ...!length(baseTypes) ? [] : [factory.createHeritageClause(96, map66(baseTypes, (b) => serializeBaseType(b, staticBaseType, localName)))],
                 ...!length(implementsExpressions) ? [] : [factory.createHeritageClause(119, implementsExpressions)]
               ];
               const symbolProps = getNonInheritedProperties(classType, baseTypes, getPropertiesOfType(classType));
@@ -100823,7 +100823,7 @@ ${lanes.join("\n")}
               let typeArgs;
               let reference;
               if (t2.target && isSymbolAccessibleByFlags(t2.target.symbol, enclosingDeclaration, flags)) {
-                typeArgs = map63(getTypeArguments(t2), (t22) => typeToTypeNodeHelper(t22, context));
+                typeArgs = map66(getTypeArguments(t2), (t22) => typeToTypeNodeHelper(t22, context));
                 reference = symbolToExpression(
                   t2.target.symbol,
                   context,
@@ -101287,7 +101287,7 @@ ${lanes.join("\n")}
         }
         function getTypeOfPrototypeProperty(prototype) {
           const classType = getDeclaredTypeOfSymbol(getParentOfSymbol(prototype));
-          return classType.typeParameters ? createTypeReference(classType, map63(classType.typeParameters, (_2) => anyType2)) : classType;
+          return classType.typeParameters ? createTypeReference(classType, map66(classType.typeParameters, (_2) => anyType2)) : classType;
         }
         function getTypeOfPropertyOfType(type2, name) {
           const prop = getPropertyOfType(type2, name);
@@ -101335,7 +101335,7 @@ ${lanes.join("\n")}
           if (source.flags & 1048576) {
             return mapType2(source, (t2) => getRestType(t2, properties2, symbol2));
           }
-          let omitKeyType = getUnionType(map63(properties2, getLiteralTypeFromPropertyName));
+          let omitKeyType = getUnionType(map66(properties2, getLiteralTypeFromPropertyName));
           const spreadableProperties = [];
           const unspreadableToRestKeys = [];
           for (const prop of getPropertiesOfType(source)) {
@@ -102061,9 +102061,9 @@ ${lanes.join("\n")}
           if (elements.length === 0 || elements.length === 1 && restElement) {
             return languageVersion >= 2 ? createIterableType(anyType2) : anyArrayType;
           }
-          const elementTypes = map63(elements, (e2) => isOmittedExpression(e2) ? anyType2 : getTypeFromBindingElement(e2, includePatternInType, reportErrors2));
+          const elementTypes = map66(elements, (e2) => isOmittedExpression(e2) ? anyType2 : getTypeFromBindingElement(e2, includePatternInType, reportErrors2));
           const minLength = findLastIndex(elements, (e2) => !(e2 === restElement || isOmittedExpression(e2) || hasDefaultValue(e2)), elements.length - 1) + 1;
-          const elementFlags = map63(
+          const elementFlags = map66(
             elements,
             (e2, i2) => e2 === restElement ? 4 : i2 >= minLength ? 2 : 1
             /* Required */
@@ -102745,7 +102745,7 @@ ${lanes.join("\n")}
         }
         function getInstantiatedConstructorsForTypeArguments(type2, typeArgumentNodes, location) {
           const signatures = getConstructorsForTypeArguments(type2, typeArgumentNodes, location);
-          const typeArguments = map63(typeArgumentNodes, getTypeFromTypeNode);
+          const typeArguments = map66(typeArgumentNodes, getTypeFromTypeNode);
           return sameMap(signatures, (sig) => some(sig.typeParameters) ? getSignatureInstantiation(sig, typeArguments, isInJSFile(location)) : sig);
         }
         function getBaseConstructorTypeOfClass(type2) {
@@ -103576,14 +103576,14 @@ ${lanes.join("\n")}
             if (isTupleType(restType)) {
               return [expandSignatureParametersWithTupleMembers(restType, restIndex, restSymbol)];
             } else if (!skipUnionExpanding && restType.flags & 1048576 && every(restType.types, isTupleType)) {
-              return map63(restType.types, (t2) => expandSignatureParametersWithTupleMembers(t2, restIndex, restSymbol));
+              return map66(restType.types, (t2) => expandSignatureParametersWithTupleMembers(t2, restIndex, restSymbol));
             }
           }
           return [sig.parameters];
           function expandSignatureParametersWithTupleMembers(restType, restIndex, restSymbol) {
             const elementTypes = getTypeArguments(restType);
             const associatedNames = getUniqAssociatedNamesFromTupleType(restType, restSymbol);
-            const restParams = map63(elementTypes, (t2, i2) => {
+            const restParams = map66(elementTypes, (t2, i2) => {
               const name = associatedNames && associatedNames[i2] ? associatedNames[i2] : getParameterNameAtPosition(sig, restIndex + i2, restType);
               const flags = restType.target.elementFlags[i2];
               const checkFlags = flags & 12 ? 32768 : flags & 2 ? 16384 : 0;
@@ -103594,7 +103594,7 @@ ${lanes.join("\n")}
             return concatenate(sig.parameters.slice(0, restIndex), restParams);
           }
           function getUniqAssociatedNamesFromTupleType(type2, restSymbol) {
-            const names3 = map63(type2.target.labeledElementDeclarations, (labeledElement, i2) => getTupleElementLabel(labeledElement, i2, type2.target.elementFlags[i2], restSymbol));
+            const names3 = map66(type2.target.labeledElementDeclarations, (labeledElement, i2) => getTupleElementLabel(labeledElement, i2, type2.target.elementFlags[i2], restSymbol));
             if (names3) {
               const duplicates = [];
               const uniqueNames = /* @__PURE__ */ new Set();
@@ -103765,7 +103765,7 @@ ${lanes.join("\n")}
               if (signatures !== masterList) {
                 const signature = signatures[0];
                 Debug.assert(!!signature, "getUnionSignatures bails early on empty signature lists and should not have empty lists on second pass");
-                results = !!signature.typeParameters && some(results, (s2) => !!s2.typeParameters && !compareTypeParametersIdentical(signature.typeParameters, s2.typeParameters)) ? void 0 : map63(results, (sig) => combineSignaturesOfUnionMembers(sig, signature));
+                results = !!signature.typeParameters && some(results, (s2) => !!s2.typeParameters && !compareTypeParametersIdentical(signature.typeParameters, s2.typeParameters)) ? void 0 : map66(results, (sig) => combineSignaturesOfUnionMembers(sig, signature));
                 if (!results) {
                   break;
                 }
@@ -103888,7 +103888,7 @@ ${lanes.join("\n")}
             for (const info of sourceInfos) {
               const indexType = info.keyType;
               if (every(types3, (t2) => !!getIndexInfoOfType(t2, indexType))) {
-                result.push(createIndexInfo(indexType, getUnionType(map63(types3, (t2) => getIndexTypeOfType(t2, indexType))), some(types3, (t2) => getIndexInfoOfType(t2, indexType).isReadonly)));
+                result.push(createIndexInfo(indexType, getUnionType(map66(types3, (t2) => getIndexTypeOfType(t2, indexType))), some(types3, (t2) => getIndexInfoOfType(t2, indexType).isReadonly)));
               }
             }
             return result;
@@ -103896,12 +103896,12 @@ ${lanes.join("\n")}
           return emptyArray;
         }
         function resolveUnionTypeMembers(type2) {
-          const callSignatures = getUnionSignatures(map63(type2.types, (t2) => t2 === globalFunctionType ? [unknownSignature] : getSignaturesOfType(
+          const callSignatures = getUnionSignatures(map66(type2.types, (t2) => t2 === globalFunctionType ? [unknownSignature] : getSignaturesOfType(
             t2,
             0
             /* Call */
           )));
-          const constructSignatures = getUnionSignatures(map63(type2.types, (t2) => getSignaturesOfType(
+          const constructSignatures = getUnionSignatures(map66(type2.types, (t2) => getSignaturesOfType(
             t2,
             1
             /* Construct */
@@ -103918,7 +103918,7 @@ ${lanes.join("\n")}
             1
             /* Construct */
           ).length > 0);
-          const mixinFlags = map63(types3, isMixinConstructorType);
+          const mixinFlags = map66(types3, isMixinConstructorType);
           if (constructorTypeCount > 0 && constructorTypeCount === countWhere(mixinFlags, (b) => b)) {
             const firstMixinIndex = mixinFlags.indexOf(
               /*searchElement*/
@@ -103959,7 +103959,7 @@ ${lanes.join("\n")}
                 /* Construct */
               );
               if (signatures.length && mixinCount > 0) {
-                signatures = map63(signatures, (s2) => {
+                signatures = map66(signatures, (s2) => {
                   const clone22 = cloneSignature(s2);
                   clone22.resolvedReturnType = includeMixinType(getReturnTypeOfSignature(s2), types3, mixinFlags, i2);
                   return clone22;
@@ -104748,7 +104748,7 @@ ${lanes.join("\n")}
               return getBaseConstraint(getSubstitutionIntersection(t2));
             }
             if (isGenericTupleType(t2)) {
-              const newElements = map63(getElementTypes(t2), (v, i2) => {
+              const newElements = map66(getElementTypes(t2), (v, i2) => {
                 const constraint = v.flags & 262144 && t2.target.elementFlags[i2] & 8 && getBaseConstraint(v) || v;
                 return constraint !== v && everyType(constraint, (c) => isArrayOrTupleType(c) && !isGenericTupleType(c)) ? constraint : v;
               });
@@ -105184,7 +105184,7 @@ ${lanes.join("\n")}
               }
             }
           }
-          return applicableInfos ? createIndexInfo(unknownType2, getIntersectionType(map63(applicableInfos, (info) => info.type)), reduceLeft(
+          return applicableInfos ? createIndexInfo(unknownType2, getIntersectionType(map66(applicableInfos, (info) => info.type)), reduceLeft(
             applicableInfos,
             (isReadonly, info) => isReadonly && info.isReadonly,
             /*initial*/
@@ -105584,7 +105584,7 @@ ${lanes.join("\n")}
               return errorType;
             }
             let type2 = signature.target ? instantiateType(getReturnTypeOfSignature(signature.target), signature.mapper) : signature.compositeSignatures ? instantiateType(getUnionOrIntersectionType(
-              map63(signature.compositeSignatures, getReturnTypeOfSignature),
+              map66(signature.compositeSignatures, getReturnTypeOfSignature),
               signature.compositeKind,
               2
               /* Subtype */
@@ -105723,7 +105723,7 @@ ${lanes.join("\n")}
         function createCanonicalSignature(signature) {
           return getSignatureInstantiation(
             signature,
-            map63(signature.typeParameters, (tp) => tp.target && !getConstraintOfTypeParameter(tp.target) ? tp.target : tp),
+            map66(signature.typeParameters, (tp) => tp.target && !getConstraintOfTypeParameter(tp.target) ? tp.target : tp),
             isInJSFile(signature.declaration)
           );
         }
@@ -105734,8 +105734,8 @@ ${lanes.join("\n")}
               return signature.baseSignatureCache;
             }
             const typeEraser = createTypeEraser(typeParameters);
-            const baseConstraintMapper = createTypeMapper(typeParameters, map63(typeParameters, (tp) => getConstraintOfTypeParameter(tp) || unknownType2));
-            let baseConstraints = map63(typeParameters, (tp) => instantiateType(tp, baseConstraintMapper) || unknownType2);
+            const baseConstraintMapper = createTypeMapper(typeParameters, map66(typeParameters, (tp) => getConstraintOfTypeParameter(tp) || unknownType2));
+            let baseConstraints = map66(typeParameters, (tp) => instantiateType(tp, baseConstraintMapper) || unknownType2);
             for (let i2 = 0; i2 < typeParameters.length - 1; i2++) {
               baseConstraints = instantiateTypes(baseConstraints, baseConstraintMapper);
             }
@@ -106005,7 +106005,7 @@ ${lanes.join("\n")}
               return concatenate(type2.target.outerTypeParameters, (_a2 = type2.target.localTypeParameters) == null ? void 0 : _a2.map(() => errorType)) || emptyArray;
             }
             const node = type2.node;
-            const typeArguments = !node ? emptyArray : node.kind === 184 ? concatenate(type2.target.outerTypeParameters, getEffectiveTypeArguments2(node, type2.target.localTypeParameters)) : node.kind === 189 ? [getTypeFromTypeNode(node.elementType)] : map63(node.elements, getTypeFromTypeNode);
+            const typeArguments = !node ? emptyArray : node.kind === 184 ? concatenate(type2.target.outerTypeParameters, getEffectiveTypeArguments2(node, type2.target.localTypeParameters)) : node.kind === 189 ? [getTypeFromTypeNode(node.elementType)] : map66(node.elements, getTypeFromTypeNode);
             if (popTypeResolution()) {
               type2.resolvedTypeArguments ?? (type2.resolvedTypeArguments = type2.mapper ? instantiateTypes(typeArguments, type2.mapper) : typeArguments);
             } else {
@@ -106411,7 +106411,7 @@ ${lanes.join("\n")}
           return links.resolvedType;
         }
         function typeArgumentsFromTypeReferenceNode(node) {
-          return map63(node.typeArguments, getTypeFromTypeNode);
+          return map66(node.typeArguments, getTypeFromTypeNode);
         }
         function getTypeFromTypeQueryNode(node) {
           const links = getNodeLinks(node);
@@ -106884,8 +106884,8 @@ ${lanes.join("\n")}
           if (elementType) {
             return readonly2 ? globalReadonlyArrayType : globalArrayType;
           }
-          const elementFlags = map63(node.elements, getTupleElementFlags);
-          return getTupleTargetType(elementFlags, readonly2, map63(node.elements, memberIfLabeledElementDeclaration));
+          const elementFlags = map66(node.elements, getTupleElementFlags);
+          return getTupleTargetType(elementFlags, readonly2, map66(node.elements, memberIfLabeledElementDeclaration));
         }
         function memberIfLabeledElementDeclaration(member) {
           return isNamedTupleMember(member) || isParameter(member) ? member : void 0;
@@ -106958,7 +106958,7 @@ ${lanes.join("\n")}
                 void 0
               );
             } else {
-              const elementTypes = node.kind === 189 ? [getTypeFromTypeNode(node.elementType)] : map63(node.elements, getTypeFromTypeNode);
+              const elementTypes = node.kind === 189 ? [getTypeFromTypeNode(node.elementType)] : map66(node.elements, getTypeFromTypeNode);
               links.resolvedType = createNormalizedTypeReference(target2, elementTypes);
             }
           }
@@ -106968,7 +106968,7 @@ ${lanes.join("\n")}
           return isTypeOperatorNode(node) && node.operator === 148;
         }
         function createTupleType(elementTypes, elementFlags, readonly2 = false, namedMemberDeclarations = []) {
-          const tupleTarget = getTupleTargetType(elementFlags || map63(
+          const tupleTarget = getTupleTargetType(elementFlags || map66(
             elementTypes,
             (_2) => 1
             /* Required */
@@ -106979,7 +106979,7 @@ ${lanes.join("\n")}
           if (elementFlags.length === 1 && elementFlags[0] & 4) {
             return readonly2 ? globalReadonlyArrayType : globalArrayType;
           }
-          const key = map63(elementFlags, (f3) => f3 & 1 ? "#" : f3 & 2 ? "?" : f3 & 4 ? "." : "*").join() + (readonly2 ? "R" : "") + (some(namedMemberDeclarations, (node) => !!node) ? "," + map63(namedMemberDeclarations, (node) => node ? getNodeId(node) : "_").join(",") : "");
+          const key = map66(elementFlags, (f3) => f3 & 1 ? "#" : f3 & 2 ? "?" : f3 & 4 ? "." : "*").join() + (readonly2 ? "R" : "") + (some(namedMemberDeclarations, (node) => !!node) ? "," + map66(namedMemberDeclarations, (node) => node ? getNodeId(node) : "_").join(",") : "");
           let type2 = tupleTypes.get(key);
           if (!type2) {
             tupleTypes.set(key, type2 = createTupleTargetType(elementFlags, readonly2, namedMemberDeclarations));
@@ -107054,7 +107054,7 @@ ${lanes.join("\n")}
           if (target2.combinedFlags & 8) {
             const unionIndex = findIndex(elementTypes, (t2, i2) => !!(target2.elementFlags[i2] & 8 && t2.flags & (131072 | 1048576)));
             if (unionIndex >= 0) {
-              return checkCrossProductUnion(map63(elementTypes, (t2, i2) => target2.elementFlags[i2] & 8 ? t2 : unknownType2)) ? mapType2(elementTypes[unionIndex], (t2) => createNormalizedTupleType(target2, replaceElement(elementTypes, unionIndex, t2))) : errorType;
+              return checkCrossProductUnion(map66(elementTypes, (t2, i2) => target2.elementFlags[i2] & 8 ? t2 : unknownType2)) ? mapType2(elementTypes[unionIndex], (t2) => createNormalizedTupleType(target2, replaceElement(elementTypes, unionIndex, t2))) : errorType;
             }
           }
           const expandedTypes = [];
@@ -107224,7 +107224,7 @@ ${lanes.join("\n")}
             const source = types3[i2];
             if (hasEmptyObject || source.flags & 469499904) {
               if (source.flags & 262144 && getBaseConstraintOrType(source).flags & 1048576) {
-                if (isTypeRelatedTo(source, getUnionType(map63(types3, (t2) => t2 === source ? neverType2 : t2)), strictSubtypeRelation)) {
+                if (isTypeRelatedTo(source, getUnionType(map66(types3, (t2) => t2 === source ? neverType2 : t2)), strictSubtypeRelation)) {
                   orderedRemoveItemAt(types3, i2);
                 }
                 continue;
@@ -107487,7 +107487,7 @@ ${lanes.join("\n")}
           const links = getNodeLinks(node);
           if (!links.resolvedType) {
             const aliasSymbol = getAliasSymbolForTypeNode(node);
-            links.resolvedType = getUnionType(map63(node.types, getTypeFromTypeNode), 1, aliasSymbol, getTypeArgumentsForAliasSymbol(aliasSymbol));
+            links.resolvedType = getUnionType(map66(node.types, getTypeFromTypeNode), 1, aliasSymbol, getTypeArgumentsForAliasSymbol(aliasSymbol));
           }
           return links.resolvedType;
         }
@@ -107770,7 +107770,7 @@ ${lanes.join("\n")}
           const links = getNodeLinks(node);
           if (!links.resolvedType) {
             const aliasSymbol = getAliasSymbolForTypeNode(node);
-            const types3 = map63(node.types, getTypeFromTypeNode);
+            const types3 = map66(node.types, getTypeFromTypeNode);
             const emptyIndex = types3.length === 2 ? types3.indexOf(emptyTypeLiteralType) : -1;
             const t2 = emptyIndex >= 0 ? types3[1 - emptyIndex] : unknownType2;
             const noSupertypeReduction = !!(t2.flags & (4 | 8 | 64) || t2.flags & 134217728 && isPatternLiteralType(t2));
@@ -107879,8 +107879,8 @@ ${lanes.join("\n")}
         }
         function getLiteralTypeFromProperties(type2, include, includeOrigin) {
           const origin = includeOrigin && (getObjectFlags(type2) & (3 | 4) || type2.aliasSymbol) ? createOriginIndexType(type2) : void 0;
-          const propertyTypes = map63(getPropertiesOfType(type2), (prop) => getLiteralTypeFromProperty(prop, include));
-          const indexKeyTypes = map63(getIndexInfosOfType(type2), (info) => info !== enumNumberIndexInfo && isKeyTypeIncluded(info.keyType, include) ? info.keyType === stringType2 && include & 8 ? stringOrNumberType : info.keyType : neverType2);
+          const propertyTypes = map66(getPropertiesOfType(type2), (prop) => getLiteralTypeFromProperty(prop, include));
+          const indexKeyTypes = map66(getIndexInfosOfType(type2), (info) => info !== enumNumberIndexInfo && isKeyTypeIncluded(info.keyType, include) ? info.keyType === stringType2 && include & 8 ? stringOrNumberType : info.keyType : neverType2);
           return getUnionType(
             concatenate(propertyTypes, indexKeyTypes),
             1,
@@ -107900,7 +107900,7 @@ ${lanes.join("\n")}
         }
         function getIndexType(type2, indexFlags = 0) {
           type2 = getReducedType(type2);
-          return isNoInferType(type2) ? getNoInferType(getIndexType(type2.baseType, indexFlags)) : shouldDeferIndexType(type2, indexFlags) ? getIndexTypeForGenericType(type2, indexFlags) : type2.flags & 1048576 ? getIntersectionType(map63(type2.types, (t2) => getIndexType(t2, indexFlags))) : type2.flags & 2097152 ? getUnionType(map63(type2.types, (t2) => getIndexType(t2, indexFlags))) : getObjectFlags(type2) & 32 ? getIndexTypeForMappedType(type2, indexFlags) : type2 === wildcardType ? wildcardType : type2.flags & 2 ? neverType2 : type2.flags & (1 | 131072) ? stringNumberSymbolType : getLiteralTypeFromProperties(
+          return isNoInferType(type2) ? getNoInferType(getIndexType(type2.baseType, indexFlags)) : shouldDeferIndexType(type2, indexFlags) ? getIndexTypeForGenericType(type2, indexFlags) : type2.flags & 1048576 ? getIntersectionType(map66(type2.types, (t2) => getIndexType(t2, indexFlags))) : type2.flags & 2097152 ? getUnionType(map66(type2.types, (t2) => getIndexType(t2, indexFlags))) : getObjectFlags(type2) & 32 ? getIndexTypeForMappedType(type2, indexFlags) : type2 === wildcardType ? wildcardType : type2.flags & 2 ? neverType2 : type2.flags & (1 | 131072) ? stringNumberSymbolType : getLiteralTypeFromProperties(
             type2,
             (indexFlags & 2 ? 128 : 402653316) | (indexFlags & 1 ? 0 : 296 | 12288),
             indexFlags === 0
@@ -107938,8 +107938,8 @@ ${lanes.join("\n")}
           const links = getNodeLinks(node);
           if (!links.resolvedType) {
             links.resolvedType = getTemplateLiteralType(
-              [node.head.text, ...map63(node.templateSpans, (span) => span.literal.text)],
-              map63(node.templateSpans, (span) => getTypeFromTypeNode(span.type))
+              [node.head.text, ...map66(node.templateSpans, (span) => span.literal.text)],
+              map66(node.templateSpans, (span) => getTypeFromTypeNode(span.type))
             );
           }
           return links.resolvedType;
@@ -107970,7 +107970,7 @@ ${lanes.join("\n")}
               return newTypes[0];
             }
           }
-          const id = `${getTypeListId(newTypes)}|${map63(newTexts, (t2) => t2.length).join(",")}|${newTexts.join("")}`;
+          const id = `${getTypeListId(newTypes)}|${map66(newTexts, (t2) => t2.length).join(",")}|${newTexts.join("")}`;
           let type2 = templateLiteralTypes.get(id);
           if (!type2) {
             templateLiteralTypes.set(id, type2 = createTemplateLiteralType(newTexts, newTypes));
@@ -108200,7 +108200,7 @@ ${lanes.join("\n")}
                   diagnostics.add(createDiagnosticForNode(accessExpression, Diagnostics.Property_0_does_not_exist_on_type_1, indexType.value, typeToString(objectType2)));
                   return undefinedType2;
                 } else if (indexType.flags & (8 | 4)) {
-                  const types3 = map63(objectType2.properties, (property) => {
+                  const types3 = map66(objectType2.properties, (property) => {
                     return getTypeOfSymbol(property);
                   });
                   return getUnionType(append(types3, undefinedType2));
@@ -108361,13 +108361,13 @@ ${lanes.join("\n")}
         }
         function distributeIndexOverObjectType(objectType2, indexType, writing) {
           if (objectType2.flags & 1048576 || objectType2.flags & 2097152 && !shouldDeferIndexType(objectType2)) {
-            const types3 = map63(objectType2.types, (t2) => getSimplifiedType(getIndexedAccessType(t2, indexType), writing));
+            const types3 = map66(objectType2.types, (t2) => getSimplifiedType(getIndexedAccessType(t2, indexType), writing));
             return objectType2.flags & 2097152 || writing ? getIntersectionType(types3) : getUnionType(types3);
           }
         }
         function distributeObjectOverIndexType(objectType2, indexType, writing) {
           if (indexType.flags & 1048576) {
-            const types3 = map63(indexType.types, (t2) => getSimplifiedType(getIndexedAccessType(objectType2, t2), writing));
+            const types3 = map66(indexType.types, (t2) => getSimplifiedType(getIndexedAccessType(objectType2, t2), writing));
             return writing ? getIntersectionType(types3) : getUnionType(types3);
           }
         }
@@ -108650,7 +108650,7 @@ ${lanes.join("\n")}
               const newRoot = newType.root;
               if (newRoot.outerTypeParameters) {
                 const typeParamMapper = combineTypeMappers(newType.mapper, newMapper);
-                const typeArguments = map63(newRoot.outerTypeParameters, (t2) => getMappedType(t2, typeParamMapper));
+                const typeArguments = map66(newRoot.outerTypeParameters, (t2) => getMappedType(t2, typeParamMapper));
                 const newRootMapper = createTypeMapper(newRoot.outerTypeParameters, typeArguments);
                 const newCheckType = newRoot.isDistributive ? getMappedType(newRoot.checkType, newRootMapper) : void 0;
                 if (!newCheckType || newCheckType === newRoot.checkType || !(newCheckType.flags & (1048576 | 131072))) {
@@ -109311,7 +109311,7 @@ ${lanes.join("\n")}
         }
         function createBackreferenceMapper(context, index) {
           const forwardInferences = context.inferences.slice(index);
-          return createTypeMapper(map63(forwardInferences, (i2) => i2.typeParameter), map63(forwardInferences, () => unknownType2));
+          return createTypeMapper(map66(forwardInferences, (i2) => i2.typeParameter), map66(forwardInferences, () => unknownType2));
         }
         function createOuterReturnMapper(context) {
           return context.outerReturnMapper ?? (context.outerReturnMapper = mergeTypeMappers(context.returnMapper, cloneInferenceContext(context).mapper));
@@ -109342,7 +109342,7 @@ ${lanes.join("\n")}
         function instantiateSignature(signature, mapper, eraseTypeParameters) {
           let freshTypeParameters;
           if (signature.typeParameters && !eraseTypeParameters) {
-            freshTypeParameters = map63(signature.typeParameters, cloneTypeParameter);
+            freshTypeParameters = map66(signature.typeParameters, cloneTypeParameter);
             mapper = combineTypeMappers(createTypeMapper(signature.typeParameters, freshTypeParameters), mapper);
             for (const tp of freshTypeParameters) {
               tp.mapper = mapper;
@@ -109414,7 +109414,7 @@ ${lanes.join("\n")}
           }
           if (typeParameters.length) {
             const combinedMapper = combineTypeMappers(type2.mapper, mapper);
-            const typeArguments = map63(typeParameters, (t2) => getMappedType(t2, combinedMapper));
+            const typeArguments = map66(typeParameters, (t2) => getMappedType(t2, combinedMapper));
             const newAliasSymbol = aliasSymbol || type2.aliasSymbol;
             const newAliasTypeArguments = aliasSymbol ? aliasTypeArguments : instantiateTypes(type2.aliasTypeArguments, mapper);
             const id = getTypeListId(typeArguments) + getAliasId(newAliasSymbol, newAliasTypeArguments);
@@ -109526,7 +109526,7 @@ ${lanes.join("\n")}
                   return instantiateMappedTupleType(t2, type2, typeVariable, mapper);
                 }
                 if (isArrayOrTupleOrIntersection(t2)) {
-                  return getIntersectionType(map63(t2.types, instantiateConstituent));
+                  return getIntersectionType(map66(t2.types, instantiateConstituent));
                 }
               }
               return instantiateAnonymousType(type2, prependTypeMapping(typeVariable, t2, mapper));
@@ -109541,12 +109541,12 @@ ${lanes.join("\n")}
           const elementFlags = tupleType2.target.elementFlags;
           const fixedLength = tupleType2.target.fixedLength;
           const fixedMapper = fixedLength ? prependTypeMapping(typeVariable, tupleType2, mapper) : mapper;
-          const newElementTypes = map63(getElementTypes(tupleType2), (type2, i2) => {
+          const newElementTypes = map66(getElementTypes(tupleType2), (type2, i2) => {
             const flags = elementFlags[i2];
             return i2 < fixedLength ? instantiateMappedTypeTemplate(mappedType, getStringLiteralType("" + i2), !!(flags & 2), fixedMapper) : flags & 8 ? instantiateType(mappedType, prependTypeMapping(typeVariable, type2, mapper)) : getElementTypeOfArrayType(instantiateType(mappedType, prependTypeMapping(typeVariable, createArrayType(type2), mapper))) ?? unknownType2;
           });
           const modifiers = getMappedTypeModifiers(mappedType);
-          const newElementFlags = modifiers & 4 ? map63(elementFlags, (f3) => f3 & 1 ? 2 : f3) : modifiers & 8 ? map63(elementFlags, (f3) => f3 & 2 ? 1 : f3) : elementFlags;
+          const newElementFlags = modifiers & 4 ? map66(elementFlags, (f3) => f3 & 1 ? 2 : f3) : modifiers & 8 ? map66(elementFlags, (f3) => f3 & 2 ? 1 : f3) : elementFlags;
           const newReadonly = getModifiedReadonlyState(tupleType2.target.readonly, getMappedTypeModifiers(mappedType));
           return contains(newElementTypes, errorType) ? errorType : createTupleType(newElementTypes, newElementFlags, newReadonly, tupleType2.target.labeledElementDeclarations);
         }
@@ -109602,7 +109602,7 @@ ${lanes.join("\n")}
         function getConditionalTypeInstantiation(type2, mapper, forConstraint, aliasSymbol, aliasTypeArguments) {
           const root = type2.root;
           if (root.outerTypeParameters) {
-            const typeArguments = map63(root.outerTypeParameters, (t2) => getMappedType(t2, mapper));
+            const typeArguments = map66(root.outerTypeParameters, (t2) => getMappedType(t2, mapper));
             const id = (forConstraint ? "C" : "") + getTypeListId(typeArguments) + getAliasId(aliasSymbol, aliasTypeArguments);
             let result = root.instantiations.get(id);
             if (!result) {
@@ -109834,7 +109834,7 @@ ${lanes.join("\n")}
               return result;
             }
           } else if (type2.flags & 2097152) {
-            return getIntersectionType(map63(type2.types, getTypeWithoutSignatures));
+            return getIntersectionType(map66(type2.types, getTypeWithoutSignatures));
           }
           return type2;
         }
@@ -109990,7 +109990,7 @@ ${lanes.join("\n")}
           }
           const returnExpression = node.body;
           const sourceReturn = getReturnTypeOfSignature(sourceSig);
-          const targetReturn = getUnionType(map63(targetSignatures, getReturnTypeOfSignature));
+          const targetReturn = getUnionType(map66(targetSignatures, getReturnTypeOfSignature));
           if (!checkTypeRelatedTo(
             sourceReturn,
             targetReturn,
@@ -112829,9 +112829,9 @@ ${lanes.join("\n")}
               false
             )) {
               if (props.length > 5) {
-                reportError(Diagnostics.Type_0_is_missing_the_following_properties_from_type_1_Colon_2_and_3_more, typeToString(source2), typeToString(target22), map63(props.slice(0, 4), (p) => symbolToString(p)).join(", "), props.length - 4);
+                reportError(Diagnostics.Type_0_is_missing_the_following_properties_from_type_1_Colon_2_and_3_more, typeToString(source2), typeToString(target22), map66(props.slice(0, 4), (p) => symbolToString(p)).join(", "), props.length - 4);
               } else {
-                reportError(Diagnostics.Type_0_is_missing_the_following_properties_from_type_1_Colon_2, typeToString(source2), typeToString(target22), map63(props, (p) => symbolToString(p)).join(", "));
+                reportError(Diagnostics.Type_0_is_missing_the_following_properties_from_type_1_Colon_2, typeToString(source2), typeToString(target22), map66(props, (p) => symbolToString(p)).join(", "));
               }
               if (shouldSkipElaboration && errorInfo) {
                 overrideNextErrorInfo++;
@@ -114408,7 +114408,7 @@ ${lanes.join("\n")}
           return createInferenceContextWorker(typeParameters.map(createInferenceInfo), signature, flags, compareTypes || compareTypesAssignable);
         }
         function cloneInferenceContext(context, extraFlags = 0) {
-          return context && createInferenceContextWorker(map63(context.inferences, cloneInferenceInfo), context.signature, context.flags | extraFlags, context.compareTypes);
+          return context && createInferenceContextWorker(map66(context.inferences, cloneInferenceInfo), context.signature, context.flags | extraFlags, context.compareTypes);
         }
         function createInferenceContextWorker(inferences, signature, flags, compareTypes) {
           const context = {
@@ -114426,8 +114426,8 @@ ${lanes.join("\n")}
         }
         function makeFixingMapperForContext(context) {
           return makeDeferredTypeMapper(
-            map63(context.inferences, (i2) => i2.typeParameter),
-            map63(context.inferences, (inference, i2) => () => {
+            map66(context.inferences, (i2) => i2.typeParameter),
+            map66(context.inferences, (inference, i2) => () => {
               if (!inference.isFixed) {
                 inferFromIntraExpressionSites(context);
                 clearCachedInferences(context.inferences);
@@ -114439,8 +114439,8 @@ ${lanes.join("\n")}
         }
         function makeNonFixingMapperForContext(context) {
           return makeDeferredTypeMapper(
-            map63(context.inferences, (i2) => i2.typeParameter),
-            map63(context.inferences, (_2, i2) => () => {
+            map66(context.inferences, (i2) => i2.typeParameter),
+            map66(context.inferences, (_2, i2) => () => {
               return getInferredType(context, i2);
             })
           );
@@ -114500,7 +114500,7 @@ ${lanes.join("\n")}
         }
         function cloneInferredPartOfContext(context) {
           const inferences = filter7(context.inferences, hasInferenceCandidates);
-          return inferences.length ? createInferenceContextWorker(map63(inferences, cloneInferenceInfo), context.signature, context.flags, context.compareTypes) : void 0;
+          return inferences.length ? createInferenceContextWorker(map66(inferences, cloneInferenceInfo), context.signature, context.flags, context.compareTypes) : void 0;
         }
         function getMapperFromContext(context) {
           return context && context.mapper;
@@ -114588,7 +114588,7 @@ ${lanes.join("\n")}
             return createArrayType(elementType, isReadonlyArrayType(source));
           }
           if (isTupleType(source)) {
-            const elementTypes = map63(getElementTypes(source), (t2) => inferReverseMappedType(t2, target2, constraint));
+            const elementTypes = map66(getElementTypes(source), (t2) => inferReverseMappedType(t2, target2, constraint));
             if (!every(elementTypes, (t2) => !!t2)) {
               return void 0;
             }
@@ -114758,7 +114758,7 @@ ${lanes.join("\n")}
           return false;
         }
         function inferTypesFromTemplateLiteralType(source, target2) {
-          return source.flags & 128 ? inferFromLiteralPartsToTemplateLiteral([source.value], emptyArray, target2) : source.flags & 134217728 ? arrayIsEqualTo(source.texts, target2.texts) ? map63(source.types, (s2, i2) => {
+          return source.flags & 128 ? inferFromLiteralPartsToTemplateLiteral([source.value], emptyArray, target2) : source.flags & 134217728 ? arrayIsEqualTo(source.texts, target2.texts) ? map66(source.types, (s2, i2) => {
             return isTypeAssignableTo(getBaseConstraintOrType(s2), getBaseConstraintOrType(target2.types[i2])) ? s2 : getStringLikeTypeForType(s2);
           }) : inferFromLiteralPartsToTemplateLiteral(source.texts, source.types, target2) : void 0;
         }
@@ -115222,8 +115222,8 @@ ${lanes.join("\n")}
               if (extendedConstraint && inferToMappedType(source, target2, extendedConstraint)) {
                 return true;
               }
-              const propTypes = map63(getPropertiesOfType(source), getTypeOfSymbol);
-              const indexTypes = map63(getIndexInfosOfType(source), (info) => info !== enumNumberIndexInfo ? info.type : neverType2);
+              const propTypes = map66(getPropertiesOfType(source), getTypeOfSymbol);
+              const indexTypes = map66(getIndexInfosOfType(source), (info) => info !== enumNumberIndexInfo ? info.type : neverType2);
               inferFromTypes(getUnionType(concatenate(propTypes, indexTypes)), getTemplateTypeFromMappedType(target2));
               return true;
             }
@@ -116310,7 +116310,7 @@ ${lanes.join("\n")}
           ) : type2;
         }
         function mapTypeWithAlias(type2, mapper, aliasSymbol, aliasTypeArguments) {
-          return type2.flags & 1048576 && aliasSymbol ? getUnionType(map63(type2.types, mapper), 1, aliasSymbol, aliasTypeArguments) : mapType2(type2, mapper);
+          return type2.flags & 1048576 && aliasSymbol ? getUnionType(map66(type2.types, mapper), 1, aliasSymbol, aliasTypeArguments) : mapType2(type2, mapper);
         }
         function extractTypesOfKind(type2, kind) {
           return filterType(type2, (t2) => (t2.flags & kind) !== 0);
@@ -117078,7 +117078,7 @@ ${lanes.join("\n")}
           }
           function getUnionOrEvolvingArrayType(types3, subtypeReduction) {
             if (isEvolvingArrayTypeList(types3)) {
-              return getEvolvingArrayType(getUnionType(map63(types3, getElementTypeOfEvolvingArrayType)));
+              return getEvolvingArrayType(getUnionType(map66(types3, getElementTypeOfEvolvingArrayType)));
             }
             const result = recombineUnknownType(getUnionType(sameMap(types3, finalizeEvolvingArrayType), subtypeReduction));
             if (result !== declaredType && result.flags & declaredType.flags & 1048576 && arrayIsEqualTo(result.types, declaredType.types)) {
@@ -117172,7 +117172,7 @@ ${lanes.join("\n")}
           function narrowTypeBySwitchOnDiscriminantProperty(type2, access2, data) {
             if (data.clauseStart < data.clauseEnd && type2.flags & 1048576 && getKeyPropertyName(type2) === getAccessedPropertyName(access2)) {
               const clauseTypes = getSwitchClauseTypes(data.switchStatement).slice(data.clauseStart, data.clauseEnd);
-              const candidate = getUnionType(map63(clauseTypes, (t2) => getConstituentTypeForKeyType(type2, t2) || unknownType2));
+              const candidate = getUnionType(map66(clauseTypes, (t2) => getConstituentTypeForKeyType(type2, t2) || unknownType2));
               if (candidate !== unknownType2) {
                 return candidate;
               }
@@ -117600,7 +117600,7 @@ ${lanes.join("\n")}
               return filterType(type2, (t2) => getTypeFacts(t2, notEqualFacts) === notEqualFacts);
             }
             const clauseWitnesses = witnesses.slice(clauseStart, clauseEnd);
-            return getUnionType(map63(clauseWitnesses, (text) => text ? narrowTypeByTypeName(type2, text) : neverType2));
+            return getUnionType(map66(clauseWitnesses, (text) => text ? narrowTypeByTypeName(type2, text) : neverType2));
           }
           function narrowTypeBySwitchOnTrue(type2, { switchStatement, clauseStart, clauseEnd }) {
             const defaultIndex = findIndex(
@@ -117635,7 +117635,7 @@ ${lanes.join("\n")}
               return type2;
             }
             const clauses = switchStatement.caseBlock.clauses.slice(clauseStart, clauseEnd);
-            return getUnionType(map63(clauses, (clause) => clause.kind === 297 ? narrowType(
+            return getUnionType(map66(clauses, (clause) => clause.kind === 297 ? narrowType(
               type2,
               clause.expression,
               /*assumeTrue*/
@@ -117727,7 +117727,7 @@ ${lanes.join("\n")}
               /* Construct */
             );
             if (constructSignatures.length) {
-              return getUnionType(map63(constructSignatures, (signature) => getReturnTypeOfSignature(getErasedSignature(signature))));
+              return getUnionType(map66(constructSignatures, (signature) => getReturnTypeOfSignature(getErasedSignature(signature))));
             }
             return emptyObjectType;
           }
@@ -119897,7 +119897,7 @@ ${lanes.join("\n")}
             getMatchingUnionConstituentForObjectLiteral(contextualType, node) ?? discriminateTypeByDiscriminableItems(
               contextualType,
               concatenate(
-                map63(
+                map66(
                   filter7(node.properties, (p) => {
                     if (!p.symbol) {
                       return false;
@@ -119912,7 +119912,7 @@ ${lanes.join("\n")}
                   }),
                   (prop) => [() => getContextFreeTypeOfExpression(prop.kind === 304 ? prop.initializer : prop.name), prop.symbol.escapedName]
                 ),
-                map63(
+                map66(
                   filter7(getPropertiesOfType(contextualType), (s2) => {
                     var _a2;
                     return !!(s2.flags & 16777216) && !!((_a2 = node == null ? void 0 : node.symbol) == null ? void 0 : _a2.members) && !node.symbol.members.has(s2.escapedName) && isDiscriminantProperty(contextualType, s2.escapedName);
@@ -119934,11 +119934,11 @@ ${lanes.join("\n")}
             discriminateTypeByDiscriminableItems(
               contextualType,
               concatenate(
-                map63(
+                map66(
                   filter7(node.properties, (p) => !!p.symbol && p.kind === 292 && isDiscriminantProperty(contextualType, p.symbol.escapedName) && (!p.initializer || isPossiblyDiscriminantValue(p.initializer))),
                   (prop) => [!prop.initializer ? () => trueType : () => getContextFreeTypeOfExpression(prop.initializer), prop.symbol.escapedName]
                 ),
-                map63(
+                map66(
                   filter7(getPropertiesOfType(contextualType), (s2) => {
                     var _a2;
                     if (!(s2.flags & 16777216) || !((_a2 = node == null ? void 0 : node.symbol) == null ? void 0 : _a2.members)) {
@@ -119997,13 +119997,13 @@ ${lanes.join("\n")}
           }
           if (type2.flags & 1048576) {
             return getUnionType(
-              map63(type2.types, (t2) => instantiateInstantiableTypes(t2, mapper)),
+              map66(type2.types, (t2) => instantiateInstantiableTypes(t2, mapper)),
               0
               /* None */
             );
           }
           if (type2.flags & 2097152) {
-            return getIntersectionType(map63(type2.types, (t2) => instantiateInstantiableTypes(t2, mapper)));
+            return getIntersectionType(map66(type2.types, (t2) => instantiateInstantiableTypes(t2, mapper)));
           }
           return type2;
         }
@@ -121333,7 +121333,7 @@ ${lanes.join("\n")}
             );
           }
           if (signatures.length === 0 && apparentElemType.flags & 1048576) {
-            signatures = getUnionSignatures(map63(apparentElemType.types, (t2) => getUninstantiatedJsxSignaturesOfType(t2, caller)));
+            signatures = getUnionSignatures(map66(apparentElemType.types, (t2) => getUninstantiatedJsxSignaturesOfType(t2, caller)));
           }
           return signatures;
         }
@@ -122807,7 +122807,7 @@ ${lanes.join("\n")}
         function checkTypeArguments(signature, typeArgumentNodes, reportErrors2, headMessage) {
           const isJavascript = isInJSFile(signature.declaration);
           const typeParameters = signature.typeParameters;
-          const typeArgumentTypes = fillMissingTypeArguments(map63(typeArgumentNodes, getTypeFromTypeNode), typeParameters, getMinTypeArgumentCount(typeParameters), isJavascript);
+          const typeArgumentTypes = fillMissingTypeArguments(map66(typeArgumentNodes, getTypeFromTypeNode), typeParameters, getMinTypeArgumentCount(typeParameters), isJavascript);
           let mapper;
           for (let i2 = 0; i2 < typeArgumentNodes.length; i2++) {
             Debug.assert(typeParameters[i2] !== void 0, "Should not call checkTypeArguments with too many type arguments");
@@ -123488,7 +123488,7 @@ ${lanes.join("\n")}
                 const diags = max > 1 ? allDiagnostics[minIndex] : flatten(allDiagnostics);
                 Debug.assert(diags.length > 0, "No errors reported for 3 or fewer overload signatures");
                 let chain = chainDiagnosticMessages(
-                  map63(diags, createDiagnosticMessageChainFromDiagnostic),
+                  map66(diags, createDiagnosticMessageChainFromDiagnostic),
                   Diagnostics.No_overload_matches_this_call
                 );
                 if (headMessage) {
@@ -128056,7 +128056,7 @@ ${lanes.join("\n")}
                   if (returnSignature && !returnSignature.typeParameters && !every(context.inferences, hasInferenceCandidates)) {
                     const uniqueTypeParameters = getUniqueTypeParameters(context, signature.typeParameters);
                     const instantiatedSignature = getSignatureInstantiationWithoutFillingInTypeArguments(signature, uniqueTypeParameters);
-                    const inferences = map63(context.inferences, (info) => createInferenceInfo(info.typeParameter));
+                    const inferences = map66(context.inferences, (info) => createInferenceInfo(info.typeParameter));
                     applyToParameterTypes(instantiatedSignature, contextualSignature, (source, target2) => {
                       inferTypes(
                         inferences,
@@ -129004,7 +129004,7 @@ ${lanes.join("\n")}
           return getEffectiveTypeArguments2(node, typeParameters)[index];
         }
         function getEffectiveTypeArguments2(node, typeParameters) {
-          return fillMissingTypeArguments(map63(node.typeArguments, getTypeFromTypeNode), typeParameters, getMinTypeArgumentCount(typeParameters), isInJSFile(node));
+          return fillMissingTypeArguments(map66(node.typeArguments, getTypeFromTypeNode), typeParameters, getMinTypeArgumentCount(typeParameters), isInJSFile(node));
         }
         function checkTypeArgumentConstraints(node, typeParameters) {
           let typeArguments;
@@ -129650,7 +129650,7 @@ ${lanes.join("\n")}
             return void 0;
           }
           const onfulfilledParameterType = getTypeWithFacts(
-            getUnionType(map63(candidates, getTypeOfFirstParameterOfSignature)),
+            getUnionType(map66(candidates, getTypeOfFirstParameterOfSignature)),
             2097152
             /* NEUndefinedOrNull */
           );
@@ -129669,7 +129669,7 @@ ${lanes.join("\n")}
             return void 0;
           }
           return typeAsPromise.promisedTypeOfPromise = getUnionType(
-            map63(onfulfilledParameterSignatures, getTypeOfFirstParameterOfSignature),
+            map66(onfulfilledParameterSignatures, getTypeOfFirstParameterOfSignature),
             2
             /* Subtype */
           );
@@ -131668,7 +131668,7 @@ ${lanes.join("\n")}
             }
             return noCache ? noIterationTypes : setCachedIterationTypes(type2, resolver.iterableCacheKey, noIterationTypes);
           }
-          const iteratorType = getIntersectionType(map63(validSignatures, getReturnTypeOfSignature));
+          const iteratorType = getIntersectionType(map66(validSignatures, getReturnTypeOfSignature));
           const iterationTypes = getIterationTypesOfIteratorWorker(iteratorType, resolver, errorNode, errorOutputContainer, noCache) ?? noIterationTypes;
           return noCache ? iterationTypes : setCachedIterationTypes(type2, resolver.iterableCacheKey, iterationTypes);
         }
@@ -132887,7 +132887,7 @@ ${lanes.join("\n")}
                 error210(errorNode, Diagnostics.Non_abstract_class_0_does_not_implement_inherited_abstract_member_1_from_class_2, memberInfo.typeName, first2(memberInfo.missedProperties), memberInfo.baseTypeName);
               }
             } else if (length(memberInfo.missedProperties) > 5) {
-              const missedProperties = map63(memberInfo.missedProperties.slice(0, 4), (prop) => `'${prop}'`).join(", ");
+              const missedProperties = map66(memberInfo.missedProperties.slice(0, 4), (prop) => `'${prop}'`).join(", ");
               const remainingMissedProperties = length(memberInfo.missedProperties) - 4;
               if (isClassExpression(errorNode)) {
                 error210(errorNode, Diagnostics.Non_abstract_class_expression_is_missing_implementations_for_the_following_members_of_0_Colon_1_and_2_more, memberInfo.baseTypeName, missedProperties, remainingMissedProperties);
@@ -132895,7 +132895,7 @@ ${lanes.join("\n")}
                 error210(errorNode, Diagnostics.Non_abstract_class_0_is_missing_implementations_for_the_following_members_of_1_Colon_2_and_3_more, memberInfo.typeName, memberInfo.baseTypeName, missedProperties, remainingMissedProperties);
               }
             } else {
-              const missedProperties = map63(memberInfo.missedProperties, (prop) => `'${prop}'`).join(", ");
+              const missedProperties = map66(memberInfo.missedProperties, (prop) => `'${prop}'`).join(", ");
               if (isClassExpression(errorNode)) {
                 error210(errorNode, Diagnostics.Non_abstract_class_expression_is_missing_implementations_for_the_following_members_of_0_Colon_1, memberInfo.baseTypeName, missedProperties);
               } else {
@@ -135010,7 +135010,7 @@ ${lanes.join("\n")}
             } else if (symbol2) {
               const symbolLinks2 = getSymbolLinks(symbol2);
               const declarationList = mapDefined(infos, (i2) => i2.declaration);
-              const nodeListId = map63(declarationList, getNodeId).join(",");
+              const nodeListId = map66(declarationList, getNodeId).join(",");
               if (!symbolLinks2.filteredIndexSymbolCache) {
                 symbolLinks2.filteredIndexSymbolCache = /* @__PURE__ */ new Map();
               }
@@ -136266,7 +136266,7 @@ ${lanes.join("\n")}
                       const newComponents = filter7(info.components, (e2) => {
                         return !hasLateBindableName(e2);
                       });
-                      result.push(...map63(newComponents, (e2) => {
+                      result.push(...map66(newComponents, (e2) => {
                         trackComputedName(e2.name.expression);
                         const mods = infoList === staticInfos ? [factory.createModifier(
                           126
@@ -138229,7 +138229,7 @@ ${lanes.join("\n")}
             if (sourceProperties) {
               const sourcePropertiesFiltered = findDiscriminantProperties(sourceProperties, target2);
               if (sourcePropertiesFiltered) {
-                const discriminated = discriminateTypeByDiscriminableItems(target2, map63(sourcePropertiesFiltered, (p) => [() => getTypeOfSymbol(p), p.escapedName]), isRelatedTo);
+                const discriminated = discriminateTypeByDiscriminableItems(target2, map66(sourcePropertiesFiltered, (p) => [() => getTypeOfSymbol(p), p.escapedName]), isRelatedTo);
                 if (discriminated !== target2) {
                   return discriminated;
                 }
@@ -140717,7 +140717,7 @@ ${lanes.join("\n")}
           return node.kind === 308 ? transformSourceFile(node) : transformBundle(node);
         }
         function transformBundle(node) {
-          return context.factory.createBundle(map63(node.sourceFiles, transformSourceFile));
+          return context.factory.createBundle(map66(node.sourceFiles, transformSourceFile));
         }
       }
       function getExportNeedsImportStarHelper(node) {
@@ -141666,7 +141666,7 @@ ${lanes.join("\n")}
       }
       function makeArrayAssignmentPattern(factory2, elements) {
         Debug.assertEachNode(elements, isArrayBindingOrAssignmentElement);
-        return factory2.createArrayLiteralExpression(map63(elements, factory2.converters.convertToArrayAssignmentElement));
+        return factory2.createArrayLiteralExpression(map66(elements, factory2.converters.convertToArrayAssignmentElement));
       }
       function makeObjectBindingPattern(factory2, elements) {
         Debug.assertEachNode(elements, isBindingElement);
@@ -141674,7 +141674,7 @@ ${lanes.join("\n")}
       }
       function makeObjectAssignmentPattern(factory2, elements) {
         Debug.assertEachNode(elements, isObjectBindingOrAssignmentElement);
-        return factory2.createObjectLiteralExpression(map63(elements, factory2.converters.convertToObjectAssignmentElement));
+        return factory2.createObjectLiteralExpression(map66(elements, factory2.converters.convertToObjectAssignmentElement));
       }
       function makeBindingElement(factory2, name) {
         return factory2.createBindingElement(
@@ -143120,7 +143120,7 @@ ${lanes.join("\n")}
             return setTextRange(
               factory2.createExpressionStatement(
                 factory2.inlineExpressions(
-                  map63(variables, transformInitializedVariable)
+                  map66(variables, transformInitializedVariable)
                 )
               ),
               node
@@ -143326,7 +143326,7 @@ ${lanes.join("\n")}
           currentNamespaceContainerName = localName;
           const statements = [];
           startLexicalEnvironment();
-          const members = map63(node.members, transformEnumMember);
+          const members = map66(node.members, transformEnumMember);
           insertStatementsAfterStandardPrologue(statements, endLexicalEnvironment());
           addRange(statements, members);
           currentNamespaceContainerName = savedCurrentNamespaceLocalName;
@@ -145237,7 +145237,7 @@ ${lanes.join("\n")}
             if (isDecoratedClassDeclaration) {
               Debug.assertIsDefined(pendingStatements, "Decorated classes transformed by TypeScript are expected to be within a variable declaration.");
               if (some(pendingExpressions)) {
-                addRange(pendingStatements, map63(pendingExpressions, factory2.createExpressionStatement));
+                addRange(pendingStatements, map66(pendingExpressions, factory2.createExpressionStatement));
               }
               if (some(staticPropertiesOrClassStaticBlocks)) {
                 addPropertyOrClassStaticBlockStatements(pendingStatements, staticPropertiesOrClassStaticBlocks, ((_b = node.emitNode) == null ? void 0 : _b.classThis) ?? factory2.getInternalName(node));
@@ -147026,13 +147026,13 @@ ${lanes.join("\n")}
           }
           const { false: decorators, true: metadata } = groupBy(allDecorators.decorators, isSyntheticMetadataDecorator);
           const decoratorExpressions = [];
-          addRange(decoratorExpressions, map63(decorators, transformDecorator));
+          addRange(decoratorExpressions, map66(decorators, transformDecorator));
           addRange(decoratorExpressions, flatMap(allDecorators.parameters, transformDecoratorsOfParameter));
-          addRange(decoratorExpressions, map63(metadata, transformDecorator));
+          addRange(decoratorExpressions, map66(metadata, transformDecorator));
           return decoratorExpressions;
         }
         function addClassElementDecorationStatements(statements, node, isStatic2) {
-          addRange(statements, map63(generateClassElementDecorationExpressions(node, isStatic2), (expr) => factory2.createExpressionStatement(expr)));
+          addRange(statements, map66(generateClassElementDecorationExpressions(node, isStatic2), (expr) => factory2.createExpressionStatement(expr)));
         }
         function isDecoratedClassElement(member, isStaticElement, parent2) {
           return nodeOrChildIsDecorated(
@@ -148937,7 +148937,7 @@ ${lanes.join("\n")}
             return void 0;
           }
           const decoratorExpressions = [];
-          addRange(decoratorExpressions, map63(allDecorators.decorators, transformDecorator));
+          addRange(decoratorExpressions, map66(allDecorators.decorators, transformDecorator));
           return decoratorExpressions;
         }
         function transformDecorator(decorator) {
@@ -149610,7 +149610,7 @@ ${lanes.join("\n")}
             }
             return void 0;
           }
-          return factory2.inlineExpressions(map63(variables, transformInitializedVariable));
+          return factory2.inlineExpressions(map66(variables, transformInitializedVariable));
         }
         function hoistVariableDeclarationList(node) {
           forEach(node.declarations, hoistVariable);
@@ -153026,7 +153026,7 @@ ${lanes.join("\n")}
           return target2 && target2 >= 5 ? factory2.createObjectLiteralExpression(transformJsxAttributesToProps(attrs, children)) : transformJsxAttributesToExpression(attrs, children);
         }
         function transformJsxAttributesToProps(attrs, children) {
-          const props = flatten(spanMap(attrs, isJsxSpreadAttribute, (attrs2, isSpread) => flatten(map63(attrs2, (attr) => isSpread ? transformJsxSpreadAttributeToProps(attr) : transformJsxAttributeToObjectLiteralElement(attr)))));
+          const props = flatten(spanMap(attrs, isJsxSpreadAttribute, (attrs2, isSpread) => flatten(map66(attrs2, (attr) => isSpread ? transformJsxSpreadAttributeToProps(attr) : transformJsxAttributeToObjectLiteralElement(attr)))));
           if (children) {
             props.push(children);
           }
@@ -156315,7 +156315,7 @@ ${lanes.join("\n")}
               /* NoHoisting */
             )
           );
-          const part = factory2.createVariableDeclarationList(map63(currentState.loopOutParameters, createOutVariable));
+          const part = factory2.createVariableDeclarationList(map66(currentState.loopOutParameters, createOutVariable));
           return { functionName, containsYield, functionDeclaration, part };
         }
         function createFunctionForBodyOfIterationStatement(node, currentState, outerState) {
@@ -156443,7 +156443,7 @@ ${lanes.join("\n")}
             loopFunctionExpressionName,
             /*typeArguments*/
             void 0,
-            map63(state2.loopParameters, (p) => p.name)
+            map66(state2.loopParameters, (p) => p.name)
           );
           const callResult = containsYield ? factory2.createYieldExpression(
             factory2.createToken(
@@ -157021,7 +157021,7 @@ ${lanes.join("\n")}
           return isSpreadElement(node) ? visitSpanOfSpreads : visitSpanOfNonSpreads;
         }
         function visitSpanOfSpreads(chunk) {
-          return map63(chunk, visitExpressionOfSpread);
+          return map66(chunk, visitExpressionOfSpread);
         }
         function visitExpressionOfSpread(node) {
           Debug.assertNode(node, isSpreadElement);
@@ -157593,7 +157593,7 @@ ${lanes.join("\n")}
             return setSourceMapRange(
               factory2.createExpressionStatement(
                 factory2.inlineExpressions(
-                  map63(variables, transformInitializedVariable)
+                  map66(variables, transformInitializedVariable)
                 )
               ),
               node
@@ -158151,7 +158151,7 @@ ${lanes.join("\n")}
             const variables = getInitializedVariables(initializer3);
             node = factory2.updateForStatement(
               node,
-              variables.length > 0 ? factory2.inlineExpressions(map63(variables, transformInitializedVariable)) : void 0,
+              variables.length > 0 ? factory2.inlineExpressions(map66(variables, transformInitializedVariable)) : void 0,
               visitNode3(node.condition, visitor, isExpression),
               visitNode3(node.incrementor, visitor, isExpression),
               visitIterationBody(node.statement, visitor, context)
@@ -161477,7 +161477,7 @@ ${lanes.join("\n")}
             moduleBodyBlock
           );
           const moduleName = tryGetModuleNameFromFile(factory2, node, host, compilerOptions2);
-          const dependencies = factory2.createArrayLiteralExpression(map63(dependencyGroups, (dependencyGroup) => dependencyGroup.name));
+          const dependencies = factory2.createArrayLiteralExpression(map66(dependencyGroups, (dependencyGroup) => dependencyGroup.name));
           const updated = setEmitFlags(
             factory2.updateSourceFile(
               node,
@@ -163207,7 +163207,7 @@ ${lanes.join("\n")}
           return node.kind === 308 ? transformSourceFile(node) : transformBundle(node);
         }
         function transformBundle(node) {
-          return context.factory.createBundle(map63(node.sourceFiles, transformSourceFile));
+          return context.factory.createBundle(map66(node.sourceFiles, transformSourceFile));
         }
       }
       function canProduceDiagnostics(node) {
@@ -163955,7 +163955,7 @@ ${lanes.join("\n")}
             rawLibReferenceDirectives = [];
             let hasNoDefaultLib = false;
             const bundle = factory2.createBundle(
-              map63(node.sourceFiles, (sourceFile) => {
+              map66(node.sourceFiles, (sourceFile) => {
                 if (sourceFile.isDeclarationFile) return void 0;
                 hasNoDefaultLib = hasNoDefaultLib || sourceFile.hasNoDefaultLib;
                 currentSourceFile = sourceFile;
@@ -164066,7 +164066,7 @@ ${lanes.join("\n")}
             getLibReferences()
           );
           function collectFileReferences(sourceFile) {
-            rawReferencedFiles = concatenate(rawReferencedFiles, map63(sourceFile.referencedFiles, (f3) => [sourceFile, f3]));
+            rawReferencedFiles = concatenate(rawReferencedFiles, map66(sourceFile.referencedFiles, (f3) => [sourceFile, f3]));
             rawTypeReferenceDirectives = concatenate(rawTypeReferenceDirectives, sourceFile.typeReferenceDirectives);
             rawLibReferenceDirectives = concatenate(rawLibReferenceDirectives, sourceFile.libReferenceDirectives);
           }
@@ -164280,7 +164280,7 @@ ${lanes.join("\n")}
           )) {
             return factory2.createNodeArray();
           }
-          const newParams = map63(params, (p) => ensureParameter(p, modifierMask));
+          const newParams = map66(params, (p) => ensureParameter(p, modifierMask));
           if (!newParams) {
             return factory2.createNodeArray();
           }
@@ -165032,7 +165032,7 @@ ${lanes.join("\n")}
                     void 0,
                     /*isTypeOnly*/
                     false,
-                    factory2.createNamedExports(map63(exportMappings, ([gen, exp]) => {
+                    factory2.createNamedExports(map66(exportMappings, ([gen, exp]) => {
                       return factory2.createExportSpecifier(
                         /*isTypeOnly*/
                         false,
@@ -165240,11 +165240,11 @@ ${lanes.join("\n")}
                   2
                   /* Const */
                 ));
-                const heritageClauses = factory2.createNodeArray(map63(input.heritageClauses, (clause) => {
+                const heritageClauses = factory2.createNodeArray(map66(input.heritageClauses, (clause) => {
                   if (clause.token === 96) {
                     const oldDiag2 = getSymbolAccessibilityDiagnostic;
                     getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(clause.types[0]);
-                    const newClause = factory2.updateHeritageClause(clause, map63(clause.types, (t2) => factory2.updateExpressionWithTypeArguments(t2, newId, visitNodes2(t2.typeArguments, visitDeclarationSubtree, isTypeNode))));
+                    const newClause = factory2.updateHeritageClause(clause, map66(clause.types, (t2) => factory2.updateExpressionWithTypeArguments(t2, newId, visitNodes2(t2.typeArguments, visitDeclarationSubtree, isTypeNode))));
                     getSymbolAccessibilityDiagnostic = oldDiag2;
                     return newClause;
                   }
@@ -165406,7 +165406,7 @@ ${lanes.join("\n")}
         }
         function transformHeritageClauses(nodes) {
           return factory2.createNodeArray(filter7(
-            map63(nodes, (clause) => factory2.updateHeritageClause(
+            map66(nodes, (clause) => factory2.updateHeritageClause(
               clause,
               visitNodes2(
                 factory2.createNodeArray(filter7(clause.types, (t2) => {
@@ -165528,7 +165528,7 @@ ${lanes.join("\n")}
         const moduleKind = getEmitModuleKind(compilerOptions2);
         const useDefineForClassFields = getUseDefineForClassFields(compilerOptions2);
         const transformers = [];
-        addRange(transformers, customTransformers && map63(customTransformers.before, wrapScriptTransformerFactory));
+        addRange(transformers, customTransformers && map66(customTransformers.before, wrapScriptTransformerFactory));
         transformers.push(transformTypeScript);
         if (compilerOptions2.experimentalDecorators) {
           transformers.push(transformLegacyDecorators);
@@ -165566,13 +165566,13 @@ ${lanes.join("\n")}
           transformers.push(transformGenerators);
         }
         transformers.push(getModuleTransformer(moduleKind));
-        addRange(transformers, customTransformers && map63(customTransformers.after, wrapScriptTransformerFactory));
+        addRange(transformers, customTransformers && map66(customTransformers.after, wrapScriptTransformerFactory));
         return transformers;
       }
       function getDeclarationTransformers(customTransformers) {
         const transformers = [];
         transformers.push(transformDeclarations);
-        addRange(transformers, customTransformers && map63(customTransformers.afterDeclarations, wrapDeclarationTransformerFactory));
+        addRange(transformers, customTransformers && map66(customTransformers.afterDeclarations, wrapDeclarationTransformerFactory));
         return transformers;
       }
       function wrapCustomTransformer(transformer) {
@@ -171348,7 +171348,7 @@ ${lanes.join("\n")}
           var _a2;
           if (!host.realpath || ensureTrailingDirectorySeparator(toPath3(host.realpath(rootDir))) === rootDirPath) {
             const resultFromHost = {
-              files: map63(host.readDirectory(
+              files: map66(host.readDirectory(
                 rootDir,
                 /*extensions*/
                 void 0,
@@ -171447,7 +171447,7 @@ ${lanes.join("\n")}
           function getFileSystemEntriesFromHost(dir, path2) {
             if (rootSymLinkResult && path2 === rootDirPath) return rootSymLinkResult;
             const result = {
-              files: map63(host.readDirectory(
+              files: map66(host.readDirectory(
                 dir,
                 /*extensions*/
                 void 0,
@@ -177761,7 +177761,7 @@ ${lanes.join("\n")}
         let filePathsSetList;
         const latestChangedDtsFile = buildInfo.latestChangedDtsFile ? toAbsolutePath(buildInfo.latestChangedDtsFile) : void 0;
         const fileInfos = /* @__PURE__ */ new Map();
-        const changedFilesSet = new Set(map63(buildInfo.changeFileSet, toFilePath));
+        const changedFilesSet = new Set(map66(buildInfo.changeFileSet, toFilePath));
         if (isIncrementalBundleEmitBuildInfo(buildInfo)) {
           buildInfo.fileInfos.forEach((fileInfo, index) => {
             const path2 = toFilePath(index + 1);
@@ -183686,7 +183686,7 @@ ${lanes.join("\n")}
               return factory.createArrayTypeNode(visitNode3(node.type, visitExistingNodeTreeSymbols, isTypeNode));
             }
             if (isJSDocTypeLiteral(node)) {
-              return factory.createTypeLiteralNode(map63(node.jsDocPropertyTags, (t2) => {
+              return factory.createTypeLiteralNode(map66(node.jsDocPropertyTags, (t2) => {
                 const name = visitNode3(isIdentifier(t2.name) ? t2.name : t2.name.right, visitExistingNodeTreeSymbols, isIdentifier);
                 const overrideTypeNode = resolver.getJsDocPropertyOverride(context, node, t2);
                 return factory.createPropertySignature(
@@ -183752,7 +183752,7 @@ ${lanes.join("\n")}
               } else {
                 return factory.createFunctionTypeNode(
                   visitNodes2(node.typeParameters, visitExistingNodeTreeSymbols, isTypeParameterDeclaration),
-                  map63(node.parameters, (p, i2) => factory.createParameterDeclaration(
+                  map66(node.parameters, (p, i2) => factory.createParameterDeclaration(
                     /*modifiers*/
                     void 0,
                     getEffectiveDotDotDotForParameter(p),
@@ -188035,7 +188035,7 @@ ${lanes.join("\n")}
         return expression;
       }
       function mapOneOrMany(valueOrArray, f3, resultSelector = identity) {
-        return valueOrArray ? isArray(valueOrArray) ? resultSelector(map63(valueOrArray, f3)) : f3(valueOrArray, 0) : void 0;
+        return valueOrArray ? isArray(valueOrArray) ? resultSelector(map66(valueOrArray, f3)) : f3(valueOrArray, 0) : void 0;
       }
       function firstOrOnly(valueOrArray) {
         return isArray(valueOrArray) ? first2(valueOrArray) : valueOrArray;
@@ -191969,7 +191969,7 @@ interface Symbol {
         curCancellationToken = cancellationToken;
         curSourceFile = sourceFile;
         try {
-          return map63(primaryNavBarMenuItems(rootNavigationBarNode(sourceFile)), convertToPrimaryNavBarMenuItem);
+          return map66(primaryNavBarMenuItems(rootNavigationBarNode(sourceFile)), convertToPrimaryNavBarMenuItem);
         } finally {
           reset();
         }
@@ -192622,7 +192622,7 @@ interface Symbol {
           kindModifiers: getModifiers2(n.node),
           spans: getSpans(n),
           nameSpan: n.name && getNodeSpan(n.name),
-          childItems: map63(n.children, convertToTree)
+          childItems: map66(n.children, convertToTree)
         };
       }
       function convertToPrimaryNavBarMenuItem(n) {
@@ -192631,7 +192631,7 @@ interface Symbol {
           kind: getNodeKind(n.node),
           kindModifiers: getModifiers2(n.node),
           spans: getSpans(n),
-          childItems: map63(n.children, convertToSecondaryNavBarMenuItem) || emptyChildItemArray,
+          childItems: map66(n.children, convertToSecondaryNavBarMenuItem) || emptyChildItemArray,
           indent: n.indent,
           bolded: false,
           grayed: false
@@ -194859,12 +194859,12 @@ interface Symbol {
               "args",
               /*questionToken*/
               void 0,
-              factory.createUnionTypeNode(map63(signatureDeclarations, convertSignatureParametersToTuple))
+              factory.createUnionTypeNode(map66(signatureDeclarations, convertSignatureParametersToTuple))
             )
           ]);
         }
         function convertSignatureParametersToTuple(decl) {
-          const members = map63(decl.parameters, convertParameterToNamedTupleMember);
+          const members = map66(decl.parameters, convertParameterToNamedTupleMember);
           return setEmitFlags(
             factory.createTupleTypeNode(members),
             some(members, (m2) => !!length(getSyntheticLeadingComments(m2))) ? 0 : 1
@@ -195344,9 +195344,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function doChange5(sourceFile, program2, host, changes, functionDeclaration, groupedReferences) {
         const signature = groupedReferences.signature;
-        const newFunctionDeclarationParams = map63(createNewParameters(functionDeclaration, program2, host), (param) => getSynthesizedDeepClone(param));
+        const newFunctionDeclarationParams = map66(createNewParameters(functionDeclaration, program2, host), (param) => getSynthesizedDeepClone(param));
         if (signature) {
-          const newSignatureParams = map63(createNewParameters(signature, program2, host), (param) => getSynthesizedDeepClone(param));
+          const newSignatureParams = map66(createNewParameters(signature, program2, host), (param) => getSynthesizedDeepClone(param));
           replaceParameters(signature, newSignatureParams);
         }
         replaceParameters(functionDeclaration, newFunctionDeclarationParams);
@@ -195409,10 +195409,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         function groupReferences(referenceEntries) {
           const classReferences = { accessExpressions: [], typeUsages: [] };
           const groupedReferences2 = { functionCalls: [], declarations: [], classReferences, valid: true };
-          const functionSymbols = map63(functionNames, getSymbolTargetAtLocation);
-          const classSymbols = map63(classNames, getSymbolTargetAtLocation);
+          const functionSymbols = map66(functionNames, getSymbolTargetAtLocation);
+          const classSymbols = map66(classNames, getSymbolTargetAtLocation);
           const isConstructor = isConstructorDeclaration(functionDeclaration);
-          const contextualSymbols = map63(functionNames, (name) => getSymbolForContextualType(name, checker));
+          const contextualSymbols = map66(functionNames, (name) => getSymbolForContextualType(name, checker));
           for (const entry of referenceEntries) {
             if (entry.kind === ts_FindAllReferences_exports.EntryKind.Span) {
               groupedReferences2.valid = false;
@@ -195676,7 +195676,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const parameters = getRefactorableParameters(functionDeclaration.parameters);
         const hasRestParameter2 = isRestParameter(last2(parameters));
         const nonRestArguments = hasRestParameter2 ? functionArguments.slice(0, parameters.length - 1) : functionArguments;
-        const properties2 = map63(nonRestArguments, (arg, i2) => {
+        const properties2 = map66(nonRestArguments, (arg, i2) => {
           const parameterName = getParameterName(parameters[i2]);
           const property = createPropertyOrShorthandAssignment(parameterName, arg);
           suppressLeadingAndTrailingTrivia(property.name);
@@ -195699,7 +195699,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function createNewParameters(functionDeclaration, program2, host) {
         const checker = program2.getTypeChecker();
         const refactorableParameters = getRefactorableParameters(functionDeclaration.parameters);
-        const bindingElements = map63(refactorableParameters, createBindingElementFromParameterDeclaration);
+        const bindingElements = map66(refactorableParameters, createBindingElementFromParameterDeclaration);
         const objectParameterName = factory.createObjectBindingPattern(bindingElements);
         const objectParameterType = createParameterTypeNode(refactorableParameters);
         let objectInitializer;
@@ -195754,7 +195754,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return element;
         }
         function createParameterTypeNode(parameters) {
-          const members = map63(parameters, createPropertySignatureFromParameterDeclaration);
+          const members = map66(parameters, createPropertySignatureFromParameterDeclaration);
           const typeNode = addEmitFlags(
             factory.createTypeLiteralNode(members),
             1
@@ -196029,7 +196029,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           i2 = newIndex - 1;
           const isLast = i2 === nodes.length - 1;
           if (isTemplateExpression(currentNode)) {
-            const spans = map63(currentNode.templateSpans, (span, index) => {
+            const spans = map66(currentNode.templateSpans, (span, index) => {
               copyExpressionComments(span);
               const isLastSpan = index === currentNode.templateSpans.length - 1;
               const text = span.literal.text + (isLastSpan ? subsequentText : "");
@@ -197656,8 +197656,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       }
       function getPropertyAssignmentsForWritesAndVariableDeclarations(exposedVariableDeclarations, writes) {
-        const variableAssignments = map63(exposedVariableDeclarations, (v) => factory.createShorthandPropertyAssignment(v.symbol.name));
-        const writeAssignments = map63(writes, (w) => factory.createShorthandPropertyAssignment(w.symbol.name));
+        const variableAssignments = map66(exposedVariableDeclarations, (v) => factory.createShorthandPropertyAssignment(v.symbol.name));
+        const writeAssignments = map66(writes, (w) => factory.createShorthandPropertyAssignment(w.symbol.name));
         return variableAssignments === void 0 ? writeAssignments : writeAssignments === void 0 ? variableAssignments : variableAssignments.concat(writeAssignments);
       }
       function isReadonlyArray(v) {
@@ -199182,7 +199182,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function displayPartsToString(displayParts) {
         if (displayParts) {
-          return map63(displayParts, (displayPart2) => displayPart2.text).join("");
+          return map66(displayParts, (displayPart2) => displayPart2.text).join("");
         }
         return "";
       }
@@ -200545,7 +200545,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             const multiLineCommentStart = /(?:\/\*+\s*)/.source;
             const anyNumberOfSpacesAndAsterisksAtStartOfLine = /(?:^(?:\s|\*)*)/.source;
             const preamble = "(" + anyNumberOfSpacesAndAsterisksAtStartOfLine + "|" + singleLineCommentStart + "|" + multiLineCommentStart + ")";
-            const literals = "(?:" + map63(descriptors, (d) => "(" + escapeRegExp(d.text) + ")").join("|") + ")";
+            const literals = "(?:" + map66(descriptors, (d) => "(" + escapeRegExp(d.text) + ")").join("|") + ")";
             const endOfLineOrEndOfComment = /(?:$|\*\/)/.source;
             const messageRemainder = /(?:.*?)/.source;
             const messagePortion = "(" + literals + messageRemainder + ")";
@@ -201484,9 +201484,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         let declarations;
         if (symbol2 && symbol2.declarations) {
           const indices = indicesOf(symbol2.declarations);
-          const keys = map63(symbol2.declarations, (decl) => ({ file: decl.getSourceFile().fileName, pos: decl.pos }));
+          const keys = map66(symbol2.declarations, (decl) => ({ file: decl.getSourceFile().fileName, pos: decl.pos }));
           indices.sort((a, b) => compareStringsCaseSensitive(keys[a].file, keys[b].file) || keys[a].pos - keys[b].pos);
-          const sortedDeclarations = map63(indices, (i2) => symbol2.declarations[i2]);
+          const sortedDeclarations = map66(indices, (i2) => symbol2.declarations[i2]);
           let lastDecl;
           for (const decl of sortedDeclarations) {
             if (isValidCallHierarchyDeclaration(decl)) {
@@ -201622,7 +201622,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return { from: from20, fromSpans };
       }
       function convertCallSiteGroupToIncomingCall(program2, entries) {
-        return createCallHierarchyIncomingCall(createCallHierarchyItem(program2, entries[0].declaration), map63(entries, (entry) => createTextSpanFromRange(entry.range)));
+        return createCallHierarchyIncomingCall(createCallHierarchyItem(program2, entries[0].declaration), map66(entries, (entry) => createTextSpanFromRange(entry.range)));
       }
       function getIncomingCalls(program2, declaration, cancellationToken) {
         if (isSourceFile(declaration) || isModuleDeclaration(declaration) || isClassStaticBlockDeclaration(declaration)) {
@@ -201808,7 +201808,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return { to, fromSpans };
       }
       function convertCallSiteGroupToOutgoingCall(program2, entries) {
-        return createCallHierarchyOutgoingCall(createCallHierarchyItem(program2, entries[0].declaration), map63(entries, (entry) => createTextSpanFromRange(entry.range)));
+        return createCallHierarchyOutgoingCall(createCallHierarchyItem(program2, entries[0].declaration), map66(entries, (entry) => createTextSpanFromRange(entry.range)));
       }
       function getOutgoingCalls(program2, declaration) {
         if (declaration.flags & 33554432 || isMethodSignature(declaration)) {
@@ -201921,7 +201921,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getFixes(context) {
         const diagnostics = getDiagnostics(context);
         const registrations = errorCodeToFixes.get(String(context.errorCode));
-        return flatMap(registrations, (f3) => map63(f3.getCodeActions(context), removeFixIdIfFixAllUnavailable(f3, diagnostics)));
+        return flatMap(registrations, (f3) => map66(f3.getCodeActions(context), removeFixIdIfFixAllUnavailable(f3, diagnostics)));
       }
       function getAllFixes(context) {
         return fixIdToRegistration.get(cast(context.fixId, isString)).getAllCodeActions(context);
@@ -202757,7 +202757,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       }
       function transformJSDocTypeLiteral(node) {
-        const typeNode = factory.createTypeLiteralNode(map63(node.jsDocPropertyTags, (tag) => factory.createPropertySignature(
+        const typeNode = factory.createTypeLiteralNode(map66(node.jsDocPropertyTags, (tag) => factory.createPropertySignature(
           /*modifiers*/
           void 0,
           isIdentifier(tag.name) ? tag.name : tag.name.right,
@@ -204028,7 +204028,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function convertVariableStatement(sourceFile, statement, changes, checker, identifiers, target2, quotePreference) {
         const { declarationList } = statement;
         let foundImport = false;
-        const converted = map63(declarationList.declarations, (decl) => {
+        const converted = map66(declarationList.declarations, (decl) => {
           const { name, initializer: initializer3 } = decl;
           if (initializer3) {
             if (isExportsOrModuleExportsOrAlias(sourceFile, initializer3)) {
@@ -207153,7 +207153,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         ));
       }
       function createExportSpecifiers(names3, allowTypeModifier) {
-        return factory.createNodeArray(map63(names3, (n) => factory.createExportSpecifier(
+        return factory.createNodeArray(map66(names3, (n) => factory.createExportSpecifier(
           allowTypeModifier && n.isTypeOnly,
           /*propertyName*/
           void 0,
@@ -208039,7 +208039,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const checker = context.program.getTypeChecker();
         const jsxAttributesNode = info.parentDeclaration.attributes;
         const hasSpreadAttribute = some(jsxAttributesNode.properties, isJsxSpreadAttribute);
-        const attrs = map63(info.attributes, (attr) => {
+        const attrs = map66(info.attributes, (attr) => {
           const value = tryGetValueFromType(context, checker, importAdder, quotePreference, checker.getTypeOfSymbol(attr), info.parentDeclaration);
           const name = factory.createIdentifier(attr.name);
           const jsxAttribute = factory.createJsxAttribute(name, factory.createJsxExpression(
@@ -208060,7 +208060,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const quotePreference = getQuotePreference(context.sourceFile, context.preferences);
         const target2 = getEmitScriptTarget(context.program.getCompilerOptions());
         const checker = context.program.getTypeChecker();
-        const props = map63(info.properties, (prop) => {
+        const props = map66(info.properties, (prop) => {
           const initializer3 = tryGetValueFromType(context, checker, importAdder, quotePreference, checker.getTypeOfSymbol(prop), info.parentDeclaration);
           return factory.createPropertyAssignment(createPropertyNameFromSymbol(prop, target2, quotePreference, checker), initializer3);
         });
@@ -208142,7 +208142,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return factory.createArrayLiteralExpression();
         }
         if (isObjectLiteralType(type2)) {
-          const props = map63(checker.getPropertiesOfType(type2), (prop) => {
+          const props = map66(checker.getPropertiesOfType(type2), (prop) => {
             const initializer3 = tryGetValueFromType(context, checker, importAdder, quotePreference, checker.getTypeOfSymbol(prop), enclosingDeclaration);
             return factory.createPropertyAssignment(prop.name, initializer3);
           });
@@ -208480,7 +208480,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       }
       function updateParameters(importAdder, scriptTarget, node, newParameters) {
-        const parameters = map63(node.parameters, (p) => factory.createParameterDeclaration(
+        const parameters = map66(node.parameters, (p) => factory.createParameterDeclaration(
           p.modifiers,
           p.dotDotDotToken,
           p.name,
@@ -209058,7 +209058,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           jsDocParameterTag.isNameFirst,
           jsDocParameterTag.comment
         );
-        const changes = ts_textChanges_exports.ChangeTracker.with(context, (changeTracker) => changeTracker.replaceJSDocComment(sourceFile, jsDocHost, map63(tags, (t2) => t2 === jsDocParameterTag ? newJSDocParameterTag : t2)));
+        const changes = ts_textChanges_exports.ChangeTracker.with(context, (changeTracker) => changeTracker.replaceJSDocComment(sourceFile, jsDocHost, map66(tags, (t2) => t2 === jsDocParameterTag ? newJSDocParameterTag : t2)));
         return createCodeFixActionWithoutFixAll(renameUnmatchedParameter, changes, [Diagnostics.Rename_param_tag_name_0_to_1, name.getText(sourceFile), parameterName]);
       }
       function getInfo14(sourceFile, pos) {
@@ -209174,7 +209174,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               const elements = token.parent.elements;
               const diagnostic = [
                 elements.length > 1 ? Diagnostics.Remove_unused_declarations_for_Colon_0 : Diagnostics.Remove_unused_declaration_for_Colon_0,
-                map63(elements, (e2) => e2.getText(sourceFile)).join(", ")
+                map66(elements, (e2) => e2.getText(sourceFile)).join(", ")
               ];
               return [
                 createDeleteFix(ts_textChanges_exports.ChangeTracker.with(context, (t2) => deleteDestructuringElements(t2, sourceFile, token.parent)), diagnostic)
@@ -211135,7 +211135,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             ));
           }
         } else {
-          const paramTags = map63(inferences, ({ name, typeNode, isOptional }) => factory.createJSDocParameterTag(
+          const paramTags = map66(inferences, ({ name, typeNode, isOptional }) => factory.createJSDocParameterTag(
             /*tagName*/
             void 0,
             name,
@@ -212269,8 +212269,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const isJs = isInJSFile(contextNode);
         const { typeArguments, arguments: args, parent: parent2 } = call;
         const contextualType = isJs ? void 0 : checker.getContextualType(call);
-        const names3 = map63(args, (arg) => isIdentifier(arg) ? arg.text : isPropertyAccessExpression(arg) && isIdentifier(arg.name) ? arg.name.text : void 0);
-        const instanceTypes = isJs ? [] : map63(args, (arg) => checker.getTypeAtLocation(arg));
+        const names3 = map66(args, (arg) => isIdentifier(arg) ? arg.text : isPropertyAccessExpression(arg) && isIdentifier(arg.name) ? arg.name.text : void 0);
+        const instanceTypes = isJs ? [] : map66(args, (arg) => checker.getTypeAtLocation(arg));
         const { argumentTypeNodes, argumentTypeParameters } = getArgumentTypesAndTypeParameters(
           checker,
           importAdder,
@@ -212578,7 +212578,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function getReturnTypeFromSignatures(signatures, checker, context, enclosingDeclaration) {
         if (length(signatures)) {
-          const type2 = checker.getUnionType(map63(signatures, checker.getReturnTypeOfSignature));
+          const type2 = checker.getUnionType(map66(signatures, checker.getReturnTypeOfSignature));
           return checker.typeToTypeNode(type2, enclosingDeclaration, 1, 8, getNoopSymbolTrackerWithResolver(context));
         }
       }
@@ -214583,7 +214583,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (elements.length === 0) {
             return void 0;
           }
-          const newClauses = map63(elements, (element) => factory.createCaseClause(element, []));
+          const newClauses = map66(elements, (element) => factory.createCaseClause(element, []));
           const newLineChar = getNewLineOrDefaultFromHost(host, formatContext == null ? void 0 : formatContext.options);
           const printer = createSnippetPrinter({
             removeComments: true,
@@ -214593,7 +214593,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             newLine: getNewLineKind(newLineChar)
           });
           const printNode = formatContext ? (node) => printer.printAndFormatNode(4, node, sourceFile, formatContext) : (node) => printer.printNode(4, node, sourceFile);
-          const insertText = map63(newClauses, (clause, i2) => {
+          const insertText = map66(newClauses, (clause, i2) => {
             if (preferences.includeCompletionsWithSnippetText) {
               return `${printNode(clause)}$${i2 + 1}`;
             }
@@ -219820,7 +219820,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
         }
         const checker = program2.getTypeChecker();
-        return map63(referenceEntries, (entry) => toImplementationLocation(entry, checker));
+        return map66(referenceEntries, (entry) => toImplementationLocation(entry, checker));
       }
       function getImplementationReferenceEntries(program2, cancellationToken, sourceFiles, node, position) {
         if (node.kind === 308) {
@@ -219843,7 +219843,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       }
       function findReferenceOrRenameEntries(program2, cancellationToken, sourceFiles, node, position, options, convertEntry) {
-        return map63(flattenEntries(Core.getReferencedSymbolsForNode(position, node, program2, sourceFiles, cancellationToken, options)), (entry) => convertEntry(entry, node, program2.getTypeChecker()));
+        return map66(flattenEntries(Core.getReferencedSymbolsForNode(position, node, program2, sourceFiles, cancellationToken, options)), (entry) => convertEntry(entry, node, program2.getTypeChecker()));
       }
       function getReferenceEntriesForNode(position, node, program2, sourceFiles, cancellationToken, options = {}, sourceFilesSet = new Set(sourceFiles.map((f3) => f3.fileName))) {
         return flattenEntries(Core.getReferencedSymbolsForNode(position, node, program2, sourceFiles, cancellationToken, options, sourceFilesSet));
@@ -221723,7 +221723,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const staticBlocks = filter7(classDecl.members, isClassStaticBlockDeclaration);
           const containerName = symbol22 ? typeChecker.symbolToString(symbol22, classDecl) : "";
           const sourceFile2 = node.getSourceFile();
-          return map63(staticBlocks, (staticBlock) => {
+          return map66(staticBlocks, (staticBlock) => {
             let { pos } = moveRangePastModifiers(staticBlock);
             pos = skipTrivia(sourceFile2.text, pos);
             return createDefinitionInfoFromName(
@@ -222063,7 +222063,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         const withoutExpandos = filter7(filteredDeclarations, (d) => !isExpandoDeclaration(d));
         const results = some(withoutExpandos) ? withoutExpandos : filteredDeclarations;
-        return map63(results, (declaration) => createDefinitionInfo(
+        return map66(results, (declaration) => createDefinitionInfo(
           declaration,
           typeChecker,
           symbol2,
@@ -223290,7 +223290,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       }
       function getJSDocTagNameCompletions() {
-        return jsDocTagNameCompletionEntries || (jsDocTagNameCompletionEntries = map63(jsDocTagNames, (tagName) => {
+        return jsDocTagNameCompletionEntries || (jsDocTagNameCompletionEntries = map66(jsDocTagNames, (tagName) => {
           return {
             name: tagName,
             kind: "keyword",
@@ -223301,7 +223301,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       var getJSDocTagNameCompletionDetails = getJSDocTagCompletionDetails;
       function getJSDocTagCompletions() {
-        return jsDocTagCompletionEntries || (jsDocTagCompletionEntries = map63(jsDocTagNames, (tagName) => {
+        return jsDocTagCompletionEntries || (jsDocTagCompletionEntries = map66(jsDocTagNames, (tagName) => {
           return {
             name: `@${tagName}`,
             kind: "keyword",
@@ -224133,7 +224133,7 @@ ${content}
         return isString(moduleSpecifierText) && some(sourceFile.moduleAugmentations, (moduleName) => isStringLiteral(moduleName) && moduleName.text === moduleSpecifierText);
       }
       function getNewImportSpecifiers(namedImports) {
-        return flatMap(namedImports, (namedImport) => map63(tryGetNamedBindingElements(namedImport), (importSpecifier) => importSpecifier.name && importSpecifier.propertyName && moduleExportNameTextEscaped(importSpecifier.name) === moduleExportNameTextEscaped(importSpecifier.propertyName) ? factory.updateImportSpecifier(
+        return flatMap(namedImports, (namedImport) => map66(tryGetNamedBindingElements(namedImport), (importSpecifier) => importSpecifier.name && importSpecifier.propertyName && moduleExportNameTextEscaped(importSpecifier.name) === moduleExportNameTextEscaped(importSpecifier.propertyName) ? factory.updateImportSpecifier(
           importSpecifier,
           importSpecifier.isTypeOnly,
           /*propertyName*/
@@ -225299,7 +225299,7 @@ ${content}
           /*meaning*/
           void 0
         ) : emptyArray;
-        const items = map63(candidates, (candidateSignature) => getSignatureHelpItem(candidateSignature, callTargetDisplayParts, isTypeParameterList, typeChecker, enclosingDeclaration, sourceFile));
+        const items = map66(candidates, (candidateSignature) => getSignatureHelpItem(candidateSignature, callTargetDisplayParts, isTypeParameterList, typeChecker, enclosingDeclaration, sourceFile));
         let selectedItemIndex = 0;
         let itemsSeen = 0;
         for (let i2 = 0; i2 < items.length; i2++) {
@@ -225359,7 +225359,7 @@ ${content}
       ), spacePart()];
       function getSignatureHelpItem(candidateSignature, callTargetDisplayParts, isTypeParameterList, checker, enclosingDeclaration, sourceFile) {
         const infos = (isTypeParameterList ? itemInfoForTypeParameters : itemInfoForParameters)(candidateSignature, checker, enclosingDeclaration, sourceFile);
-        return map63(infos, ({ isVariadic, parameters, prefix, suffix }) => {
+        return map66(infos, ({ isVariadic, parameters, prefix, suffix }) => {
           const prefixDisplayParts = [...callTargetDisplayParts, ...prefix];
           const suffixDisplayParts = [...suffix, ...returnTypeToDisplayParts(candidateSignature, enclosingDeclaration, checker)];
           const documentation = candidateSignature.getDocumentationComment(checker);
@@ -225397,7 +225397,7 @@ ${content}
         const parameters = (typeParameters || emptyArray).map((t2) => createSignatureHelpParameterForTypeParameter(t2, checker, enclosingDeclaration, sourceFile, printer));
         const thisParameter = candidateSignature.thisParameter ? [checker.symbolToParameterDeclaration(candidateSignature.thisParameter, enclosingDeclaration, signatureHelpNodeBuilderFlags)] : [];
         return checker.getExpandedParameters(candidateSignature).map((paramList) => {
-          const params = factory.createNodeArray([...thisParameter, ...map63(paramList, (param) => checker.symbolToParameterDeclaration(param, enclosingDeclaration, signatureHelpNodeBuilderFlags))]);
+          const params = factory.createNodeArray([...thisParameter, ...map66(paramList, (param) => checker.symbolToParameterDeclaration(param, enclosingDeclaration, signatureHelpNodeBuilderFlags))]);
           const parameterParts = mapToDisplayParts((writer) => {
             printer.writeList(2576, params, sourceFile, writer);
           });
@@ -233914,7 +233914,7 @@ ${options.prefix}` : "\n" : options.prefix
         makeImport: () => makeImport,
         makeStringLiteral: () => makeStringLiteral,
         mangleScopedPackageName: () => mangleScopedPackageName,
-        map: () => map63,
+        map: () => map66,
         mapAllOrFail: () => mapAllOrFail,
         mapDefined: () => mapDefined,
         mapDefinedIterator: () => mapDefinedIterator,
@@ -236589,7 +236589,7 @@ ${options.prefix}` : "\n" : options.prefix
           if (!this.languageServiceEnabled) {
             return this.getRootScriptInfos();
           }
-          return map63(this.program.getSourceFiles(), (sourceFile) => {
+          return map66(this.program.getSourceFiles(), (sourceFile) => {
             const scriptInfo = this.projectService.getScriptInfoForPath(sourceFile.resolvedPath);
             Debug.assert(!!scriptInfo, "getScriptInfo", () => `scriptInfo for a file '${sourceFile.fileName}' Path: '${sourceFile.path}' / '${sourceFile.resolvedPath}' is missing.`);
             return scriptInfo;
@@ -242080,7 +242080,7 @@ Dynamic files must always be opened with service's current directory or service 
         async enableRequestedPluginsWorker(pendingPlugins) {
           Debug.assert(this.currentPluginEnablementPromise === void 0);
           let sendProjectsUpdatedInBackgroundEvent = false;
-          await Promise.all(map63(pendingPlugins, async ([project, promises]) => {
+          await Promise.all(map66(pendingPlugins, async ([project, promises]) => {
             const results = await Promise.all(promises);
             if (project.isClosed() || isProjectDeferredClose(project)) {
               this.logger.info(`Cancelling plugin enabling for ${project.getProjectName()} as it is ${project.isClosed() ? "closed" : "deferred close"}`);
@@ -242416,7 +242416,7 @@ Dynamic files must always be opened with service's current directory or service 
           reportsUnnecessary: diag2.reportsUnnecessary,
           reportsDeprecated: diag2.reportsDeprecated,
           source: diag2.source,
-          relatedInformation: map63(diag2.relatedInformation, formatRelatedInformation)
+          relatedInformation: map66(diag2.relatedInformation, formatRelatedInformation)
         };
       }
       function formatRelatedInformation(info) {
@@ -242457,7 +242457,7 @@ Dynamic files must always be opened with service's current directory or service 
           reportsUnnecessary: diag2.reportsUnnecessary,
           reportsDeprecated: diag2.reportsDeprecated,
           source,
-          relatedInformation: map63(diag2.relatedInformation, formatRelatedInformation)
+          relatedInformation: map66(diag2.relatedInformation, formatRelatedInformation)
         };
         return includeFileName ? { ...common, fileName: diag2.file && diag2.file.fileName } : common;
       }
@@ -242970,7 +242970,7 @@ ${json2}${newLine}`;
               if (!result.some((p) => p.projectErrors && p.projectErrors.length !== 0)) {
                 return this.requiredResponse(result);
               }
-              const converted = map63(result, (p) => {
+              const converted = map66(result, (p) => {
                 if (!p.projectErrors || p.projectErrors.length === 0) {
                   return p;
                 }
@@ -244042,7 +244042,7 @@ ${json2}${newLine}`;
               this.event({
                 triggerFile: event.data.triggerFile,
                 configFile: event.data.configFileName,
-                diagnostics: map63(event.data.diagnostics, (diagnostic) => formatDiagnosticToProtocol(
+                diagnostics: map66(event.data.diagnostics, (diagnostic) => formatDiagnosticToProtocol(
                   diagnostic,
                   /*includeFileName*/
                   true
@@ -244383,7 +244383,7 @@ Project '${project.projectName}' (${ProjectKind[project.projectKind]}) ${counter
             concatenate(projectErrors, optionsErrors),
             (diagnostic) => !!diagnostic.file && diagnostic.file.fileName === configFile
           );
-          return includeLinePosition ? this.convertToDiagnosticsWithLinePositionFromDiagnosticFile(diagnosticsForConfigFile) : map63(
+          return includeLinePosition ? this.convertToDiagnosticsWithLinePositionFromDiagnosticFile(diagnosticsForConfigFile) : map66(
             diagnosticsForConfigFile,
             (diagnostic) => formatDiagnosticToProtocol(
               diagnostic,
@@ -244408,7 +244408,7 @@ Project '${project.projectName}' (${ProjectKind[project.projectKind]}) ${counter
             // TODO: GH#18217
             reportsUnnecessary: d.reportsUnnecessary,
             reportsDeprecated: d.reportsDeprecated,
-            relatedInformation: map63(d.relatedInformation, formatRelatedInformation)
+            relatedInformation: map66(d.relatedInformation, formatRelatedInformation)
           }));
         }
         getCompilerOptionsDiagnostics(args) {
@@ -244436,7 +244436,7 @@ Project '${project.projectName}' (${ProjectKind[project.projectKind]}) ${counter
               endLocation: scriptInfo && scriptInfo.positionToLineOffset(d.start + d.length),
               reportsUnnecessary: d.reportsUnnecessary,
               reportsDeprecated: d.reportsDeprecated,
-              relatedInformation: map63(d.relatedInformation, formatRelatedInformation)
+              relatedInformation: map66(d.relatedInformation, formatRelatedInformation)
             })
           );
         }
@@ -245343,7 +245343,7 @@ Project '${project.projectName}' (${ProjectKind[project.projectKind]}) ${counter
             false
           ) })) : result.map((details) => ({
             ...details,
-            codeActions: map63(details.codeActions, (action) => this.mapCodeAction(action)),
+            codeActions: map66(details.codeActions, (action) => this.mapCodeAction(action)),
             documentation: this.mapDisplayParts(details.documentation, project),
             tags: this.mapJSDocTagInfo(details.tags, project, useDisplayParts)
           }));
@@ -245483,7 +245483,7 @@ Project '${project.projectName}' (${ProjectKind[project.projectKind]}) ${counter
           this.projectService.closeClientFile(file2);
         }
         mapLocationNavigationBarItems(items, scriptInfo) {
-          return map63(items, (item) => ({
+          return map66(items, (item) => ({
             text: item.text,
             kind: item.kind,
             kindModifiers: item.kindModifiers,
@@ -245504,7 +245504,7 @@ Project '${project.projectName}' (${ProjectKind[project.projectKind]}) ${counter
             kindModifiers: tree.kindModifiers,
             spans: tree.spans.map((span) => toProtocolTextSpan(span, scriptInfo)),
             nameSpan: tree.nameSpan && toProtocolTextSpan(tree.nameSpan, scriptInfo),
-            childItems: map63(tree.childItems, (item) => this.toLocationNavigationTree(item, scriptInfo))
+            childItems: map66(tree.childItems, (item) => this.toLocationNavigationTree(item, scriptInfo))
           };
         }
         getNavigationTree(args, simplifiedResult) {
@@ -245896,7 +245896,7 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
           const { locations } = args;
           const { file: file2, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
           const scriptInfo = Debug.checkDefined(this.projectService.getScriptInfo(file2));
-          return map63(locations, (location) => {
+          return map66(locations, (location) => {
             const pos = this.getPosition(location, scriptInfo);
             const selectionRange = languageService.getSmartSelectionRange(file2, pos);
             return simplifiedResult ? this.mapSelectionRange(selectionRange, scriptInfo) : selectionRange;
@@ -259680,8 +259680,8 @@ var require_mime_types = __commonJS({
 // ../../node_modules/asynckit/lib/defer.js
 var require_defer2 = __commonJS({
   "../../node_modules/asynckit/lib/defer.js"(exports2, module2) {
-    module2.exports = defer22;
-    function defer22(fn) {
+    module2.exports = defer24;
+    function defer24(fn) {
       var nextTick = typeof setImmediate == "function" ? setImmediate : typeof process == "object" && typeof process.nextTick == "function" ? process.nextTick : null;
       if (nextTick) {
         nextTick(fn);
@@ -259695,18 +259695,18 @@ var require_defer2 = __commonJS({
 // ../../node_modules/asynckit/lib/async.js
 var require_async2 = __commonJS({
   "../../node_modules/asynckit/lib/async.js"(exports2, module2) {
-    var defer22 = require_defer2();
+    var defer24 = require_defer2();
     module2.exports = async;
     function async(callback) {
       var isAsync2 = false;
-      defer22(function() {
+      defer24(function() {
         isAsync2 = true;
       });
       return function async_callback(err, result) {
         if (isAsync2) {
           callback(err, result);
         } else {
-          defer22(function nextTick_callback() {
+          defer24(function nextTick_callback() {
             callback(err, result);
           });
         }
@@ -262347,8 +262347,8 @@ var require_async3 = __commonJS({
       function fallback(fn) {
         setTimeout(fn, 0);
       }
-      function wrap(defer22) {
-        return (fn, ...args) => defer22(() => fn(...args));
+      function wrap(defer24) {
+        return (fn, ...args) => defer24(() => fn(...args));
       }
       var _defer;
       if (hasQueueMicrotask) {
@@ -262648,10 +262648,10 @@ var require_async3 = __commonJS({
         return eachOfImplementation(coll, wrapAsync(iteratee), callback);
       }
       var eachOf$1 = awaitify(eachOf, 3);
-      function map63(coll, iteratee, callback) {
+      function map66(coll, iteratee, callback) {
         return _asyncMap(eachOf$1, coll, iteratee, callback);
       }
-      var map$1 = awaitify(map63, 3);
+      var map$1 = awaitify(map66, 3);
       var applyEach$1 = applyEach(map$1);
       function eachOfSeries(coll, iteratee, callback) {
         return eachOfLimit$2(coll, 1, iteratee, callback);
@@ -265111,7 +265111,7 @@ var require_BufferList2 = __commonJS({
         this.head = this.tail = null;
         this.length = 0;
       };
-      BufferList.prototype.join = function join16(s2) {
+      BufferList.prototype.join = function join17(s2) {
         if (this.length === 0) return "";
         var p = this.head;
         var ret = "" + p.data;
@@ -267461,8 +267461,8 @@ var require_lodash3 = __commonJS({
         return apply(func, this, otherArgs);
       };
     }
-    function getMapData(map63, key) {
-      var data = map63.__data__;
+    function getMapData(map66, key) {
+      var data = map66.__data__;
       return isKeyable(key) ? data[typeof key == "string" ? "string" : "hash"] : data.map;
     }
     function getNative(object3, key) {
@@ -267866,8 +267866,8 @@ var require_lodash4 = __commonJS({
     var createSet = !(Set2 && 1 / setToArray(new Set2([, -0]))[1] == INFINITY) ? noop3 : function(values) {
       return new Set2(values);
     };
-    function getMapData(map63, key) {
-      var data = map63.__data__;
+    function getMapData(map66, key) {
+      var data = map66.__data__;
       return isKeyable(key) ? data[typeof key == "string" ? "string" : "hash"] : data.map;
     }
     function getNative(object3, key) {
@@ -269911,7 +269911,7 @@ var require_buffer_list3 = __commonJS({
         }
       }, {
         key: "join",
-        value: function join16(s2) {
+        value: function join17(s2) {
           if (this.length === 0) return "";
           var p = this.head;
           var ret = "" + p.data;
@@ -273253,7 +273253,7 @@ var require_buffer_list4 = __commonJS({
         }
       }, {
         key: "join",
-        value: function join16(s2) {
+        value: function join17(s2) {
           if (this.length === 0) return "";
           var p = this.head;
           var ret = "" + p.data;
@@ -276025,7 +276025,7 @@ var require_buffer_list5 = __commonJS({
         }
       }, {
         key: "join",
-        value: function join16(s2) {
+        value: function join17(s2) {
           if (this.length === 0) return "";
           var p = this.head;
           var ret = "" + p.data;
@@ -279262,7 +279262,7 @@ var require_buffer_list6 = __commonJS({
         }
       }, {
         key: "join",
-        value: function join16(s2) {
+        value: function join17(s2) {
           if (this.length === 0) return "";
           var p = this.head;
           var ret = "" + p.data;
@@ -283212,21 +283212,1074 @@ var init_test = __esm({
   }
 });
 
+// src/commands/repo/discover.ts
+function variantCombinations(vars) {
+  return Object.entries(vars).reduce(
+    (combos, [name, cases]) => combos.flatMap((c) => cases.map((v) => ({ ...c, [name]: v }))),
+    [{}]
+  ).slice(0, MAX_VARIANTS);
+}
+function unitsOfFile(id, file2, content) {
+  const combos = variantCombinations(switchVariables(content));
+  if (combos.length <= 1) {
+    const own = loadYaml(content) ?? {};
+    return [{ id, file: file2, own, spec: own }];
+  }
+  const seen = /* @__PURE__ */ new Set();
+  const units = [];
+  for (const vars of combos) {
+    const own = loadYaml(content, { ...process.env, ...vars }) ?? {};
+    const name = String(own.function?.name ?? "");
+    if (seen.has(name)) continue;
+    seen.add(name);
+    units.push({
+      id,
+      file: file2,
+      own,
+      spec: own,
+      vars,
+      variant: Object.entries(vars).map(([k, v]) => `${k}=${v}`).join(" ")
+    });
+  }
+  if (units.length === 1) {
+    const own = loadYaml(content) ?? {};
+    return [{ id, file: file2, own, spec: own }];
+  }
+  return units;
+}
+function repoRoot(start3) {
+  let dir = (0, import_path11.resolve)(start3);
+  while ((0, import_path11.dirname)(dir) !== dir) {
+    if ((0, import_fs9.existsSync)((0, import_path11.join)(dir, ".git"))) return dir;
+    dir = (0, import_path11.dirname)(dir);
+  }
+  return (0, import_path11.resolve)(start3);
+}
+function findFiles(root) {
+  const ignore = new GitignoreMatcher(root);
+  const found = [];
+  const walk = (dir, depth) => {
+    if (depth > MAX_DEPTH) return;
+    for (const entry of (0, import_fs9.readdirSync)(dir, { withFileTypes: true })) {
+      const path2 = (0, import_path11.join)(dir, entry.name);
+      const rel = (0, import_path11.relative)(root, path2).split(import_path11.sep).join("/");
+      if (entry.isDirectory()) {
+        if (!SKIP.has(entry.name) && !ignore.ignored(rel, true))
+          walk(path2, depth + 1);
+      } else if (entry.name === "lambforge.yaml" && !ignore.ignored(rel)) {
+        found.push(path2);
+      }
+    }
+  };
+  walk(root, 0);
+  return found.sort();
+}
+function discover(root) {
+  const units = findFiles(root).flatMap((file2) => {
+    const id = (0, import_path11.relative)(root, (0, import_path11.dirname)(file2)).split(import_path11.sep).join("/") || ".";
+    try {
+      return unitsOfFile(id, file2, (0, import_fs9.readFileSync)(file2, "utf8"));
+    } catch (e2) {
+      return [{ id, file: file2, own: {}, spec: {}, error: e2.message }];
+    }
+  });
+  const byFolder = /* @__PURE__ */ new Map();
+  units.forEach((u) => byFolder.has(u.id) || byFolder.set(u.id, u));
+  const parentOf = (id) => {
+    let dir = id;
+    while (dir !== ".") {
+      dir = (0, import_path11.dirname)(dir) === "." || (0, import_path11.dirname)(dir) === dir ? "." : (0, import_path11.dirname)(dir);
+      const unit = byFolder.get(dir);
+      if (unit && unit.id !== id) return unit;
+    }
+    return void 0;
+  };
+  for (const unit of units) {
+    if (unit.own.environment || unit.id === ".") continue;
+    const parent = parentOf(unit.id);
+    if (parent?.own.environment) {
+      unit.spec = { ...unit.own, environment: parent.own.environment };
+      unit.inheritsFrom = parent.id;
+    }
+  }
+  return units;
+}
+var import_fs9, import_path11, SKIP, MAX_DEPTH, unitKey, MAX_VARIANTS;
+var init_discover = __esm({
+  "src/commands/repo/discover.ts"() {
+    import_fs9 = require("fs");
+    import_path11 = require("path");
+    init_yaml_schema();
+    init_gitignore();
+    SKIP = /* @__PURE__ */ new Set(["node_modules", ".git", ".gcache", "dist", "release"]);
+    MAX_DEPTH = 8;
+    unitKey = (u) => u.variant ? `${u.id} (${u.variant})` : u.id;
+    MAX_VARIANTS = 16;
+  }
+});
+
+// src/schema/lambforge.schema.json
+var lambforge_schema_exports = {};
+__export(lambforge_schema_exports, {
+  $id: () => $id,
+  $schema: () => $schema,
+  additionalProperties: () => additionalProperties,
+  default: () => lambforge_schema_default,
+  definitions: () => definitions,
+  description: () => description,
+  patternProperties: () => patternProperties,
+  properties: () => properties,
+  title: () => title,
+  type: () => type
+});
+var $schema, $id, title, description, type, patternProperties, additionalProperties, properties, definitions, lambforge_schema_default;
+var init_lambforge_schema = __esm({
+  "src/schema/lambforge.schema.json"() {
+    $schema = "http://json-schema.org/draft-07/schema#";
+    $id = "https://lambforge.com/schemas/lambforge.json";
+    title = "lambforge.yaml";
+    description = "Lambforge project / lambda descriptor - read by gcli (lambda:create / update, environment:*, cluster:apply, domain:apply, ...). Values may use the !env / !switch / !if tags.";
+    type = "object";
+    patternProperties = { "^\\.": {} };
+    additionalProperties = false;
+    properties = {
+      project: {
+        type: "object",
+        description: "The Lambforge project this folder deploys to. gcli takes it from the nearest lambforge.yaml (walking up from the current folder) before the global `gcli project:use`; a different --project or a different name stops every changing command (--force-project overrides).",
+        additionalProperties: false,
+        required: ["id"],
+        properties: {
+          id: { type: "string", pattern: "^[0-9a-fA-F]{24}$", description: "Project id" },
+          name: { type: "string", description: "The project's name - checked against the real project before any change" }
+        }
+      },
+      marketplace: { $ref: "#/definitions/marketplace" },
+      function: { $ref: "#/definitions/function" },
+      environment: { $ref: "#/definitions/environment" },
+      build: {
+        type: "string",
+        description: 'The command gcli apply runs in this folder before it deploys (e.g. "npm run build:es"). Default: the package.json build script, if there is one.'
+      },
+      options: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          bundler: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              bundle: { type: "boolean" },
+              minify: { type: "boolean" },
+              target: { type: ["string", "boolean"] },
+              outfile: { type: "string" },
+              external: { type: "array", items: { type: "string" } },
+              isolated: { type: "boolean", description: "Bundle only from this package's own node_modules (a service with its own lock file inside a monorepo); anything found only above it stays an external require." },
+              watch: { type: "array", items: { type: "string" } },
+              ignore: { type: "array", items: { type: "string" } }
+            }
+          }
+        }
+      },
+      triggers: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          time: {
+            type: "object",
+            additionalProperties: false,
+            required: ["triggerName", "cron"],
+            properties: {
+              triggerName: { type: "string" },
+              cron: { type: "string" }
+            }
+          },
+          mq: { type: "array", items: { $ref: "#/definitions/mqTrigger" } }
+        }
+      },
+      queues: {
+        type: "object",
+        additionalProperties: false,
+        required: ["declare"],
+        properties: {
+          broker: { type: "string" },
+          declare: { type: "array", items: { type: "string" } }
+        }
+      },
+      domains: { type: "array", items: { $ref: "#/definitions/domain" } },
+      cluster: {
+        type: "object",
+        required: ["name"],
+        properties: {
+          name: { type: "string" },
+          provider: { enum: ["vcluster"] },
+          host: { type: "string" },
+          imageId: { type: ["string", "number"] },
+          serverType: { type: "string" },
+          location: { type: "string" },
+          singleNode: { type: "boolean" },
+          workers: { type: "integer" },
+          controlPlanes: { type: "integer" },
+          loadBalancer: { type: "boolean" },
+          autoscale: { type: ["object", "null"] },
+          machines: { type: "array" }
+        }
+      },
+      rabbitmq: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          description: { type: "string" },
+          user: { type: "string" },
+          password: { type: "string" },
+          region: { type: "string" },
+          storage: {
+            type: "object",
+            description: "A disk for the broker's messages",
+            properties: {
+              enabled: { type: "boolean", description: "Keep messages on a disk" },
+              size: { type: "string", enum: ["X_SMALL", "SMALL", "MEDIUM", "LARGE", "X_LARGE"], description: "Disk size" }
+            }
+          },
+          clusterId: { type: "string" }
+        }
+      },
+      plugin: {
+        type: "object",
+        required: ["name"],
+        properties: {
+          name: { type: "string" },
+          clusterId: { type: "string" },
+          config: { type: "object" },
+          version: {
+            type: "string",
+            description: "An exact version, fixed after install (feature plugin-versions). MongoDB: 8.0.40 (default), 7.0.50, 9.0.9; on a cluster whose machines have no AVX only 6.0.19 (our build). Omit = the default there.",
+            pattern: "^\\d+\\.\\d+\\.\\d+$",
+            examples: ["8.0.40", "7.0.50", "9.0.9", "6.0.19"]
+          },
+          backups: {
+            type: "object",
+            description: "MongoDB plugin backups (feature plugin-backups) - applied by gcli plugin:install with updatePluginBackupSettings. Restore is never done from here.",
+            additionalProperties: false,
+            properties: {
+              schedule: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  enabled: {
+                    type: "boolean"
+                  },
+                  frequency: {
+                    type: "string",
+                    enum: [
+                      "EVERY_6_HOURS",
+                      "EVERY_12_HOURS",
+                      "DAILY",
+                      "WEEKLY"
+                    ]
+                  },
+                  time: {
+                    type: "string",
+                    pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  weekday: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 6
+                  },
+                  timezone: {
+                    type: "string"
+                  }
+                }
+              },
+              retention: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  daily: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 60
+                  },
+                  weekly: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 52
+                  },
+                  monthly: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 60
+                  }
+                }
+              },
+              databases: {
+                type: "array",
+                items: {
+                  type: "string"
+                }
+              },
+              target: {
+                type: "string",
+                enum: [
+                  "platform"
+                ]
+              }
+            }
+          }
+        }
+      }
+    };
+    definitions = {
+      stringList: { type: "array", items: { type: "string" } },
+      function: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name"],
+        properties: {
+          name: { type: "string", description: "Function name, unique in the project (per cluster)" },
+          route: { type: "string", description: "HTTP route: https://functions.lambforge.com/<projectId>/<route>" },
+          file: { type: "string", description: "Entry point bundled by gcli" },
+          script: { type: "string", description: "Build script (build.sh)" },
+          package: { type: "string", description: "package.json with your extra dependencies" },
+          env: { type: "string", description: "Environment (runtime) the lambda runs on" },
+          clusterId: { type: "string" },
+          clusterName: { type: "string" },
+          method: { $ref: "#/definitions/stringList" },
+          params: { $ref: "#/definitions/stringList" },
+          secrets: { $ref: "#/definitions/stringList" },
+          envSecrets: { $ref: "#/definitions/stringList" },
+          configs: { $ref: "#/definitions/stringList" },
+          network: { type: "array", items: { enum: ["public", "private"] } },
+          egress: { enum: ["all", "internet"], description: "Where the function may connect to. all (default) = anywhere; internet = DNS and public internet addresses only, never your other services, the cluster or the cloud metadata service. For code that runs untrusted input (scrapers, sandboxes, renderers). Removing the key keeps the current value; set all to lift it" },
+          egressAllow: { type: "array", uniqueItems: true, items: { enum: ["router", "redis", "nats", "rabbitmq", "mongodb", "falkordb"] }, description: "With egress internet: what it may still reach inside the cluster - router (the project's other lambdas) or a project plugin" },
+          bodyLimit: { type: ["string", "number"] },
+          uploadAsZip: { type: ["boolean", "string"] },
+          streamMultipart: { type: "boolean" },
+          cache: { type: ["boolean", "object"] },
+          federation: { type: "boolean" },
+          subgraphs: { $ref: "#/definitions/stringList" },
+          mcp: { type: "boolean" },
+          mcpGraph: { type: "string" },
+          mcpOperations: { type: "array" },
+          mcpHeaders: { type: "array" },
+          mcpForwardHeaders: { type: "array" },
+          static: { type: "object", description: "Static site settings (root, spa, headers, mimeTypes, caching, precompress...)" },
+          scaleOptions: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              executorType: { enum: ["poolmgr", "newdeploy", "container"] },
+              minScale: { type: "integer" },
+              maxScale: { type: "integer" },
+              targetCpu: { type: "number" },
+              minCpu: { type: "number" },
+              maxCpu: { type: "number" },
+              minMemory: { type: "number" },
+              maxMemory: { type: "number" },
+              concurrency: { type: "integer" },
+              functionTimeout: { type: "integer" },
+              specializationTimeout: { type: "integer" },
+              idleTimeout: { type: "integer" },
+              spread: { enum: ["machines", "none"] },
+              spreadStrict: { type: "boolean" },
+              scaleUpDelaySeconds: { type: "integer", minimum: 0, maximum: 600, description: "newdeploy: seconds the CPU must stay above targetCpu before a replica is added (default 30)" },
+              sleepSchedule: { type: "string", pattern: "^$|^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$", description: "Name of a project sleep schedule (gcli sleep-schedule:list) this lambda follows; outside its hours it scales to 0. Empty = always on. newdeploy with minScale >= 1 only" }
+            }
+          }
+        }
+      },
+      environment: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          name: { type: "string" },
+          image: { type: "string" },
+          builder: { type: "string" },
+          poolSize: { type: "integer" },
+          maxPods: { type: "integer" },
+          builderPoolSize: { type: "integer" },
+          builderMaxParallelBuilds: { type: "integer" },
+          builderIdleTimeout: { type: "integer" },
+          minCpu: { type: "number" },
+          maxCpu: { type: "number" },
+          minMemory: { type: "number" },
+          maxMemory: { type: "number" },
+          region: { type: "string" },
+          terminationGracePeriod: { type: "integer" },
+          logRequestId: {
+            type: "boolean",
+            description: "Request id on every line printed while a request is handled."
+          },
+          logRequests: {
+            type: "boolean",
+            description: "One log line per request: method, path, GraphQL operation, status, time."
+          },
+          health: {
+            type: "object",
+            additionalProperties: false,
+            description: "The container's own health endpoints; set = they replace the platform's default probes. readiness failing = no new requests, liveness failing for failAfter = restart.",
+            properties: {
+              readiness: { $ref: "#/definitions/probe" },
+              liveness: { $ref: "#/definitions/probe" }
+            }
+          },
+          clusterId: { type: "string" },
+          clusterName: { type: "string" }
+        }
+      },
+      probe: {
+        type: "object",
+        additionalProperties: false,
+        description: "An HTTP GET on the runtime port (http: a path) or a TCP connect (tcp: a port).",
+        properties: {
+          http: { type: "string", pattern: "^/[A-Za-z0-9._~/-]*$" },
+          tcp: { type: "integer", minimum: 1, maximum: 65535 },
+          failAfter: { type: "integer", minimum: 1, maximum: 3600 }
+        }
+      },
+      mqTrigger: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "requestTopic"],
+        properties: {
+          name: { type: "string" },
+          lambda: { type: "string" },
+          requestTopic: { type: "string" },
+          responseTopic: { type: "string" },
+          errorTopic: { type: "string" },
+          broker: { type: "string" },
+          maxRetries: { type: "integer" },
+          coolDownPeriod: { type: "integer" },
+          pollingInterval: { type: "integer" },
+          minReplicas: { type: "integer" },
+          maxReplicas: { type: "integer" },
+          threshold: { type: "integer" }
+        }
+      },
+      domain: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          name: { type: "string", description: "Platform name: <name>.lambforge.app" },
+          host: { type: "string", description: "Your own domain, e.g. api.example.com" },
+          serves: { type: "string", description: "A lambda name, all or full-path" },
+          paths: { type: "object", additionalProperties: { type: "string" } }
+        }
+      },
+      marketplace: {
+        type: "object",
+        description: "An app that others install from the Lambforge marketplace. Only in the lambforge.yaml at the root of the repository. gcli marketplace:check looks for mistakes, marketplace:submit sends this version with the lambdas that run in the project at that moment; a person at Lambforge decides whether everybody can install it. Values in {{ }} are filled in where the app is installed - always in quotes: {{site}} its address, {{socket}} the same for WebSockets, {{project}} the project's id, {{platform}} the API of Lambforge, {{admin}} the e-mail given when installing, {{issuer}} {{clientId}} {{audience}} its sign-in, {{mongodb}} {{nats}} {{falkordb}}... the address of a database it has, {{data}} the name of its own database or graph, {{bucket}} its own bucket, {{agents.key}} its key, {{agent.<name>}} the id of an agent, {{relay.key}} the relay for calls; only in secret: {{random}} a key made once, {{vapid.public}} {{vapid.private}} the keys for notifications.",
+        additionalProperties: false,
+        required: ["slug", "version", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
+        properties: {
+          slug: { type: "string", pattern: "^[a-z][a-z0-9-]{1,18}[a-z0-9]$", description: "The app's short name: 3-20 of a-z, 0-9 and dashes. Everything an installation makes begins with it, so it never changes" },
+          version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$", description: "Three numbers, 1.0.0. A version that was sent never changes: raise it for the next one" },
+          changelog: {
+            type: "array",
+            description: "Every version, the newest first, each with only what IT brought. It begins with `version`. Whoever updates reads the ones they have missed",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["version", "date", "news"],
+              properties: {
+                version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$" },
+                date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "'2027-01-02'" },
+                news: { type: "array", items: { type: "string" }, description: "What is new for the people who use it, in a few words each" }
+              }
+            }
+          },
+          name: { type: "string", description: "The name people see" },
+          tagline: { type: "string", description: "What it is, in one line under the name" },
+          description: { type: "string", description: "What it does, in a few sentences, in English" },
+          logo: { type: "string", pattern: "^https://", description: "Address of a square picture" },
+          tags: { type: "array", items: { type: "string" }, description: "Words people look for" },
+          setupSteps: { type: "array", items: { type: "string" }, description: "What a person does to have it running, in order" },
+          access: { type: "array", items: { type: "string" }, description: "What it uses of the project and where data goes, read before installing" },
+          sizes: {
+            type: "array",
+            description: "What a person picks from, at least one. A part with `sizes` is there only in those",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["id", "name", "about"],
+              properties: {
+                id: { type: "string", description: "What the parts, `scale` and `secret` call it" },
+                name: { type: "string" },
+                about: { type: "string", description: "For whom it is" }
+              }
+            }
+          },
+          extras: {
+            type: "array",
+            description: "Parts a person may leave out. Lambdas, plugins and agents name the one they belong to in `extra`",
+            items: { $ref: "#/definitions/marketplaceExtra" }
+          },
+          plugins: {
+            type: "array",
+            description: "Databases and other plugins it needs; [] when none. One the project already has is used, with a database of its own in it",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["name", "label", "expect"],
+              properties: {
+                name: { type: "string", description: "Its name in the marketplace: mongodb-plugin" },
+                label: { type: "string", description: "How people see it" },
+                storage: { enum: ["512Mi", "1Gi", "2Gi", "5Gi", "10Gi", "20Gi", "50Gi"], description: "Its disk" },
+                sizes: { $ref: "#/definitions/marketplaceSizes" },
+                extra: { $ref: "#/definitions/marketplaceBelongs" },
+                expect: { $ref: "#/definitions/marketplaceExpect" }
+              }
+            }
+          },
+          lambdas: {
+            type: "array",
+            description: "What runs: copies of lambdas of this project, each installed as <slug>-<name>",
+            items: { $ref: "#/definitions/marketplaceLambda" }
+          },
+          agents: {
+            type: "array",
+            description: "AI agents: copies of agents of this project. They may have no tools",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["name", "from", "label", "extra"],
+              properties: {
+                name: { type: "string", description: "{{agent.<name>}} in a secret is its id" },
+                from: { type: "string", description: "The type of the agent in this project it is a copy of" },
+                label: { type: "string", description: "Its name in the project that installs it" },
+                sizes: { $ref: "#/definitions/marketplaceSizes" },
+                extra: { type: "string", description: "The extra it comes with; that one, or one it needs, holds {{agents.key}}" },
+                embed: { type: "object", description: "What differs in how it is used, e.g. retentionDays" }
+              }
+            }
+          },
+          secret: { $ref: "#/definitions/marketplaceSecret" },
+          signIn: {
+            type: "object",
+            additionalProperties: false,
+            required: ["path"],
+            properties: {
+              path: { type: "string", pattern: "^/", description: "The page of the app people come back to after signing in" }
+            }
+          }
+        }
+      },
+      marketplaceSizes: { type: "array", items: { type: "string" }, description: "Only in these sizes; nothing said = in all" },
+      marketplaceBelongs: { type: "string", description: "Only together with this extra; nothing said = always there" },
+      marketplaceExpect: {
+        type: "object",
+        description: "What it uses in an ordinary month. The price shown before installing is made of it; it is no limit",
+        additionalProperties: false,
+        required: ["cpu", "memory"],
+        properties: {
+          cpu: { type: "number", description: "Millicores: 1000 = one processor" },
+          memory: { type: "number", description: "MB" }
+        }
+      },
+      marketplaceSecret: {
+        type: "object",
+        description: "Settings of the app, in a secret of its own: name -> text, or name -> a text for each size that has it (PUBSUB: { small: memory, large: nats })",
+        additionalProperties: { type: ["string", "object"], additionalProperties: { type: "string" } }
+      },
+      marketplaceExtra: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "name", "about"],
+        properties: {
+          id: { type: "string", description: "What `extra` and `needs` call it" },
+          name: { type: "string" },
+          about: { type: "string", description: "What it gives" },
+          on: { type: "boolean", description: "Ticked at first. A part that was always there has to be on when it becomes an extra" },
+          needs: { type: "array", items: { type: "string" }, description: "Works only together with these extras" },
+          usage: { type: "string", description: "What is paid by use, next to its parts: the AI it uses" },
+          scopes: {
+            type: "array",
+            items: { enum: ["agents:session", "embeddings:create", "storage:read", "storage:write", "storage:delete"] },
+            description: "What the key of the app may do for it. An app has one key: every extra that needs it holds {{agents.key}} under the same name"
+          },
+          secret: { $ref: "#/definitions/marketplaceSecret" },
+          site: { type: "object", additionalProperties: { type: "string" }, description: "Settings of the site it adds; empty when it is left out" }
+        }
+      },
+      marketplaceLambda: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "from", "label", "expect"],
+        properties: {
+          name: { type: "string", description: "api is installed as <slug>-api" },
+          from: { type: "string", description: "function.name of the lambda of this project it is a copy of" },
+          label: { type: "string", description: "How people see it" },
+          sizes: { $ref: "#/definitions/marketplaceSizes" },
+          extra: { $ref: "#/definitions/marketplaceBelongs" },
+          expect: { $ref: "#/definitions/marketplaceExpect" },
+          hours: { type: "number", description: "Hours a day it runs; 24 unless said" },
+          root: { type: "boolean", description: "The address itself: exactly one lambda" },
+          paths: { type: "array", items: { type: "string", pattern: "^/" }, description: "Paths of the address that lead here. Of two lambdas with one path the later gets it, so a bigger size can move a path to a lambda of its own" },
+          graph: { type: "string", description: "An MCP server: the lambda of the app (its `name` here) whose graph it offers" },
+          headers: { type: "object", additionalProperties: { type: "string" }, description: "An MCP server: its headers that differ here" },
+          cron: { type: "string", description: "When it runs by itself: 0 5 * * *" },
+          scale: {
+            type: "object",
+            description: "Size -> how many run at once",
+            additionalProperties: {
+              type: "object",
+              additionalProperties: false,
+              properties: { minScale: { type: "integer" }, maxScale: { type: "integer" } }
+            }
+          },
+          config: {
+            type: "object",
+            description: "A site: this file of its archive is written for the installation",
+            additionalProperties: false,
+            required: ["file", "values"],
+            properties: {
+              file: { type: "string", description: "dist/lambforge-config.json" },
+              values: { type: "object", additionalProperties: { type: "string" } }
+            }
+          }
+        }
+      }
+    };
+    lambforge_schema_default = {
+      $schema,
+      $id,
+      title,
+      description,
+      type,
+      patternProperties,
+      additionalProperties,
+      properties,
+      definitions
+    };
+  }
+});
+
+// src/commands/repo/schema-check.ts
+function check(unit, value, node = schema, path2 = "") {
+  const n = resolveRef(node);
+  const out = [];
+  const at = path2 || "(root)";
+  if (n.type && !typeOk(n.type, value)) {
+    return [
+      {
+        unit,
+        path: at,
+        level: "error",
+        message: `expected ${[].concat(n.type).join(" or ")}, got ${typeOf(value)}`
+      }
+    ];
+  }
+  if (n.enum && !n.enum.includes(value)) {
+    return [
+      {
+        unit,
+        path: at,
+        level: "error",
+        message: `must be one of ${n.enum.join(", ")}`
+      }
+    ];
+  }
+  if (n.pattern && typeof value === "string" && !new RegExp(n.pattern).test(value)) {
+    return [
+      {
+        unit,
+        path: at,
+        level: "error",
+        message: `"${value}" does not match ${n.pattern}`
+      }
+    ];
+  }
+  if (typeOf(value) === "object") {
+    const obj = value;
+    for (const key of n.required ?? []) {
+      if (!(key in obj))
+        out.push({
+          unit,
+          path: at,
+          level: "error",
+          message: `missing \`${key}\``
+        });
+    }
+    for (const [key, v] of Object.entries(obj)) {
+      const child = path2 ? `${path2}.${key}` : key;
+      if (n.properties?.[key]) {
+        out.push(...check(unit, v, n.properties[key], child));
+      } else if (Object.keys(n.patternProperties ?? {}).some(
+        (p) => new RegExp(p).test(key)
+      )) {
+      } else if (typeof n.additionalProperties === "object") {
+        out.push(...check(unit, v, n.additionalProperties, child));
+      } else if (n.additionalProperties === false) {
+        out.push({
+          unit,
+          path: child,
+          level: "warning",
+          message: "unknown key - gcli and the platform ignore it"
+        });
+      }
+    }
+  }
+  if (typeOf(value) === "array" && n.items) {
+    value.forEach(
+      (v, i2) => out.push(...check(unit, v, n.items, `${path2}[${i2}]`))
+    );
+  }
+  return out;
+}
+var schema, typeOf, typeOk, resolveRef;
+var init_schema_check = __esm({
+  "src/commands/repo/schema-check.ts"() {
+    init_lambforge_schema();
+    schema = lambforge_schema_default ?? lambforge_schema_exports;
+    typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
+    typeOk = (want, v) => [].concat(want).some((t2) => t2 === "integer" ? Number.isInteger(v) : t2 === typeOf(v));
+    resolveRef = (node) => node?.$ref ? resolveRef(
+      node.$ref.replace("#/", "").split("/").reduce((n, k) => n[k], schema)
+    ) : node;
+  }
+});
+
+// src/commands/marketplace/manifest.ts
+function manifestProblem(m2) {
+  const names3 = (m2?.lambdas ?? []).map((l) => l.name);
+  if (!SLUG.test(m2?.slug ?? "")) return "slug: 3-20 of a-z, 0-9 and dashes";
+  if (!VERSION.test(m2.version ?? "")) return "version: three numbers, 1.0.0";
+  const told = m2.changelog ?? [];
+  if (told[0]?.version !== m2.version) {
+    return `changelog: begins with what ${m2.version} brings`;
+  }
+  if (told.some((t2) => !VERSION.test(t2.version) || !t2.date || !t2.news?.length)) {
+    return "changelog: each version has its number, date and news";
+  }
+  if (told.some((t2, i2) => i2 > 0 && !isNewer(told[i2 - 1].version, t2.version))) {
+    return "changelog: the newest version first";
+  }
+  if (!m2.sizes?.length) return "sizes: at least one";
+  if (!names3.length || new Set(names3).size !== names3.length) {
+    return "lambdas: at least one, each with its own name";
+  }
+  if (m2.lambdas.filter((l) => l.root).length !== 1) {
+    return "lambdas: exactly one is the root of the address";
+  }
+  if (m2.lambdas.some((l) => l.graph && !names3.includes(l.graph))) {
+    return "lambdas: `graph` names a lambda of the app";
+  }
+  const sizes = m2.sizes.map((s2) => s2.id);
+  const parts = [
+    ...m2.plugins ?? [],
+    ...m2.lambdas,
+    ...m2.agents ?? []
+  ];
+  if (parts.some((p) => p.sizes?.some((s2) => !sizes.includes(s2)))) {
+    return "a part names a size that is not there";
+  }
+  const extras = m2.extras ?? [];
+  const ids = extras.map((e2) => e2.id);
+  const named = [
+    ...parts.flatMap((p) => p.extra ? [p.extra] : []),
+    ...extras.flatMap((e2) => e2.needs ?? [])
+  ];
+  if (named.some((id) => !ids.includes(id))) {
+    return "something names an extra that is not there";
+  }
+  if (m2.lambdas.some((l) => l.root && l.extra)) {
+    return "lambdas: the root is always there";
+  }
+  const keyed = (id) => Object.values(extras.find((e2) => e2.id === id)?.secret ?? {}).includes(
+    "{{agents.key}}"
+  );
+  const holders = extras.flatMap(
+    (e2) => Object.entries(e2.secret ?? {}).filter(([, text]) => text === "{{agents.key}}").map(([key]) => key)
+  );
+  if (new Set(holders).size > 1) {
+    return `extras: an app has one key, not ${[...new Set(holders)].join(" and ")}`;
+  }
+  const opens = (e2) => keyed(e2.id) || e2.needs?.some((id) => keyed(id));
+  const closed = extras.find((e2) => e2.scopes?.length && !opens(e2));
+  if (closed) return `extras: nothing holds the key of "${closed.name}"`;
+  const lonely = (m2.agents ?? []).find(
+    ({ extra }) => !keyed(extra) && !extras.find((e2) => e2.id === extra)?.needs?.some((id) => keyed(id))
+  );
+  if (lonely) return `agents: nothing holds the key of "${lonely.name}"`;
+  return extras.some((e2) => e2.scopes?.some((s2) => !KEY_SCOPES.includes(s2))) ? `extras: the key of an app may do only ${KEY_SCOPES.join(", ")}` : null;
+}
+var SLUG, VERSION, KEY_SCOPES, isNewer;
+var init_manifest = __esm({
+  "src/commands/marketplace/manifest.ts"() {
+    SLUG = /^[a-z][a-z0-9-]{1,18}[a-z0-9]$/;
+    VERSION = /^\d+\.\d+\.\d+$/;
+    KEY_SCOPES = [
+      "agents:session",
+      "embeddings:create",
+      "storage:read",
+      "storage:write",
+      "storage:delete"
+    ];
+    isNewer = (a, b) => {
+      const [x2, y] = [a, b].map((v) => v.split(".").map(Number));
+      const at = x2.findIndex((n, i2) => n !== y[i2]);
+      return at >= 0 && x2[at] > y[at];
+    };
+  }
+});
+
+// src/commands/marketplace/app.ts
+function unknownLambdas(app, units) {
+  const names3 = new Set(
+    units.map((u) => u.own.function?.name).filter((name) => !!name)
+  );
+  const unread = units.filter((u) => u.error).map((u) => u.file);
+  const hint = unread.length ? ` (could not read ${unread.join(", ")})` : "";
+  return !names3.size ? [] : app.lambdas.flatMap(
+    ({ from: from20 }, i2) => names3.has(from20) ? [] : [
+      {
+        unit: ".",
+        path: `marketplace.lambdas[${i2}].from`,
+        level: "error",
+        message: `no lambforge.yaml here has a lambda "${from20}"${hint}`
+      }
+    ]
+  );
+}
+function appFindings(app, units) {
+  const shape = check(
+    ".",
+    app,
+    { $ref: "#/definitions/marketplace" },
+    "marketplace"
+  );
+  if (shape.some((f3) => f3.level === "error")) return shape;
+  const problem2 = manifestProblem(app);
+  return [
+    ...shape,
+    ...problem2 ? [
+      {
+        unit: ".",
+        path: "marketplace",
+        level: "error",
+        message: problem2
+      }
+    ] : [],
+    ...unknownLambdas(app, units)
+  ];
+}
+function appOf(file2, units) {
+  const unit = units.find((u) => u.id === ".");
+  if (unit?.error) throw new Error(`${file2}: ${unit.error}`);
+  if (!unit?.own.marketplace)
+    throw new Error(`${file2} has no \`marketplace:\``);
+  return unit.own.marketplace;
+}
+var import_node_fs3, import_node_path2, import_rxjs67, scopeOf, checkedApp$;
+var init_app = __esm({
+  "src/commands/marketplace/app.ts"() {
+    import_node_fs3 = require("node:fs");
+    import_node_path2 = require("node:path");
+    import_rxjs67 = __toESM(require_cjs());
+    init_discover();
+    init_schema_check();
+    init_helpers();
+    init_ui();
+    init_manifest();
+    scopeOf = (app) => `marketplace[${app.slug}]`;
+    checkedApp$ = (path2) => (0, import_rxjs67.defer)(() => (0, import_rxjs67.of)(repoRoot(path2 ?? process.cwd()))).pipe(
+      (0, import_rxjs67.map)((root) => {
+        const file2 = (0, import_node_path2.join)(root, "lambforge.yaml");
+        if (!(0, import_node_fs3.existsSync)(file2)) {
+          throw new Error(
+            `There is no ${file2}. An app is described under \`marketplace:\` in the lambforge.yaml at the root of its repository`
+          );
+        }
+        const units = discover(root);
+        const app = appOf(file2, units);
+        const findings = appFindings(app, units);
+        const errors = findings.filter((f3) => f3.level === "error");
+        for (const { level, path: at, message } of findings) {
+          ui[level === "error" ? "error" : "warn"](message, at);
+        }
+        if (errors.length) {
+          throw new ReportedError(`${errors.length} mistake(s) in the app`);
+        }
+        return { root, app };
+      })
+    );
+  }
+});
+
+// src/commands/marketplace/check.ts
+var check_exports = {};
+__export(check_exports, {
+  default: () => check_default
+});
+var import_rxjs68, check_default;
+var init_check = __esm({
+  "src/commands/marketplace/check.ts"() {
+    import_rxjs68 = __toESM(require_cjs());
+    init_ui();
+    init_app();
+    check_default = (path2) => (0, import_rxjs68.lastValueFrom)(
+      checkedApp$(path2).pipe(
+        (0, import_rxjs68.tap)(({ app }) => {
+          const list4 = (all = []) => all.map((one) => one.id ?? one.name).join(", ");
+          ui.success(`${app.version} has no mistakes`, scopeOf(app));
+          ui.summary([
+            ["Sizes", list4(app.sizes)],
+            ["Lambdas", list4(app.lambdas)],
+            ["Plugins", list4(app.plugins)],
+            ["Extras", list4(app.extras)],
+            ["Agents", list4(app.agents)]
+          ]);
+        })
+      )
+    );
+  }
+});
+
+// src/services/marketplace-api.ts
+var import_operators53, FIELDS, MarketplaceApi;
+var init_marketplace_api = __esm({
+  "src/services/marketplace-api.ts"() {
+    import_operators53 = __toESM(require_operators());
+    init_gql_client();
+    FIELDS = "id app name version approved waiting trialProjectId createdAt";
+    MarketplaceApi = class {
+      static propose(projectId, manifest, trialProjectId) {
+        return GraphqlClienAPI.query({
+          query: `mutation proposeMarketplaceApp($projectId: String!, $manifest: JSONObject!, $trialProjectId: String) {
+        proposeMarketplaceApp(projectId: $projectId, manifest: $manifest, trialProjectId: $trialProjectId) { ${FIELDS} }
+      }`,
+          variables: { projectId, manifest, trialProjectId }
+        }).pipe((0, import_operators53.map)((res) => res.proposeMarketplaceApp));
+      }
+      /** The newest first. */
+      static releases(projectId) {
+        return GraphqlClienAPI.query({
+          query: `query marketplaceAppReleases($projectId: String!) {
+        marketplaceAppReleases(projectId: $projectId) { ${FIELDS} }
+      }`,
+          variables: { projectId }
+        }).pipe((0, import_operators53.map)((res) => res.marketplaceAppReleases ?? []));
+      }
+    };
+  }
+});
+
+// src/commands/marketplace/submit.ts
+var submit_exports = {};
+__export(submit_exports, {
+  default: () => submit_default
+});
+var import_rxjs69, trialOf, submit_default;
+var init_submit = __esm({
+  "src/commands/marketplace/submit.ts"() {
+    import_rxjs69 = __toESM(require_cjs());
+    init_helpers();
+    init_marketplace_api();
+    init_ui();
+    init_app();
+    trialOf = (value) => {
+      const id = value.trim();
+      if (!/^[0-9a-f]{24}$/i.test(id)) {
+        throw new Error(
+          `--try is the id of a project, not "${value}" - gcli project:list shows yours`
+        );
+      }
+      return id;
+    };
+    submit_default = (path2, cmd) => (0, import_rxjs69.lastValueFrom)(
+      (0, import_rxjs69.defer)(() => (0, import_rxjs69.of)(trialOf(cmd.try))).pipe(
+        (0, import_rxjs69.switchMap)(
+          (trial) => checkedApp$(path2).pipe((0, import_rxjs69.map)((checked) => ({ ...checked, trial })))
+        ),
+        (0, import_rxjs69.switchMap)(
+          ({ root, app, trial }) => projectForChange(cmd.project, root).pipe(
+            (0, import_rxjs69.switchMap)(
+              ({ id }) => MarketplaceApi.propose(id, app, trial).pipe(
+                step(`sending ${app.version}`, {
+                  scope: scopeOf(app),
+                  done: () => `${app.version} sent`
+                })
+              )
+            )
+          )
+        ),
+        (0, import_rxjs69.tap)(({ name, version: version3, trialProjectId }) => {
+          ui.done(`${name} ${version3} waits for a person at Lambforge`);
+          ui.summary([
+            [
+              "Try it",
+              `in the Marketplace of project ${trialProjectId}, only there until then`
+            ],
+            ["Follow it", "gcli marketplace:status"]
+          ]);
+        })
+      )
+    );
+  }
+});
+
+// src/commands/marketplace/status.ts
+var status_exports2 = {};
+__export(status_exports2, {
+  default: () => status_default2,
+  stateOf: () => stateOf
+});
+function stateOf(release, all) {
+  if (release.approved) return "for everybody";
+  if (release.waiting) return "waiting";
+  return release === all.find((r2) => r2.app === release.app) ? "declined" : "declined or replaced";
+}
+var import_rxjs70, status_default2;
+var init_status2 = __esm({
+  "src/commands/marketplace/status.ts"() {
+    import_rxjs70 = __toESM(require_cjs());
+    init_helpers();
+    init_marketplace_api();
+    init_ui();
+    status_default2 = (cmd) => (0, import_rxjs70.lastValueFrom)(
+      parseProjectId(cmd.project).pipe(
+        (0, import_rxjs70.switchMap)((projectId) => MarketplaceApi.releases(projectId)),
+        (0, import_rxjs70.tap)((releases) => {
+          const rows = releases.map((r2) => ({
+            ...r2,
+            state: stateOf(r2, releases)
+          }));
+          if (cmd.json) return ui.print(JSON.stringify(rows, null, 2));
+          if (!rows.length) {
+            return ui.info(
+              "This project has sent no app yet - gcli marketplace:submit --help"
+            );
+          }
+          ui.table(
+            rows.map((r2) => ({
+              app: r2.app,
+              version: r2.version,
+              state: r2.state,
+              "tried in": r2.trialProjectId,
+              sent: r2.createdAt?.slice(0, 16).replace("T", " ")
+            }))
+          );
+        })
+      )
+    );
+  }
+});
+
 // src/commands/plugin/list.ts
 var list_exports4 = {};
 __export(list_exports4, {
   default: () => list_default4
 });
-var import_rxjs67, import_operators53, list_default4;
+var import_rxjs71, import_operators54, list_default4;
 var init_list4 = __esm({
   "src/commands/plugin/list.ts"() {
-    import_rxjs67 = __toESM(require_cjs());
-    import_operators53 = __toESM(require_operators());
+    import_rxjs71 = __toESM(require_cjs());
+    import_operators54 = __toESM(require_operators());
     init_gql_client();
     init_log();
-    list_default4 = () => (0, import_rxjs67.lastValueFrom)(
+    list_default4 = () => (0, import_rxjs71.lastValueFrom)(
       GraphqlClienAPI.listAvailablePlugins().pipe(
-        (0, import_operators53.tap)((plugins) => {
+        (0, import_operators54.tap)((plugins) => {
           Logger.table(
             (plugins || []).map((p) => ({
               name: p.name,
@@ -283246,18 +284299,18 @@ var installed_exports = {};
 __export(installed_exports, {
   default: () => installed_default
 });
-var import_rxjs68, import_operators54, installed_default;
+var import_rxjs72, import_operators55, installed_default;
 var init_installed = __esm({
   "src/commands/plugin/installed.ts"() {
-    import_rxjs68 = __toESM(require_cjs());
-    import_operators54 = __toESM(require_operators());
+    import_rxjs72 = __toESM(require_cjs());
+    import_operators55 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
-    installed_default = (cmd) => (0, import_rxjs68.lastValueFrom)(
+    installed_default = (cmd) => (0, import_rxjs72.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators54.switchMap)((projectId) => GraphqlClienAPI.listInstalledPlugins(projectId)),
-        (0, import_operators54.tap)((installed) => {
+        (0, import_operators55.switchMap)((projectId) => GraphqlClienAPI.listInstalledPlugins(projectId)),
+        (0, import_operators55.tap)((installed) => {
           if (!installed?.length) {
             Logger.info(
               "No plugins installed for this project yet. See plugin:install."
@@ -283283,33 +284336,33 @@ var install_exports = {};
 __export(install_exports, {
   default: () => install_default
 });
-var import_rxjs69, import_operators55, install_default;
+var import_rxjs73, import_operators56, install_default;
 var init_install = __esm({
   "src/commands/plugin/install.ts"() {
-    import_rxjs69 = __toESM(require_cjs());
-    import_operators55 = __toESM(require_operators());
+    import_rxjs73 = __toESM(require_cjs());
+    import_operators56 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
     init_load_spec();
     init_backups_types();
-    install_default = (cmd) => (0, import_rxjs69.lastValueFrom)(
+    install_default = (cmd) => (0, import_rxjs73.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators55.switchMap)(
+        (0, import_operators56.switchMap)(
           (projectId) => loadSpec(
             cmd.spec ?? "plugin.yaml"
           ).pipe(
             // No spec file is required at all if --name/--cluster fully
             // cover it (unlike every other resource here, a plugin install
             // is often just "install this by name", no YAML needed).
-            (0, import_operators55.catchError)(() => (0, import_rxjs69.of)(void 0)),
-            (0, import_operators55.map)((data) => ({
+            (0, import_operators56.catchError)(() => (0, import_rxjs73.of)(void 0)),
+            (0, import_operators56.map)((data) => ({
               projectId,
               ...data ? data.plugin ?? data : {}
             }))
           )
         ),
-        (0, import_operators55.switchMap)(
+        (0, import_operators56.switchMap)(
           ({ projectId, ...data }) => GraphqlClienAPI.installPlugin(
             projectId,
             cmd.name || data.name,
@@ -283317,24 +284370,24 @@ var init_install = __esm({
             cmd.cluster || data.clusterId,
             cmd.pluginVersion || data.version
           ).pipe(
-            (0, import_operators55.tap)((installed) => {
+            (0, import_operators56.tap)((installed) => {
               Logger.success("Plugin installed");
               Logger.table([installed]);
             }),
-            (0, import_operators55.switchMap)(
+            (0, import_operators56.switchMap)(
               (installed) => data.backups ? GraphqlClienAPI.updatePluginBackupSettings(
                 projectId,
                 cmd.name || data.name,
                 settingsOfSpec(data.backups),
                 cmd.cluster || data.clusterId
               ).pipe(
-                (0, import_operators55.tap)(
+                (0, import_operators56.tap)(
                   (view) => Logger.success(
                     view?.schedule?.enabled ? `Backups: ${view.schedule.frequency} at ${view.schedule.time} (${view.schedule.timezone}), keeping ${view.retention?.daily}/${view.retention?.weekly}/${view.retention?.monthly} daily/weekly/monthly` : "Backups: schedule off (Backup now only)"
                   )
                 ),
-                (0, import_operators55.map)(() => installed)
-              ) : (0, import_rxjs69.of)(installed)
+                (0, import_operators56.map)(() => installed)
+              ) : (0, import_rxjs73.of)(installed)
             )
           )
         )
@@ -283348,20 +284401,20 @@ var uninstall_exports = {};
 __export(uninstall_exports, {
   default: () => uninstall_default
 });
-var import_rxjs70, import_operators56, uninstall_default;
+var import_rxjs74, import_operators57, uninstall_default;
 var init_uninstall = __esm({
   "src/commands/plugin/uninstall.ts"() {
-    import_rxjs70 = __toESM(require_cjs());
-    import_operators56 = __toESM(require_operators());
+    import_rxjs74 = __toESM(require_cjs());
+    import_operators57 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
-    uninstall_default = (cmd) => (0, import_rxjs70.lastValueFrom)(
+    uninstall_default = (cmd) => (0, import_rxjs74.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators56.switchMap)(
+        (0, import_operators57.switchMap)(
           (projectId) => GraphqlClienAPI.uninstallPlugin(projectId, cmd.name, cmd.cluster)
         ),
-        (0, import_operators56.tap)((pluginName) => {
+        (0, import_operators57.tap)((pluginName) => {
           Logger.success(`Plugin ${pluginName} removed`);
         })
       )
@@ -283375,11 +284428,11 @@ __export(backups_exports, {
   list: () => list3,
   now: () => now
 });
-var import_rxjs71, import_operators57, show2, list3, now;
+var import_rxjs75, import_operators58, show2, list3, now;
 var init_backups = __esm({
   "src/commands/plugin/backups.ts"() {
-    import_rxjs71 = __toESM(require_cjs());
-    import_operators57 = __toESM(require_operators());
+    import_rxjs75 = __toESM(require_cjs());
+    import_operators58 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
@@ -283405,28 +284458,28 @@ var init_backups = __esm({
         }))
       );
     };
-    list3 = (cmd) => (0, import_rxjs71.lastValueFrom)(
+    list3 = (cmd) => (0, import_rxjs75.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators57.switchMap)(
+        (0, import_operators58.switchMap)(
           (projectId) => GraphqlClienAPI.pluginBackups(
             projectId,
             cmd.name || "mongodb-plugin",
             cmd.cluster
           )
         ),
-        (0, import_operators57.tap)(show2)
+        (0, import_operators58.tap)(show2)
       )
     );
-    now = (cmd) => (0, import_rxjs71.lastValueFrom)(
+    now = (cmd) => (0, import_rxjs75.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators57.switchMap)(
+        (0, import_operators58.switchMap)(
           (projectId) => GraphqlClienAPI.backupPluginNow(
             projectId,
             cmd.name || "mongodb-plugin",
             cmd.cluster
           )
         ),
-        (0, import_operators57.tap)((view) => {
+        (0, import_operators58.tap)((view) => {
           Logger.success(
             "Backup started - it runs in the background. See plugin:backups."
           );
@@ -283442,16 +284495,16 @@ var list_exports5 = {};
 __export(list_exports5, {
   default: () => list_default5
 });
-var import_rxjs72, import_operators58, list_default5;
+var import_rxjs76, import_operators59, list_default5;
 var init_list5 = __esm({
   "src/commands/project/list.ts"() {
-    import_rxjs72 = __toESM(require_cjs());
-    import_operators58 = __toESM(require_operators());
+    import_rxjs76 = __toESM(require_cjs());
+    import_operators59 = __toESM(require_operators());
     init_gql_client();
     init_log();
-    list_default5 = async () => (0, import_rxjs72.lastValueFrom)(
+    list_default5 = async () => (0, import_rxjs76.lastValueFrom)(
       GraphqlClienAPI.listProjects().pipe(
-        (0, import_operators58.tap)((project) => {
+        (0, import_operators59.tap)((project) => {
           const columns = ["id", "name"];
           Logger.table(project, columns);
         })
@@ -283465,37 +284518,37 @@ var use_exports = {};
 __export(use_exports, {
   default: () => use_default
 });
-var import_fs9, import_rxjs73, import_operators59, import_util3, use_default;
+var import_fs10, import_rxjs77, import_operators60, import_util3, use_default;
 var init_use = __esm({
   "src/commands/project/use.ts"() {
-    import_fs9 = require("fs");
-    import_rxjs73 = __toESM(require_cjs());
-    import_operators59 = __toESM(require_operators());
+    import_fs10 = require("fs");
+    import_rxjs77 = __toESM(require_cjs());
+    import_operators60 = __toESM(require_operators());
     import_util3 = require("util");
     init_helpers();
     init_gql_client();
     init_ui();
     init_types2();
     use_default = async (cmd) => {
-      return (0, import_rxjs73.lastValueFrom)(
+      return (0, import_rxjs77.lastValueFrom)(
         parseProjectId(cmd).pipe(
-          (0, import_operators59.switchMap)(
-            (projectId) => GraphqlClienAPI.getProject(projectId).pipe((0, import_operators59.map)(() => projectId))
+          (0, import_operators60.switchMap)(
+            (projectId) => GraphqlClienAPI.getProject(projectId).pipe((0, import_operators60.map)(() => projectId))
           ),
-          (0, import_operators59.switchMap)(
-            (projectId) => (0, import_rxjs73.from)(
-              (0, import_util3.promisify)(import_fs9.writeFile)(projectDirectory, projectId, {
+          (0, import_operators60.switchMap)(
+            (projectId) => (0, import_rxjs77.from)(
+              (0, import_util3.promisify)(import_fs10.writeFile)(projectDirectory, projectId, {
                 encoding: "utf-8"
               })
-            ).pipe((0, import_operators59.map)(() => projectId))
+            ).pipe((0, import_operators60.map)(() => projectId))
           ),
           // a folder's lambforge.yaml `project` still wins over this default
-          (0, import_operators59.tap)(
+          (0, import_operators60.tap)(
             (projectId) => ui.info(
               `Default project: ${projectId}. A lambforge.yaml with \`project: { id: ${projectId}, name: <name> }\` in your repository pins it for that folder - it wins over this default.`
             )
           ),
-          (0, import_operators59.map)(() => void 0)
+          (0, import_operators60.map)(() => void 0)
         )
       );
     };
@@ -283507,13 +284560,13 @@ var clear_exports = {};
 __export(clear_exports, {
   default: () => clear_default
 });
-var import_fs10, import_util4, clear_default;
+var import_fs11, import_util4, clear_default;
 var init_clear = __esm({
   "src/commands/project/clear.ts"() {
-    import_fs10 = require("fs");
+    import_fs11 = require("fs");
     import_util4 = require("util");
     init_types2();
-    clear_default = async () => (0, import_util4.promisify)(import_fs10.unlink)(projectDirectory);
+    clear_default = async () => (0, import_util4.promisify)(import_fs11.unlink)(projectDirectory);
   }
 });
 
@@ -283937,8 +284990,8 @@ var init_parseUtil = __esm({
       }
       let errorMessage = "";
       const maps = errorMaps.filter((m2) => !!m2).slice().reverse();
-      for (const map63 of maps) {
-        errorMessage = map63(fullIssue, { data, defaultError: errorMessage }).message;
+      for (const map66 of maps) {
+        errorMessage = map66(fullIssue, { data, defaultError: errorMessage }).message;
       }
       return {
         ...issueData,
@@ -290460,19 +291513,19 @@ var init_schemas = __esm({
       });
       const disc = cached(() => {
         const opts = def.options;
-        const map63 = /* @__PURE__ */ new Map();
+        const map66 = /* @__PURE__ */ new Map();
         for (const o of opts) {
           const values = o._zod.propValues?.[def.discriminator];
           if (!values || values.size === 0)
             throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(o)}"`);
           for (const v of values) {
-            if (map63.has(v)) {
+            if (map66.has(v)) {
               throw new Error(`Duplicate discriminator value "${String(v)}"`);
             }
-            map63.set(v, o);
+            map66.set(v, o);
           }
         }
-        return map63;
+        return map66;
       });
       inst._zod.parse = (payload, ctx) => {
         const input = payload.value;
@@ -299915,7 +300968,7 @@ __export(schemas_exports3, {
   bigint: () => bigint2,
   boolean: () => boolean2,
   catch: () => _catch2,
-  check: () => check,
+  check: () => check2,
   cidrv4: () => cidrv42,
   cidrv6: () => cidrv62,
   codec: () => codec,
@@ -299955,7 +301008,7 @@ __export(schemas_exports3, {
   looseObject: () => looseObject,
   looseRecord: () => looseRecord,
   mac: () => mac2,
-  map: () => map39,
+  map: () => map42,
   meta: () => meta2,
   nan: () => nan,
   nanoid: () => nanoid2,
@@ -300251,7 +301304,7 @@ function looseRecord(keyType, valueType, params) {
     ...util_exports.normalizeParams(params)
   });
 }
-function map39(keyType, valueType, params) {
+function map42(keyType, valueType, params) {
   return new ZodMap2({
     type: "map",
     keyType,
@@ -300408,7 +301461,7 @@ function _function(params) {
     output: params?.output ?? unknown()
   });
 }
-function check(fn) {
+function check2(fn) {
   const ch = new $ZodCheck({
     check: "custom"
     // ...util.normalizeParams(params),
@@ -301093,9 +302146,9 @@ var init_schemas3 = __esm({
 });
 
 // ../../node_modules/zod/v4/classic/compat.js
-function setErrorMap(map63) {
+function setErrorMap(map66) {
   config({
-    customError: map63
+    customError: map66
   });
 }
 function getErrorMap2() {
@@ -301138,7 +302191,7 @@ function detectVersion(schema2, defaultTarget) {
   }
   return defaultTarget ?? "draft-2020-12";
 }
-function resolveRef(ref, ctx) {
+function resolveRef2(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
@@ -301189,7 +302242,7 @@ function convertBaseSchema(schema2, ctx) {
       });
     }
     ctx.processing.add(refPath);
-    const resolved = resolveRef(refPath, ctx);
+    const resolved = resolveRef2(refPath, ctx);
     const zodSchema2 = convertSchema(resolved, ctx);
     ctx.refs.set(refPath, zodSchema2);
     ctx.processing.delete(refPath);
@@ -301732,7 +302785,7 @@ __export(external_exports3, {
   bigint: () => bigint2,
   boolean: () => boolean2,
   catch: () => _catch2,
-  check: () => check,
+  check: () => check2,
   cidrv4: () => cidrv42,
   cidrv6: () => cidrv62,
   clone: () => clone2,
@@ -301795,7 +302848,7 @@ __export(external_exports3, {
   lt: () => _lt,
   lte: () => _lte,
   mac: () => mac2,
-  map: () => map39,
+  map: () => map42,
   maxLength: () => _maxLength,
   maxSize: () => _maxSize,
   meta: () => meta2,
@@ -314322,14 +315375,14 @@ var init_zod = __esm({
 });
 
 // src/commands/proxy/login-gate.ts
-var import_rxjs74, import_operators60, LOGIN_TOOL, log, startLoginGate;
+var import_rxjs78, import_operators61, LOGIN_TOOL, log, startLoginGate;
 var init_login_gate = __esm({
   "src/commands/proxy/login-gate.ts"() {
     init_server2();
     init_stdio2();
     init_types4();
-    import_rxjs74 = __toESM(require_cjs());
-    import_operators60 = __toESM(require_operators());
+    import_rxjs78 = __toESM(require_cjs());
+    import_operators61 = __toESM(require_operators());
     init_browser_login();
     init_login();
     LOGIN_TOOL = "LambforgeLogin";
@@ -314338,13 +315391,13 @@ var init_login_gate = __esm({
     startLoginGate = async (apiUrl) => {
       let state2 = { kind: "idle" };
       const begin$ = () => startBrowserLogin$(apiUrl).pipe(
-        (0, import_operators60.tap)((start3) => {
+        (0, import_operators61.tap)((start3) => {
           state2 = { kind: "waiting", start: start3 };
           log(
             `Lambforge login: open ${start3.verificationUrl} (code ${start3.userCode})`
           );
           waitForApproval$(apiUrl, start3).pipe(
-            (0, import_operators60.switchMap)(
+            (0, import_operators61.switchMap)(
               (login) => loginWithToken$({ ...login, url: apiUrl, silent: true })
             )
           ).subscribe({
@@ -314367,7 +315420,7 @@ var init_login_gate = __esm({
           const { start: start4 } = state2;
           return `Still waiting. Ask the user to open ${start4.verificationUrl} and approve code ${start4.userCode}, then call ${LOGIN_TOOL} again.`;
         }
-        const start3 = await (0, import_rxjs74.firstValueFrom)(begin$());
+        const start3 = await (0, import_rxjs78.firstValueFrom)(begin$());
         return [
           "Not logged in to Lambforge yet. Show the user this link and code:",
           "",
@@ -314429,33 +315482,33 @@ __export(start_exports, {
   performFetch: () => performFetch
 });
 async function startProxy(cmd) {
-  if (!(0, import_fs11.existsSync)(sessionFile)) {
+  if (!(0, import_fs12.existsSync)(sessionFile)) {
     return startLoginGate(
       cmd.url ? cmd.url.replace(/\/mcp\/?$/, "") : "https://api.lambforge.com"
     );
   }
-  return (0, import_rxjs75.lastValueFrom)(
+  return (0, import_rxjs79.lastValueFrom)(
     GraphqlClienAPI.getConfig().pipe(
-      (0, import_operators61.take)(1),
-      (0, import_operators61.tap)((config2) => startedFor = config2.url),
-      (0, import_operators61.map)((config2) => ({
+      (0, import_operators62.take)(1),
+      (0, import_operators62.tap)((config2) => startedFor = config2.url),
+      (0, import_operators62.map)((config2) => ({
         ...config2,
         mcpUrl: new URL(
           cmd.url || [config2.url.replace(/\/graphql$/, ""), "/mcp"].join("") || "http://127.0.0.1:8000/mcp"
         )
       })),
-      (0, import_operators61.tap)((config2) => {
+      (0, import_operators62.tap)((config2) => {
         config2.mcpUrl.searchParams.set("transportType", "streamable-http");
         process.stderr.write(`Starting MCP proxy \u2192 ${config2.mcpUrl}
 `);
         process.stderr.write("Retrieving config for auth...\n");
       }),
-      (0, import_operators61.switchMap)(
-        (config2) => config2?.token ? (0, import_rxjs75.of)(config2) : (0, import_rxjs75.throwError)(
+      (0, import_operators62.switchMap)(
+        (config2) => config2?.token ? (0, import_rxjs79.of)(config2) : (0, import_rxjs79.throwError)(
           () => new Error("User is not authenticated (no token in config)")
         )
       ),
-      (0, import_operators61.map)((config2) => ({
+      (0, import_operators62.map)((config2) => ({
         ...config2,
         transport: new StreamableHTTPClientTransport(config2.mcpUrl, {
           requestInit: {
@@ -314463,34 +315516,34 @@ async function startProxy(cmd) {
               Authorization: config2.token
             }
           },
-          fetch: (input, init2) => (0, import_rxjs75.lastValueFrom)(performFetch(input, init2))
+          fetch: (input, init2) => (0, import_rxjs79.lastValueFrom)(performFetch(input, init2))
         }),
         client: new Client({
           name: "gapi-proxy-client",
           version: "1.0.0"
         })
       })),
-      (0, import_operators61.tap)(() => {
+      (0, import_operators62.tap)(() => {
         process.stderr.write("Connecting to upstream...\n");
       }),
-      (0, import_operators61.switchMap)(
-        (config2) => (0, import_rxjs75.from)(config2.client.connect(config2.transport)).pipe((0, import_operators61.map)(() => config2))
+      (0, import_operators62.switchMap)(
+        (config2) => (0, import_rxjs79.from)(config2.client.connect(config2.transport)).pipe((0, import_operators62.map)(() => config2))
       ),
-      (0, import_operators61.tap)(() => {
+      (0, import_operators62.tap)(() => {
         process.stderr.write("Connected to upstream MCP server\n");
       }),
       // Get capabilities AFTER connection is established
-      (0, import_operators61.map)((config2) => ({
+      (0, import_operators62.map)((config2) => ({
         ...config2,
         capabilities: config2.client.getServerCapabilities()
       })),
-      (0, import_operators61.tap)((config2) => {
+      (0, import_operators62.tap)((config2) => {
         process.stderr.write(
           `Upstream capabilities: ${JSON.stringify(config2.capabilities)}
 `
         );
       }),
-      (0, import_operators61.map)((config2) => {
+      (0, import_operators62.map)((config2) => {
         const server2 = new Server(
           {
             name: "gapi-proxy",
@@ -314500,54 +315553,54 @@ async function startProxy(cmd) {
             capabilities: config2.capabilities || {}
           }
         );
-        server2.fallbackRequestHandler = async (request) => (0, import_rxjs75.lastValueFrom)(
-          (0, import_rxjs75.defer)(() => config2.client.request(request, external_exports3.any())).pipe(
-            (0, import_operators61.catchError)((e2) => {
+        server2.fallbackRequestHandler = async (request) => (0, import_rxjs79.lastValueFrom)(
+          (0, import_rxjs79.defer)(() => config2.client.request(request, external_exports3.any())).pipe(
+            (0, import_operators62.catchError)((e2) => {
               process.stderr.write(`Upstream error: ${e2.message}
 `);
-              return (0, import_rxjs75.throwError)(() => e2);
+              return (0, import_rxjs79.throwError)(() => e2);
             })
           )
         );
         server2.fallbackNotificationHandler = async (notification) => {
-          await (0, import_rxjs75.lastValueFrom)(
-            (0, import_rxjs75.of)(notification).pipe(
-              (0, import_operators61.filter)((n) => n.method !== "notifications/initialized"),
-              (0, import_operators61.switchMap)(
-                (n) => (0, import_rxjs75.defer)(() => config2.client.notification(n)).pipe(
-                  (0, import_operators61.catchError)((e2) => {
+          await (0, import_rxjs79.lastValueFrom)(
+            (0, import_rxjs79.of)(notification).pipe(
+              (0, import_operators62.filter)((n) => n.method !== "notifications/initialized"),
+              (0, import_operators62.switchMap)(
+                (n) => (0, import_rxjs79.defer)(() => config2.client.notification(n)).pipe(
+                  (0, import_operators62.catchError)((e2) => {
                     process.stderr.write(`Notification error: ${e2}
 `);
-                    return import_rxjs75.EMPTY;
+                    return import_rxjs79.EMPTY;
                   })
                 )
               ),
-              (0, import_operators61.defaultIfEmpty)(null)
+              (0, import_operators62.defaultIfEmpty)(null)
             )
           );
         };
         return server2;
       }),
-      (0, import_operators61.switchMap)((server2) => (0, import_rxjs75.from)(server2.connect(new StdioServerTransport()))),
-      (0, import_operators61.tap)(() => {
+      (0, import_operators62.switchMap)((server2) => (0, import_rxjs79.from)(server2.connect(new StdioServerTransport()))),
+      (0, import_operators62.tap)(() => {
         process.stderr.write("MCP stdio server ready\n");
       }),
       // Keep the process running indefinitely to handle stdio communication
-      (0, import_operators61.switchMap)(() => new Promise(() => {
+      (0, import_operators62.switchMap)(() => new Promise(() => {
       }))
     )
   );
 }
-var import_fs11, import_rxjs75, import_operators61, import_stream2, pendingToken, startedFor, currentToken, withToken, performFetch;
+var import_fs12, import_rxjs79, import_operators62, import_stream2, pendingToken, startedFor, currentToken, withToken, performFetch;
 var init_start = __esm({
   "src/commands/proxy/start.ts"() {
     init_client2();
     init_streamableHttp();
     init_server2();
     init_stdio2();
-    import_fs11 = require("fs");
-    import_rxjs75 = __toESM(require_cjs());
-    import_operators61 = __toESM(require_operators());
+    import_fs12 = require("fs");
+    import_rxjs79 = __toESM(require_cjs());
+    import_operators62 = __toESM(require_operators());
     import_stream2 = require("stream");
     init_zod();
     init_gql_client();
@@ -314557,10 +315610,10 @@ var init_start = __esm({
     startedFor = null;
     currentToken = (force = false) => {
       if (!pendingToken || force) {
-        pendingToken = (0, import_rxjs75.lastValueFrom)(
+        pendingToken = (0, import_rxjs79.lastValueFrom)(
           GraphqlClienAPI.getConfig(force).pipe(
-            (0, import_operators61.take)(1),
-            (0, import_operators61.map)((config2) => {
+            (0, import_operators62.take)(1),
+            (0, import_operators62.map)((config2) => {
               startedFor ??= config2.url;
               if (config2.url !== startedFor) {
                 throw new Error(
@@ -314582,16 +315635,16 @@ var init_start = __esm({
       return { ...init2, headers };
     };
     performFetch = (input, init2) => {
-      return (0, import_rxjs75.from)(currentToken()).pipe(
-        (0, import_operators61.switchMap)((token) => fetch(input, withToken(init2, token))),
-        (0, import_operators61.switchMap)((res) => {
+      return (0, import_rxjs79.from)(currentToken()).pipe(
+        (0, import_operators62.switchMap)((token) => fetch(input, withToken(init2, token))),
+        (0, import_operators62.switchMap)((res) => {
           if (res.status === 401 || res.status === 403) {
             process.stderr.write(
               `[DEBUG] Request failed with ${res.status}. Refreshing token...
 `
             );
-            return (0, import_rxjs75.from)(currentToken(true)).pipe(
-              (0, import_operators61.switchMap)((token) => {
+            return (0, import_rxjs79.from)(currentToken(true)).pipe(
+              (0, import_operators62.switchMap)((token) => {
                 process.stderr.write(
                   "[DEBUG] Token refreshed. Retrying request...\n"
                 );
@@ -314599,9 +315652,9 @@ var init_start = __esm({
               })
             );
           }
-          return (0, import_rxjs75.of)(res);
+          return (0, import_rxjs79.of)(res);
         }),
-        (0, import_operators61.map)((res) => {
+        (0, import_operators62.map)((res) => {
           if (typeof res?.body?.pipeThrough !== "function") {
             try {
               const webStream = import_stream2.Readable.toWeb(res.body);
@@ -314615,10 +315668,10 @@ var init_start = __esm({
           }
           return res;
         }),
-        (0, import_operators61.catchError)((e2) => {
+        (0, import_operators62.catchError)((e2) => {
           process.stderr.write(`[ERROR] Fetch error: ${e2.message}
 `);
-          return (0, import_rxjs75.throwError)(() => e2);
+          return (0, import_rxjs79.throwError)(() => e2);
         })
       );
     };
@@ -314630,28 +315683,28 @@ var create_exports3 = {};
 __export(create_exports3, {
   default: () => create_default3
 });
-var import_rxjs76, import_operators62, create_default3;
+var import_rxjs80, import_operators63, create_default3;
 var init_create3 = __esm({
   "src/commands/rabbitmq/create.ts"() {
-    import_rxjs76 = __toESM(require_cjs());
-    import_operators62 = __toESM(require_operators());
+    import_rxjs80 = __toESM(require_cjs());
+    import_operators63 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
     init_load_spec();
-    create_default3 = (cmd) => (0, import_rxjs76.lastValueFrom)(
+    create_default3 = (cmd) => (0, import_rxjs80.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators62.switchMap)(
+        (0, import_operators63.switchMap)(
           (projectId) => loadSpec(
             cmd.spec ?? "rabbitmq.yaml"
           ).pipe(
-            (0, import_operators62.map)((data) => ({
+            (0, import_operators63.map)((data) => ({
               projectId,
               ...data ? data.rabbitmq ?? data : {}
             }))
           )
         ),
-        (0, import_operators62.switchMap)(
+        (0, import_operators63.switchMap)(
           ({ projectId, ...data }) => GraphqlClienAPI.installRabbitMq(projectId, {
             name: cmd.name || data.name,
             description: cmd.description || data.description,
@@ -314662,7 +315715,7 @@ var init_create3 = __esm({
             clusterId: cmd.cluster || data.clusterId
           })
         ),
-        (0, import_operators62.tap)((broker) => {
+        (0, import_operators63.tap)((broker) => {
           Logger.success(`RabbitMQ broker ${broker?.name ?? ""} installed`);
           Logger.table([broker]);
         })
@@ -314676,20 +315729,20 @@ var list_exports6 = {};
 __export(list_exports6, {
   default: () => list_default6
 });
-var import_rxjs77, import_operators63, list_default6;
+var import_rxjs81, import_operators64, list_default6;
 var init_list6 = __esm({
   "src/commands/rabbitmq/list.ts"() {
-    import_rxjs77 = __toESM(require_cjs());
-    import_operators63 = __toESM(require_operators());
+    import_rxjs81 = __toESM(require_cjs());
+    import_operators64 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
-    list_default6 = (cmd) => (0, import_rxjs77.lastValueFrom)(
+    list_default6 = (cmd) => (0, import_rxjs81.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators63.switchMap)(
+        (0, import_operators64.switchMap)(
           (projectId) => GraphqlClienAPI.listRabbitMqInstances(projectId)
         ),
-        (0, import_operators63.tap)((brokers) => {
+        (0, import_operators64.tap)((brokers) => {
           if (!brokers?.length) {
             Logger.info(
               "No RabbitMQ brokers for this project yet. See rabbitmq:create."
@@ -314757,40 +315810,40 @@ var declare_queue_exports = {};
 __export(declare_queue_exports, {
   default: () => declare_queue_default
 });
-var import_rxjs78, import_operators64, declare_queue_default;
+var import_rxjs82, import_operators65, declare_queue_default;
 var init_declare_queue = __esm({
   "src/commands/rabbitmq/declare-queue.ts"() {
-    import_rxjs78 = __toESM(require_cjs());
-    import_operators64 = __toESM(require_operators());
+    import_rxjs82 = __toESM(require_cjs());
+    import_operators65 = __toESM(require_operators());
     init_load_spec();
     init_helpers();
     init_gql_client();
     init_log();
     init_resolve_broker();
-    declare_queue_default = (cmd) => (0, import_rxjs78.lastValueFrom)(
+    declare_queue_default = (cmd) => (0, import_rxjs82.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators64.switchMap)(
-          (projectId) => (cmd.name?.length ? (0, import_rxjs78.of)({ names: cmd.name, broker: cmd.broker }) : loadSpec(cmd.spec).pipe(
-            (0, import_operators64.map)((data) => ({
+        (0, import_operators65.switchMap)(
+          (projectId) => (cmd.name?.length ? (0, import_rxjs82.of)({ names: cmd.name, broker: cmd.broker }) : loadSpec(cmd.spec).pipe(
+            (0, import_operators65.map)((data) => ({
               names: data?.queues?.declare ?? [],
               broker: cmd.broker ?? data?.queues?.broker
             })),
-            (0, import_operators64.catchError)(
-              () => (0, import_rxjs78.of)({ names: [], broker: cmd.broker })
+            (0, import_operators65.catchError)(
+              () => (0, import_rxjs82.of)({ names: [], broker: cmd.broker })
             )
           )).pipe(
-            (0, import_operators64.switchMap)(({ names: names3, broker }) => {
+            (0, import_operators65.switchMap)(({ names: names3, broker }) => {
               if (!names3.length) {
                 throw new Error(
                   "queue:declare needs --name (repeatable) or queues.declare in lambforge.yaml"
                 );
               }
               return GraphqlClienAPI.listRabbitMqInstances(projectId).pipe(
-                (0, import_operators64.map)((brokers) => resolveBroker(brokers, broker)),
-                (0, import_operators64.switchMap)((target2) => {
+                (0, import_operators65.map)((brokers) => resolveBroker(brokers, broker)),
+                (0, import_operators65.switchMap)((target2) => {
                   const missing = queuesToDeclare(target2, names3);
                   const skipped = names3.filter((n) => !missing.includes(n));
-                  return (0, import_rxjs78.concat)(
+                  return (0, import_rxjs82.concat)(
                     ...missing.map(
                       (name) => GraphqlClienAPI.declareQueue(target2.id, projectId, {
                         name,
@@ -314799,15 +315852,15 @@ var init_declare_queue = __esm({
                       })
                     )
                   ).pipe(
-                    (0, import_operators64.toArray)(),
-                    (0, import_operators64.map)(() => ({ broker: target2.name, missing, skipped }))
+                    (0, import_operators65.toArray)(),
+                    (0, import_operators65.map)(() => ({ broker: target2.name, missing, skipped }))
                   );
                 })
               );
             })
           )
         ),
-        (0, import_operators64.tap)(({ broker, missing, skipped }) => {
+        (0, import_operators65.tap)(({ broker, missing, skipped }) => {
           Logger.table([
             ...missing.map((name) => ({
               broker,
@@ -314831,578 +315884,25 @@ var delete_exports2 = {};
 __export(delete_exports2, {
   default: () => delete_default2
 });
-var import_rxjs79, import_operators65, delete_default2;
+var import_rxjs83, import_operators66, delete_default2;
 var init_delete2 = __esm({
   "src/commands/rabbitmq/delete.ts"() {
-    import_rxjs79 = __toESM(require_cjs());
-    import_operators65 = __toESM(require_operators());
+    import_rxjs83 = __toESM(require_cjs());
+    import_operators66 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
-    delete_default2 = (cmd) => (0, import_rxjs79.lastValueFrom)(
+    delete_default2 = (cmd) => (0, import_rxjs83.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators65.switchMap)(
+        (0, import_operators66.switchMap)(
           (projectId) => GraphqlClienAPI.uninstallRabbitMq(cmd.id, projectId)
         ),
-        (0, import_operators65.tap)((broker) => {
+        (0, import_operators66.tap)((broker) => {
           Logger.success(`RabbitMQ broker ${broker?.name ?? ""} removed`);
           Logger.table([broker]);
         })
       )
     );
-  }
-});
-
-// src/commands/repo/discover.ts
-function variantCombinations(vars) {
-  return Object.entries(vars).reduce(
-    (combos, [name, cases]) => combos.flatMap((c) => cases.map((v) => ({ ...c, [name]: v }))),
-    [{}]
-  ).slice(0, MAX_VARIANTS);
-}
-function unitsOfFile(id, file2, content) {
-  const combos = variantCombinations(switchVariables(content));
-  if (combos.length <= 1) {
-    const own = loadYaml(content) ?? {};
-    return [{ id, file: file2, own, spec: own }];
-  }
-  const seen = /* @__PURE__ */ new Set();
-  const units = [];
-  for (const vars of combos) {
-    const own = loadYaml(content, { ...process.env, ...vars }) ?? {};
-    const name = String(own.function?.name ?? "");
-    if (seen.has(name)) continue;
-    seen.add(name);
-    units.push({
-      id,
-      file: file2,
-      own,
-      spec: own,
-      vars,
-      variant: Object.entries(vars).map(([k, v]) => `${k}=${v}`).join(" ")
-    });
-  }
-  if (units.length === 1) {
-    const own = loadYaml(content) ?? {};
-    return [{ id, file: file2, own, spec: own }];
-  }
-  return units;
-}
-function repoRoot(start3) {
-  let dir = (0, import_path11.resolve)(start3);
-  while ((0, import_path11.dirname)(dir) !== dir) {
-    if ((0, import_fs12.existsSync)((0, import_path11.join)(dir, ".git"))) return dir;
-    dir = (0, import_path11.dirname)(dir);
-  }
-  return (0, import_path11.resolve)(start3);
-}
-function findFiles(root) {
-  const ignore = new GitignoreMatcher(root);
-  const found = [];
-  const walk = (dir, depth) => {
-    if (depth > MAX_DEPTH) return;
-    for (const entry of (0, import_fs12.readdirSync)(dir, { withFileTypes: true })) {
-      const path2 = (0, import_path11.join)(dir, entry.name);
-      const rel = (0, import_path11.relative)(root, path2).split(import_path11.sep).join("/");
-      if (entry.isDirectory()) {
-        if (!SKIP.has(entry.name) && !ignore.ignored(rel, true))
-          walk(path2, depth + 1);
-      } else if (entry.name === "lambforge.yaml" && !ignore.ignored(rel)) {
-        found.push(path2);
-      }
-    }
-  };
-  walk(root, 0);
-  return found.sort();
-}
-function discover(root) {
-  const units = findFiles(root).flatMap((file2) => {
-    const id = (0, import_path11.relative)(root, (0, import_path11.dirname)(file2)).split(import_path11.sep).join("/") || ".";
-    try {
-      return unitsOfFile(id, file2, (0, import_fs12.readFileSync)(file2, "utf8"));
-    } catch (e2) {
-      return [{ id, file: file2, own: {}, spec: {}, error: e2.message }];
-    }
-  });
-  const byFolder = /* @__PURE__ */ new Map();
-  units.forEach((u) => byFolder.has(u.id) || byFolder.set(u.id, u));
-  const parentOf = (id) => {
-    let dir = id;
-    while (dir !== ".") {
-      dir = (0, import_path11.dirname)(dir) === "." || (0, import_path11.dirname)(dir) === dir ? "." : (0, import_path11.dirname)(dir);
-      const unit = byFolder.get(dir);
-      if (unit && unit.id !== id) return unit;
-    }
-    return void 0;
-  };
-  for (const unit of units) {
-    if (unit.own.environment || unit.id === ".") continue;
-    const parent = parentOf(unit.id);
-    if (parent?.own.environment) {
-      unit.spec = { ...unit.own, environment: parent.own.environment };
-      unit.inheritsFrom = parent.id;
-    }
-  }
-  return units;
-}
-var import_fs12, import_path11, SKIP, MAX_DEPTH, unitKey, MAX_VARIANTS;
-var init_discover = __esm({
-  "src/commands/repo/discover.ts"() {
-    import_fs12 = require("fs");
-    import_path11 = require("path");
-    init_yaml_schema();
-    init_gitignore();
-    SKIP = /* @__PURE__ */ new Set(["node_modules", ".git", ".gcache", "dist", "release"]);
-    MAX_DEPTH = 8;
-    unitKey = (u) => u.variant ? `${u.id} (${u.variant})` : u.id;
-    MAX_VARIANTS = 16;
-  }
-});
-
-// src/schema/lambforge.schema.json
-var lambforge_schema_exports = {};
-__export(lambforge_schema_exports, {
-  $id: () => $id,
-  $schema: () => $schema,
-  additionalProperties: () => additionalProperties,
-  default: () => lambforge_schema_default,
-  definitions: () => definitions,
-  description: () => description,
-  patternProperties: () => patternProperties,
-  properties: () => properties,
-  title: () => title,
-  type: () => type
-});
-var $schema, $id, title, description, type, patternProperties, additionalProperties, properties, definitions, lambforge_schema_default;
-var init_lambforge_schema = __esm({
-  "src/schema/lambforge.schema.json"() {
-    $schema = "http://json-schema.org/draft-07/schema#";
-    $id = "https://lambforge.com/schemas/lambforge.json";
-    title = "lambforge.yaml";
-    description = "Lambforge project / lambda descriptor - read by gcli (lambda:create / update, environment:*, cluster:apply, domain:apply, ...). Values may use the !env / !switch / !if tags.";
-    type = "object";
-    patternProperties = { "^\\.": {} };
-    additionalProperties = false;
-    properties = {
-      project: {
-        type: "object",
-        description: "The Lambforge project this folder deploys to. gcli takes it from the nearest lambforge.yaml (walking up from the current folder) before the global `gcli project:use`; a different --project or a different name stops every changing command (--force-project overrides).",
-        additionalProperties: false,
-        required: ["id"],
-        properties: {
-          id: { type: "string", pattern: "^[0-9a-fA-F]{24}$", description: "Project id" },
-          name: { type: "string", description: "The project's name - checked against the real project before any change" }
-        }
-      },
-      function: { $ref: "#/definitions/function" },
-      environment: { $ref: "#/definitions/environment" },
-      build: {
-        type: "string",
-        description: 'The command gcli apply runs in this folder before it deploys (e.g. "npm run build:es"). Default: the package.json build script, if there is one.'
-      },
-      options: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          bundler: {
-            type: "object",
-            additionalProperties: false,
-            properties: {
-              bundle: { type: "boolean" },
-              minify: { type: "boolean" },
-              target: { type: ["string", "boolean"] },
-              outfile: { type: "string" },
-              external: { type: "array", items: { type: "string" } },
-              isolated: { type: "boolean", description: "Bundle only from this package's own node_modules (a service with its own lock file inside a monorepo); anything found only above it stays an external require." },
-              watch: { type: "array", items: { type: "string" } },
-              ignore: { type: "array", items: { type: "string" } }
-            }
-          }
-        }
-      },
-      triggers: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          time: {
-            type: "object",
-            additionalProperties: false,
-            required: ["triggerName", "cron"],
-            properties: {
-              triggerName: { type: "string" },
-              cron: { type: "string" }
-            }
-          },
-          mq: { type: "array", items: { $ref: "#/definitions/mqTrigger" } }
-        }
-      },
-      queues: {
-        type: "object",
-        additionalProperties: false,
-        required: ["declare"],
-        properties: {
-          broker: { type: "string" },
-          declare: { type: "array", items: { type: "string" } }
-        }
-      },
-      domains: { type: "array", items: { $ref: "#/definitions/domain" } },
-      cluster: {
-        type: "object",
-        required: ["name"],
-        properties: {
-          name: { type: "string" },
-          provider: { enum: ["vcluster"] },
-          host: { type: "string" },
-          imageId: { type: ["string", "number"] },
-          serverType: { type: "string" },
-          location: { type: "string" },
-          singleNode: { type: "boolean" },
-          workers: { type: "integer" },
-          controlPlanes: { type: "integer" },
-          loadBalancer: { type: "boolean" },
-          autoscale: { type: ["object", "null"] },
-          machines: { type: "array" }
-        }
-      },
-      rabbitmq: {
-        type: "object",
-        properties: {
-          name: { type: "string" },
-          description: { type: "string" },
-          user: { type: "string" },
-          password: { type: "string" },
-          region: { type: "string" },
-          storage: {
-            type: "object",
-            description: "A disk for the broker's messages",
-            properties: {
-              enabled: { type: "boolean", description: "Keep messages on a disk" },
-              size: { type: "string", enum: ["X_SMALL", "SMALL", "MEDIUM", "LARGE", "X_LARGE"], description: "Disk size" }
-            }
-          },
-          clusterId: { type: "string" }
-        }
-      },
-      plugin: {
-        type: "object",
-        required: ["name"],
-        properties: {
-          name: { type: "string" },
-          clusterId: { type: "string" },
-          config: { type: "object" },
-          version: {
-            type: "string",
-            description: "An exact version, fixed after install (feature plugin-versions). MongoDB: 8.0.40 (default), 7.0.50, 9.0.9; on a cluster whose machines have no AVX only 6.0.19 (our build). Omit = the default there.",
-            pattern: "^\\d+\\.\\d+\\.\\d+$",
-            examples: ["8.0.40", "7.0.50", "9.0.9", "6.0.19"]
-          },
-          backups: {
-            type: "object",
-            description: "MongoDB plugin backups (feature plugin-backups) - applied by gcli plugin:install with updatePluginBackupSettings. Restore is never done from here.",
-            additionalProperties: false,
-            properties: {
-              schedule: {
-                type: "object",
-                additionalProperties: false,
-                properties: {
-                  enabled: {
-                    type: "boolean"
-                  },
-                  frequency: {
-                    type: "string",
-                    enum: [
-                      "EVERY_6_HOURS",
-                      "EVERY_12_HOURS",
-                      "DAILY",
-                      "WEEKLY"
-                    ]
-                  },
-                  time: {
-                    type: "string",
-                    pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
-                  },
-                  weekday: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 6
-                  },
-                  timezone: {
-                    type: "string"
-                  }
-                }
-              },
-              retention: {
-                type: "object",
-                additionalProperties: false,
-                properties: {
-                  daily: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 60
-                  },
-                  weekly: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 52
-                  },
-                  monthly: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 60
-                  }
-                }
-              },
-              databases: {
-                type: "array",
-                items: {
-                  type: "string"
-                }
-              },
-              target: {
-                type: "string",
-                enum: [
-                  "platform"
-                ]
-              }
-            }
-          }
-        }
-      }
-    };
-    definitions = {
-      stringList: { type: "array", items: { type: "string" } },
-      function: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name"],
-        properties: {
-          name: { type: "string", description: "Function name, unique in the project (per cluster)" },
-          route: { type: "string", description: "HTTP route: https://functions.lambforge.com/<projectId>/<route>" },
-          file: { type: "string", description: "Entry point bundled by gcli" },
-          script: { type: "string", description: "Build script (build.sh)" },
-          package: { type: "string", description: "package.json with your extra dependencies" },
-          env: { type: "string", description: "Environment (runtime) the lambda runs on" },
-          clusterId: { type: "string" },
-          clusterName: { type: "string" },
-          method: { $ref: "#/definitions/stringList" },
-          params: { $ref: "#/definitions/stringList" },
-          secrets: { $ref: "#/definitions/stringList" },
-          envSecrets: { $ref: "#/definitions/stringList" },
-          configs: { $ref: "#/definitions/stringList" },
-          network: { type: "array", items: { enum: ["public", "private"] } },
-          egress: { enum: ["all", "internet"], description: "Where the function may connect to. all (default) = anywhere; internet = DNS and public internet addresses only, never your other services, the cluster or the cloud metadata service. For code that runs untrusted input (scrapers, sandboxes, renderers). Removing the key keeps the current value; set all to lift it" },
-          egressAllow: { type: "array", uniqueItems: true, items: { enum: ["router", "redis", "nats", "rabbitmq", "mongodb", "falkordb"] }, description: "With egress internet: what it may still reach inside the cluster - router (the project's other lambdas) or a project plugin" },
-          bodyLimit: { type: ["string", "number"] },
-          uploadAsZip: { type: ["boolean", "string"] },
-          streamMultipart: { type: "boolean" },
-          cache: { type: ["boolean", "object"] },
-          federation: { type: "boolean" },
-          subgraphs: { $ref: "#/definitions/stringList" },
-          mcp: { type: "boolean" },
-          mcpGraph: { type: "string" },
-          mcpOperations: { type: "array" },
-          mcpHeaders: { type: "array" },
-          mcpForwardHeaders: { type: "array" },
-          static: { type: "object", description: "Static site settings (root, spa, headers, mimeTypes, caching, precompress...)" },
-          scaleOptions: {
-            type: "object",
-            additionalProperties: false,
-            properties: {
-              executorType: { enum: ["poolmgr", "newdeploy", "container"] },
-              minScale: { type: "integer" },
-              maxScale: { type: "integer" },
-              targetCpu: { type: "number" },
-              minCpu: { type: "number" },
-              maxCpu: { type: "number" },
-              minMemory: { type: "number" },
-              maxMemory: { type: "number" },
-              concurrency: { type: "integer" },
-              functionTimeout: { type: "integer" },
-              specializationTimeout: { type: "integer" },
-              idleTimeout: { type: "integer" },
-              spread: { enum: ["machines", "none"] },
-              spreadStrict: { type: "boolean" },
-              scaleUpDelaySeconds: { type: "integer", minimum: 0, maximum: 600, description: "newdeploy: seconds the CPU must stay above targetCpu before a replica is added (default 30)" },
-              sleepSchedule: { type: "string", pattern: "^$|^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$", description: "Name of a project sleep schedule (gcli sleep-schedule:list) this lambda follows; outside its hours it scales to 0. Empty = always on. newdeploy with minScale >= 1 only" }
-            }
-          }
-        }
-      },
-      environment: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          name: { type: "string" },
-          image: { type: "string" },
-          builder: { type: "string" },
-          poolSize: { type: "integer" },
-          maxPods: { type: "integer" },
-          builderPoolSize: { type: "integer" },
-          builderMaxParallelBuilds: { type: "integer" },
-          builderIdleTimeout: { type: "integer" },
-          minCpu: { type: "number" },
-          maxCpu: { type: "number" },
-          minMemory: { type: "number" },
-          maxMemory: { type: "number" },
-          region: { type: "string" },
-          terminationGracePeriod: { type: "integer" },
-          logRequestId: {
-            type: "boolean",
-            description: "Request id on every line printed while a request is handled."
-          },
-          logRequests: {
-            type: "boolean",
-            description: "One log line per request: method, path, GraphQL operation, status, time."
-          },
-          health: {
-            type: "object",
-            additionalProperties: false,
-            description: "The container's own health endpoints; set = they replace the platform's default probes. readiness failing = no new requests, liveness failing for failAfter = restart.",
-            properties: {
-              readiness: { $ref: "#/definitions/probe" },
-              liveness: { $ref: "#/definitions/probe" }
-            }
-          },
-          clusterId: { type: "string" },
-          clusterName: { type: "string" }
-        }
-      },
-      probe: {
-        type: "object",
-        additionalProperties: false,
-        description: "An HTTP GET on the runtime port (http: a path) or a TCP connect (tcp: a port).",
-        properties: {
-          http: { type: "string", pattern: "^/[A-Za-z0-9._~/-]*$" },
-          tcp: { type: "integer", minimum: 1, maximum: 65535 },
-          failAfter: { type: "integer", minimum: 1, maximum: 3600 }
-        }
-      },
-      mqTrigger: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name", "requestTopic"],
-        properties: {
-          name: { type: "string" },
-          lambda: { type: "string" },
-          requestTopic: { type: "string" },
-          responseTopic: { type: "string" },
-          errorTopic: { type: "string" },
-          broker: { type: "string" },
-          maxRetries: { type: "integer" },
-          coolDownPeriod: { type: "integer" },
-          pollingInterval: { type: "integer" },
-          minReplicas: { type: "integer" },
-          maxReplicas: { type: "integer" },
-          threshold: { type: "integer" }
-        }
-      },
-      domain: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          name: { type: "string", description: "Platform name: <name>.lambforge.app" },
-          host: { type: "string", description: "Your own domain, e.g. api.example.com" },
-          serves: { type: "string", description: "A lambda name, all or full-path" },
-          paths: { type: "object", additionalProperties: { type: "string" } }
-        }
-      }
-    };
-    lambforge_schema_default = {
-      $schema,
-      $id,
-      title,
-      description,
-      type,
-      patternProperties,
-      additionalProperties,
-      properties,
-      definitions
-    };
-  }
-});
-
-// src/commands/repo/schema-check.ts
-function check2(unit, value, node = schema, path2 = "") {
-  const n = resolveRef2(node);
-  const out = [];
-  const at = path2 || "(root)";
-  if (n.type && !typeOk(n.type, value)) {
-    return [
-      {
-        unit,
-        path: at,
-        level: "error",
-        message: `expected ${[].concat(n.type).join(" or ")}, got ${typeOf(value)}`
-      }
-    ];
-  }
-  if (n.enum && !n.enum.includes(value)) {
-    return [
-      {
-        unit,
-        path: at,
-        level: "error",
-        message: `must be one of ${n.enum.join(", ")}`
-      }
-    ];
-  }
-  if (n.pattern && typeof value === "string" && !new RegExp(n.pattern).test(value)) {
-    return [
-      {
-        unit,
-        path: at,
-        level: "error",
-        message: `"${value}" does not match ${n.pattern}`
-      }
-    ];
-  }
-  if (typeOf(value) === "object") {
-    const obj = value;
-    for (const key of n.required ?? []) {
-      if (!(key in obj))
-        out.push({
-          unit,
-          path: at,
-          level: "error",
-          message: `missing \`${key}\``
-        });
-    }
-    for (const [key, v] of Object.entries(obj)) {
-      const child = path2 ? `${path2}.${key}` : key;
-      if (n.properties?.[key]) {
-        out.push(...check2(unit, v, n.properties[key], child));
-      } else if (Object.keys(n.patternProperties ?? {}).some(
-        (p) => new RegExp(p).test(key)
-      )) {
-      } else if (typeof n.additionalProperties === "object") {
-        out.push(...check2(unit, v, n.additionalProperties, child));
-      } else if (n.additionalProperties === false) {
-        out.push({
-          unit,
-          path: child,
-          level: "warning",
-          message: "unknown key - gcli and the platform ignore it"
-        });
-      }
-    }
-  }
-  if (typeOf(value) === "array" && n.items) {
-    value.forEach(
-      (v, i2) => out.push(...check2(unit, v, n.items, `${path2}[${i2}]`))
-    );
-  }
-  return out;
-}
-var schema, typeOf, typeOk, resolveRef2;
-var init_schema_check = __esm({
-  "src/commands/repo/schema-check.ts"() {
-    init_lambforge_schema();
-    schema = lambforge_schema_default ?? lambforge_schema_exports;
-    typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
-    typeOk = (want, v) => [].concat(want).some((t2) => t2 === "integer" ? Number.isInteger(v) : t2 === typeOf(v));
-    resolveRef2 = (node) => node?.$ref ? resolveRef2(
-      node.$ref.replace("#/", "").split("/").reduce((n, k) => n[k], schema)
-    ) : node;
   }
 });
 
@@ -315443,6 +315943,14 @@ function crossChecks(units) {
     units.map((u) => u.spec.function?.name).filter(Boolean)
   );
   for (const u of units) {
+    if (u.own.marketplace && u.id !== ".") {
+      out.push({
+        unit: unitKey(u),
+        path: "marketplace",
+        level: "warning",
+        message: "only read in the lambforge.yaml at the root of the repository"
+      });
+    }
     (u.spec.domains ?? []).forEach((d, i2) => {
       for (const name of [d?.serves, ...Object.values(d?.paths ?? {})]) {
         if (name && !["all", "full-path"].includes(name) && !lambdas.has(name)) {
@@ -315458,11 +315966,11 @@ function crossChecks(units) {
   }
   return out;
 }
-var import_rxjs80, import_operators66, GCLI_ONLY, onlineChecks, findingsFor, report, validate_default;
+var import_rxjs84, import_operators67, GCLI_ONLY, onlineChecks, findingsFor, report, validate_default;
 var init_validate = __esm({
   "src/commands/repo/validate.ts"() {
-    import_rxjs80 = __toESM(require_cjs());
-    import_operators66 = __toESM(require_operators());
+    import_rxjs84 = __toESM(require_cjs());
+    import_operators67 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_discover();
@@ -315483,7 +315991,7 @@ var init_validate = __esm({
       "CreateOrUpdateLambdaInput",
       "FissionEnvironmentInputType"
     ]).pipe(
-      (0, import_operators66.map)(
+      (0, import_operators67.map)(
         ([lambdaFields, envFields]) => units.flatMap(
           (u) => [
             ["function", lambdaFields],
@@ -315510,7 +316018,7 @@ var init_validate = __esm({
           message: u.error
         })
       ),
-      ...units.filter((u) => !u.error).flatMap((u) => check2(unitKey(u), u.own)),
+      ...units.filter((u) => !u.error).flatMap((u) => check(unitKey(u), u.own)),
       ...crossChecks(units)
     ];
     report = (units, findings) => {
@@ -315531,16 +316039,16 @@ var init_validate = __esm({
       );
       return errors;
     };
-    validate_default = (path2, cmd) => (0, import_rxjs80.lastValueFrom)(
-      (0, import_rxjs80.of)(discover(repoRoot(path2 ?? process.cwd()))).pipe(
-        (0, import_operators66.switchMap)(
+    validate_default = (path2, cmd) => (0, import_rxjs84.lastValueFrom)(
+      (0, import_rxjs84.of)(discover(repoRoot(path2 ?? process.cwd()))).pipe(
+        (0, import_operators67.switchMap)(
           (units) => (cmd.online ? onlineChecks(units).pipe(
-            (0, import_operators66.catchError)((e2) => {
+            (0, import_operators67.catchError)((e2) => {
               Logger.error(`--online skipped: ${e2?.message ?? e2}`);
-              return (0, import_rxjs80.of)([]);
+              return (0, import_rxjs84.of)([]);
             })
-          ) : (0, import_rxjs80.of)([])).pipe(
-            (0, import_operators66.map)((online) => {
+          ) : (0, import_rxjs84.of)([])).pipe(
+            (0, import_operators67.map)((online) => {
               const offline = findingsFor(units);
               const seen = new Set(offline.map((f3) => `${f3.unit} ${f3.path}`));
               const extra = online.filter(
@@ -315550,7 +316058,7 @@ var init_validate = __esm({
             })
           )
         ),
-        (0, import_operators66.tap)(({ units, findings }) => {
+        (0, import_operators67.tap)(({ units, findings }) => {
           if (!units.length) Logger.info("No lambforge.yaml found.");
           if (report(units, findings)) process.exitCode = 1;
         })
@@ -315581,7 +316089,7 @@ function environmentChanges(wanted, live) {
     (f3) => wanted[f3] !== void 0 && f3 in live && !same(live[f3], wanted[f3])
   ).map((field) => ({ field, now: live[field], wanted: wanted[field] }));
 }
-var normalized, same, names, FUNCTION_FIELDS, SCALE_FIELDS, ENV_FIELDS, stateOf, show3;
+var normalized, same, names, FUNCTION_FIELDS, SCALE_FIELDS, ENV_FIELDS, stateOf2, show3;
 var init_drift = __esm({
   "src/commands/repo/drift.ts"() {
     normalized = (v) => {
@@ -315652,7 +316160,7 @@ var init_drift = __esm({
       "logRequestId",
       "logRequests"
     ];
-    stateOf = (exists, changes) => !exists ? "missing" : changes.length ? "changes" : "in-sync";
+    stateOf2 = (exists, changes) => !exists ? "missing" : changes.length ? "changes" : "in-sync";
     show3 = (v) => v === void 0 || v === null ? "-" : Array.isArray(v) ? `[${v.join(", ")}]` : String(v);
   }
 });
@@ -315743,7 +316251,7 @@ function planUnit(unit, live) {
     const changes = lambda ? functionChanges(fn, lambda) : [];
     sections.push({
       section: "function",
-      state: stateOf(!!lambda, changes),
+      state: stateOf2(!!lambda, changes),
       changes
     });
   }
@@ -315753,7 +316261,7 @@ function planUnit(unit, live) {
     const changes = liveEnv ? environmentChanges(env2, liveEnv) : [];
     sections.push({
       section: "environment",
-      state: stateOf(!!liveEnv, changes),
+      state: stateOf2(!!liveEnv, changes),
       changes
     });
   }
@@ -315784,7 +316292,7 @@ function planUnit(unit, live) {
     })) : [];
     sections.push({
       section: `triggers.mq ${mq.name}`,
-      state: stateOf(!!existing, changes),
+      state: stateOf2(!!existing, changes),
       changes
     });
   }
@@ -315817,11 +316325,11 @@ function planUnit(unit, live) {
   }
   return { unit: unitKey(unit), sections };
 }
-var import_rxjs81, import_operators67, LIVE_FIELDS, unmanaged, loadLive, plan_default2;
+var import_rxjs85, import_operators68, LIVE_FIELDS, unmanaged, loadLive, plan_default2;
 var init_plan4 = __esm({
   "src/commands/repo/plan.ts"() {
-    import_rxjs81 = __toESM(require_cjs());
-    import_operators67 = __toESM(require_operators());
+    import_rxjs85 = __toESM(require_cjs());
+    import_operators68 = __toESM(require_operators());
     init_plan3();
     init_time_trigger_sync();
     init_helpers();
@@ -315842,38 +316350,38 @@ var init_plan4 = __esm({
       );
       return live.lambdas.filter((l) => !declared.has(l.name)).map((l) => l.name);
     };
-    loadLive = (projectId) => (0, import_rxjs81.forkJoin)({
+    loadLive = (projectId) => (0, import_rxjs85.forkJoin)({
       lambdas: GraphqlClienAPI.listLambdasForPlan(projectId),
       environments: GraphqlClienAPI.listEnvironments(projectId).pipe(
-        (0, import_operators67.map)((e2) => e2 ?? [])
+        (0, import_operators68.map)((e2) => e2 ?? [])
       ),
       timeTriggers: GraphqlClienAPI.listProjectTimeTriggers(projectId).pipe(
-        (0, import_operators67.map)((t2) => t2 ?? []),
-        (0, import_operators67.catchError)(() => (0, import_rxjs81.of)([]))
+        (0, import_operators68.map)((t2) => t2 ?? []),
+        (0, import_operators68.catchError)(() => (0, import_rxjs85.of)([]))
       ),
       mqTriggers: GraphqlClienAPI.listMessageQueueTriggers(projectId).pipe(
-        (0, import_operators67.map)((t2) => t2 ?? []),
-        (0, import_operators67.catchError)(() => (0, import_rxjs81.of)([]))
+        (0, import_operators68.map)((t2) => t2 ?? []),
+        (0, import_operators68.catchError)(() => (0, import_rxjs85.of)([]))
       ),
       domains: GraphqlClienAPI.listProjectDomains(projectId).pipe(
-        (0, import_operators67.catchError)(() => (0, import_rxjs81.of)([]))
+        (0, import_operators68.catchError)(() => (0, import_rxjs85.of)([]))
       )
     });
-    plan_default2 = (path2, cmd) => (0, import_rxjs81.lastValueFrom)(
+    plan_default2 = (path2, cmd) => (0, import_rxjs85.lastValueFrom)(
       parseProjectId(cmd.project, repoRoot(path2 ?? process.cwd())).pipe(
-        (0, import_operators67.switchMap)((projectId) => {
+        (0, import_operators68.switchMap)((projectId) => {
           const units = discover(repoRoot(path2 ?? process.cwd())).filter(
             (u) => !u.error
           );
           return loadLive(projectId).pipe(
-            (0, import_operators67.map)((live) => ({
+            (0, import_operators68.map)((live) => ({
               units,
               live,
               plans: units.map((u) => planUnit(u, live))
             }))
           );
         }),
-        (0, import_operators67.tap)(({ units, live, plans }) => {
+        (0, import_operators68.tap)(({ units, live, plans }) => {
           const rest = unmanaged(units, live);
           const all = plans.flatMap((p) => p.sections);
           const errors = all.filter((s2) => s2.state === "error").length;
@@ -315906,11 +316414,11 @@ __export(save_exports, {
   mergeOverExisting: () => mergeOverExisting,
   toTriggerInput: () => toTriggerInput
 });
-var import_rxjs82, import_operators68, int2, toTriggerInput, mergeOverExisting, save_default;
+var import_rxjs86, import_operators69, int2, toTriggerInput, mergeOverExisting, save_default;
 var init_save = __esm({
   "src/commands/triggers/message-queue/save.ts"() {
-    import_rxjs82 = __toESM(require_cjs());
-    import_operators68 = __toESM(require_operators());
+    import_rxjs86 = __toESM(require_cjs());
+    import_operators69 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
@@ -315972,12 +316480,12 @@ var init_save = __esm({
         )
       );
     };
-    save_default = (mode, cmd) => (0, import_rxjs82.lastValueFrom)(
+    save_default = (mode, cmd) => (0, import_rxjs86.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators68.switchMap)((projectId) => {
+        (0, import_operators69.switchMap)((projectId) => {
           const changes = toTriggerInput(mode, cmd);
-          const payload$2 = mode === "create" ? (0, import_rxjs82.of)(changes) : GraphqlClienAPI.listMessageQueueTriggers(projectId).pipe(
-            (0, import_operators68.map)(
+          const payload$2 = mode === "create" ? (0, import_rxjs86.of)(changes) : GraphqlClienAPI.listMessageQueueTriggers(projectId).pipe(
+            (0, import_operators69.map)(
               (triggers) => mergeOverExisting(
                 triggers.find((t2) => t2.name === cmd.name),
                 changes
@@ -315985,12 +316493,12 @@ var init_save = __esm({
             )
           );
           return payload$2.pipe(
-            (0, import_operators68.switchMap)(
+            (0, import_operators69.switchMap)(
               (payload) => GraphqlClienAPI.saveMessageQueueTrigger(mode, projectId, payload)
             )
           );
         }),
-        (0, import_operators68.tap)((trigger) => {
+        (0, import_operators69.tap)((trigger) => {
           Logger.success(`Queue trigger ${trigger?.name ?? ""} saved`);
           Logger.table([
             {
@@ -316015,11 +316523,11 @@ __export(apply_exports3, {
   default: () => apply_default3,
   yamlTriggerInput: () => yamlTriggerInput
 });
-var import_rxjs83, import_operators69, yamlTriggerInput, applyMode, applyMqTriggers, apply_default3;
+var import_rxjs87, import_operators70, yamlTriggerInput, applyMode, applyMqTriggers, apply_default3;
 var init_apply3 = __esm({
   "src/commands/triggers/message-queue/apply.ts"() {
-    import_rxjs83 = __toESM(require_cjs());
-    import_operators69 = __toESM(require_operators());
+    import_rxjs87 = __toESM(require_cjs());
+    import_operators70 = __toESM(require_operators());
     init_load_spec();
     init_resolve_broker();
     init_helpers();
@@ -316058,10 +316566,10 @@ var init_apply3 = __esm({
     applyMqTriggers = (projectId, data) => {
       const triggers = data?.triggers?.mq ?? [];
       return GraphqlClienAPI.listRabbitMqInstances(projectId).pipe(
-        (0, import_operators69.switchMap)(
+        (0, import_operators70.switchMap)(
           (brokers) => GraphqlClienAPI.listMessageQueueTriggers(projectId).pipe(
-            (0, import_operators69.switchMap)(
-              (existing) => (0, import_rxjs83.concat)(
+            (0, import_operators70.switchMap)(
+              (existing) => (0, import_rxjs87.concat)(
                 ...triggers.map((trigger) => {
                   const input = yamlTriggerInput(trigger, {
                     lambda: data?.function?.name ?? data?.name,
@@ -316078,19 +316586,19 @@ var init_apply3 = __esm({
                       existing.find((t2) => t2.name === input.name),
                       input
                     )
-                  ).pipe((0, import_operators69.map)((saved) => ({ mode, saved })));
+                  ).pipe((0, import_operators70.map)((saved) => ({ mode, saved })));
                 })
-              ).pipe((0, import_operators69.toArray)())
+              ).pipe((0, import_operators70.toArray)())
             )
           )
         )
       );
     };
-    apply_default3 = (cmd) => (0, import_rxjs83.lastValueFrom)(
+    apply_default3 = (cmd) => (0, import_rxjs87.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators69.switchMap)(
+        (0, import_operators70.switchMap)(
           (projectId) => loadSpec(cmd.spec).pipe(
-            (0, import_operators69.switchMap)((data) => {
+            (0, import_operators70.switchMap)((data) => {
               if (!data?.triggers?.mq?.length) {
                 throw new Error(
                   "mq-trigger:apply needs triggers.mq in lambforge.yaml"
@@ -316100,7 +316608,7 @@ var init_apply3 = __esm({
             })
           )
         ),
-        (0, import_operators69.tap)((results) => {
+        (0, import_operators70.tap)((results) => {
           Logger.table(
             results.map(({ mode, saved }) => ({
               name: saved.name,
@@ -316134,15 +316642,15 @@ function workFor(unit, plan, opts = {}) {
     mq: drifts(plan, (s2) => s2.startsWith("triggers.mq ")).length > 0 || lambda === "createLambda" && !!unit.spec.triggers?.mq?.length
   };
 }
-var import_node_path2, drifts, hasWork, unitFolder, buildCommand, lastLines;
+var import_node_path3, drifts, hasWork, unitFolder, buildCommand, lastLines;
 var init_apply_work = __esm({
   "src/commands/repo/apply-work.ts"() {
-    import_node_path2 = require("node:path");
+    import_node_path3 = require("node:path");
     drifts = (plan, test) => plan.sections.filter(
       (s2) => test(s2.section) && (s2.state === "changes" || s2.state === "missing")
     );
     hasWork = (w) => !!(w.environment || w.lambda || w.time || w.domains || w.mq);
-    unitFolder = (root, unit) => (0, import_node_path2.dirname)((0, import_node_path2.resolve)(root, unit.file));
+    unitFolder = (root, unit) => (0, import_node_path3.dirname)((0, import_node_path3.resolve)(root, unit.file));
     buildCommand = (spec, packageJson) => typeof spec?.build === "string" && spec.build.trim() ? spec.build.trim() : packageJson?.scripts?.build && !/^echo\b/.test(packageJson.scripts.build.trim()) ? "npm run build" : null;
     lastLines = (text, n) => text.trimEnd().split("\n").slice(-n).join("\n");
   }
@@ -316153,13 +316661,13 @@ var apply_exports4 = {};
 __export(apply_exports4, {
   default: () => apply_default4
 });
-var import_node_child_process, import_node_fs3, import_rxjs84, import_operators70, inFolder, buildStep, environmentStep, lambdaStep, readPackageJson, deployStep, extrasStep, apply_default4;
+var import_node_child_process, import_node_fs4, import_rxjs88, import_operators71, inFolder, buildStep, environmentStep, lambdaStep, readPackageJson, deployStep, extrasStep, apply_default4;
 var init_apply4 = __esm({
   "src/commands/repo/apply.ts"() {
     import_node_child_process = require("node:child_process");
-    import_node_fs3 = require("node:fs");
-    import_rxjs84 = __toESM(require_cjs());
-    import_operators70 = __toESM(require_operators());
+    import_node_fs4 = require("node:fs");
+    import_rxjs88 = __toESM(require_cjs());
+    import_operators71 = __toESM(require_operators());
     init_apply2();
     init_environment_payload();
     init_helpers2();
@@ -316172,7 +316680,7 @@ var init_apply4 = __esm({
     init_discover();
     init_plan4();
     init_plan_view();
-    inFolder = (unit, root, work$) => (0, import_rxjs84.defer)(() => {
+    inFolder = (unit, root, work$) => (0, import_rxjs88.defer)(() => {
       const back = process.cwd();
       const saved = Object.keys(unit.vars ?? {}).map(
         (k) => [k, process.env[k]]
@@ -316180,7 +316688,7 @@ var init_apply4 = __esm({
       Object.assign(process.env, unit.vars ?? {});
       process.chdir(unitFolder(root, unit));
       return work$().pipe(
-        (0, import_operators70.finalize)(() => {
+        (0, import_operators71.finalize)(() => {
           process.chdir(back);
           saved.forEach(
             ([k, v]) => v === void 0 ? delete process.env[k] : process.env[k] = v
@@ -316188,7 +316696,7 @@ var init_apply4 = __esm({
         })
       );
     });
-    buildStep = (w, command) => new import_rxjs84.Observable((subscriber) => {
+    buildStep = (w, command) => new import_rxjs88.Observable((subscriber) => {
       const child = (0, import_node_child_process.spawn)(command, {
         shell: true,
         cwd: process.cwd(),
@@ -316224,7 +316732,7 @@ var init_apply4 = __esm({
         clusterId: data.clusterId,
         clusterName
       }).pipe(
-        (0, import_operators70.switchMap)((clusterId) => {
+        (0, import_operators71.switchMap)((clusterId) => {
           const payload = { ...environmentPayload(data, {}), clusterId };
           return w.environment === "create" ? GraphqlClienAPI.createEnvironment(projectId, payload) : GraphqlClienAPI.updateEnvironment(projectId, payload);
         }),
@@ -316236,19 +316744,19 @@ var init_apply4 = __esm({
     };
     lambdaStep = (projectId, w, build2) => {
       const command = build2 ? buildCommand(w.unit.spec, readPackageJson()) : null;
-      return (0, import_rxjs84.concat)(
-        command ? buildStep(w, command).pipe((0, import_operators70.ignoreElements)()) : import_rxjs84.EMPTY,
+      return (0, import_rxjs88.concat)(
+        command ? buildStep(w, command).pipe((0, import_operators71.ignoreElements)()) : import_rxjs88.EMPTY,
         deployStep(projectId, w)
       );
     };
     readPackageJson = () => {
       try {
-        return JSON.parse((0, import_node_fs3.readFileSync)("package.json", "utf8"));
+        return JSON.parse((0, import_node_fs4.readFileSync)("package.json", "utf8"));
       } catch {
         return null;
       }
     };
-    deployStep = (projectId, w) => (0, import_rxjs84.defer)(
+    deployStep = (projectId, w) => (0, import_rxjs88.defer)(
       () => createOrUpdateLambda(
         {
           project: projectId,
@@ -316261,15 +316769,15 @@ var init_apply4 = __esm({
       const spec = w.unit.spec;
       const name = spec.function?.name;
       const lambda$ = w.time || w.domains ? GraphqlClienAPI.listLambdas(projectId).pipe(
-        (0, import_operators70.map)((all) => (all ?? []).find((l) => l.name === name))
-      ) : (0, import_rxjs84.of)(null);
+        (0, import_operators71.map)((all) => (all ?? []).find((l) => l.name === name))
+      ) : (0, import_rxjs88.of)(null);
       return lambda$.pipe(
-        (0, import_operators70.switchMap)(
-          (lambda) => (0, import_rxjs84.concat)(
-            w.time && lambda ? syncTimeTrigger(projectId, lambda, spec.triggers?.time) : import_rxjs84.EMPTY,
+        (0, import_operators71.switchMap)(
+          (lambda) => (0, import_rxjs88.concat)(
+            w.time && lambda ? syncTimeTrigger(projectId, lambda, spec.triggers?.time) : import_rxjs88.EMPTY,
             w.domains ? applyDomains(projectId, spec.domains ?? [], name).pipe(
               step("applying", { scope: "domains", done: () => "applied" })
-            ) : import_rxjs84.EMPTY,
+            ) : import_rxjs88.EMPTY,
             w.mq ? applyMqTriggers(projectId, spec).pipe(
               step("saving", {
                 scope: `triggers.mq[${name}]`,
@@ -316277,29 +316785,29 @@ var init_apply4 = __esm({
                   (x2) => `${x2.saved.name} ${x2.mode === "create" ? "created" : "updated"}`
                 ).join(", ")
               })
-            ) : import_rxjs84.EMPTY
+            ) : import_rxjs88.EMPTY
           )
         ),
-        (0, import_operators70.toArray)()
+        (0, import_operators71.toArray)()
       );
     };
     apply_default4 = (path2, cmd) => {
       const started = Date.now();
       const root = repoRoot(path2 ?? process.cwd());
-      return (0, import_rxjs84.lastValueFrom)(
+      return (0, import_rxjs88.lastValueFrom)(
         projectIdForChange(cmd.project, root).pipe(
-          (0, import_operators70.switchMap)(
+          (0, import_operators71.switchMap)(
             (projectId) => GraphqlClienAPI.getProject(projectId).pipe(
-              (0, import_operators70.catchError)(() => (0, import_rxjs84.of)(null)),
-              (0, import_operators70.map)((project) => ({ projectId, project }))
+              (0, import_operators71.catchError)(() => (0, import_rxjs88.of)(null)),
+              (0, import_operators71.map)((project) => ({ projectId, project }))
             )
           ),
-          (0, import_operators70.switchMap)(({ projectId, project }) => {
+          (0, import_operators71.switchMap)(({ projectId, project }) => {
             const units = discover(root).filter(
               (u) => !u.error && (!cmd.only || u.spec.function?.name === cmd.only || u.id === cmd.only)
             );
             if (!units.length) {
-              return (0, import_rxjs84.throwError)(
+              return (0, import_rxjs88.throwError)(
                 () => new Error(
                   cmd.only ? `no lambforge.yaml here declares ${cmd.only}` : `no lambforge.yaml found under ${root}`
                 )
@@ -316312,7 +316820,7 @@ var init_apply4 = __esm({
               step("reading the project", {
                 done: (live) => `read ${live.lambdas.length} lambdas, ${live.environments.length} environments`
               }),
-              (0, import_operators70.map)((live) => {
+              (0, import_operators71.map)((live) => {
                 const plans = units.map((u) => planUnit(u, live));
                 const names3 = unitNames(units);
                 ui.print("");
@@ -316325,27 +316833,27 @@ var init_apply4 = __esm({
               })
             );
           }),
-          (0, import_operators70.switchMap)(({ projectId, plans, work }) => {
+          (0, import_operators71.switchMap)(({ projectId, plans, work }) => {
             const { errors } = countPlan(plans);
             const todo = work.filter(hasWork);
             if (errors) {
               ui.error(
                 `${errors} error(s) in the plan - fix them, nothing was applied`
               );
-              return (0, import_rxjs84.throwError)(() => new ReportedError("plan has errors"));
+              return (0, import_rxjs88.throwError)(() => new ReportedError("plan has errors"));
             }
             if (!todo.length) {
               ui.done("Everything is in sync - nothing to apply");
-              return (0, import_rxjs84.of)(null);
+              return (0, import_rxjs88.of)(null);
             }
             const lambdas = todo.filter((w) => w.lambda).length;
             const question = `Apply changes to ${todo.length} lambforge.yaml (${lambdas} deploy${lambdas === 1 ? "" : "s"})?`;
             ui.print("");
-            return (cmd.yes ? (0, import_rxjs84.of)(true) : ui.confirm(question)).pipe(
-              (0, import_operators70.switchMap)((yes) => {
+            return (cmd.yes ? (0, import_rxjs88.of)(true) : ui.confirm(question)).pipe(
+              (0, import_operators71.switchMap)((yes) => {
                 if (!yes) {
                   ui.warn("Cancelled - nothing was changed");
-                  return (0, import_rxjs84.of)(null);
+                  return (0, import_rxjs88.of)(null);
                 }
                 ui.header("Applying");
                 const environments = [
@@ -316357,27 +316865,27 @@ var init_apply4 = __esm({
                   (w) => inFolder(
                     w.unit,
                     root,
-                    () => (0, import_rxjs84.concat)(
-                      w.lambda ? lambdaStep(projectId, w, cmd.build !== false) : import_rxjs84.EMPTY,
+                    () => (0, import_rxjs88.concat)(
+                      w.lambda ? lambdaStep(projectId, w, cmd.build !== false) : import_rxjs88.EMPTY,
                       extrasStep(projectId, w)
-                    ).pipe((0, import_operators70.toArray)())
+                    ).pipe((0, import_operators71.toArray)())
                   )
                 );
-                return (0, import_rxjs84.concat)(...environments, ...units).pipe(
-                  (0, import_operators70.toArray)(),
-                  (0, import_operators70.tap)(
+                return (0, import_rxjs88.concat)(...environments, ...units).pipe(
+                  (0, import_operators71.toArray)(),
+                  (0, import_operators71.tap)(
                     () => ui.done(
                       `Apply complete! ${todo.length} applied ${ui.dim(elapsed(Date.now() - started))}`
                     )
                   ),
-                  (0, import_operators70.catchError)((e2) => {
+                  (0, import_operators71.catchError)((e2) => {
                     if (!(e2 instanceof ReportedError)) ui.error(errorText(e2));
                     ui.print(
                       ui.dim(
                         "\n   Stopped at the first failure - what ran before it stays applied. Fix it and run gcli apply again."
                       )
                     );
-                    return (0, import_rxjs84.throwError)(() => new ReportedError("apply failed"));
+                    return (0, import_rxjs88.throwError)(() => new ReportedError("apply failed"));
                   })
                 );
               })
@@ -316429,13 +316937,13 @@ function toYaml(lambda, env2, trigger, domains) {
 # generated by gcli export from the running lambda "${lambda.name}" - review before committing
 ` + dump(spec, { lineWidth: 100, noRefs: true });
 }
-var import_fs13, import_rxjs85, import_operators71, SCALE_KEYS, ENV_KEYS, names2, compact, pick3, domainsOf, export_default;
+var import_fs13, import_rxjs89, import_operators72, SCALE_KEYS, ENV_KEYS, names2, compact, pick3, domainsOf, export_default;
 var init_export = __esm({
   "src/commands/repo/export.ts"() {
     import_fs13 = require("fs");
     init_js_yaml();
-    import_rxjs85 = __toESM(require_cjs());
-    import_operators71 = __toESM(require_operators());
+    import_rxjs89 = __toESM(require_cjs());
+    import_operators72 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
@@ -316492,34 +317000,34 @@ var init_export = __esm({
         }
       ];
     });
-    export_default = (name, cmd) => (0, import_rxjs85.lastValueFrom)(
+    export_default = (name, cmd) => (0, import_rxjs89.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators71.switchMap)(
-          (projectId) => (0, import_rxjs85.forkJoin)({
+        (0, import_operators72.switchMap)(
+          (projectId) => (0, import_rxjs89.forkJoin)({
             lambdas: GraphqlClienAPI.listLambdasForPlan(projectId),
             environments: GraphqlClienAPI.listEnvironments(projectId).pipe(
-              (0, import_operators71.map)((e2) => e2 ?? [])
+              (0, import_operators72.map)((e2) => e2 ?? [])
             ),
             triggers: GraphqlClienAPI.listProjectTimeTriggers(projectId).pipe(
-              (0, import_operators71.map)((t2) => t2 ?? []),
-              (0, import_operators71.catchError)(() => (0, import_rxjs85.of)([]))
+              (0, import_operators72.map)((t2) => t2 ?? []),
+              (0, import_operators72.catchError)(() => (0, import_rxjs89.of)([]))
             ),
             domains: GraphqlClienAPI.listProjectDomains(projectId).pipe(
-              (0, import_operators71.catchError)(() => (0, import_rxjs85.of)([]))
+              (0, import_operators72.catchError)(() => (0, import_rxjs89.of)([]))
             )
           })
         ),
-        (0, import_operators71.switchMap)(({ lambdas, environments, triggers, domains }) => {
+        (0, import_operators72.switchMap)(({ lambdas, environments, triggers, domains }) => {
           const lambda = lambdas.find((l) => l.name === name);
           if (!lambda)
-            return (0, import_rxjs85.throwError)(
+            return (0, import_rxjs89.throwError)(
               () => new Error(`No lambda "${name}" in the project`)
             );
           const env2 = environments.find(
             (e2) => e2.name === lambda.env && (e2.clusterId ?? null) === (lambda.clusterId ?? null)
           ) ?? environments.find((e2) => e2.name === lambda.env);
           const trigger = triggers.find((t2) => t2.lambdaId === lambda.id);
-          return (0, import_rxjs85.of)(
+          return (0, import_rxjs89.of)(
             toYaml(
               lambda,
               env2,
@@ -316528,7 +317036,7 @@ var init_export = __esm({
             )
           );
         }),
-        (0, import_operators71.tap)((yaml) => {
+        (0, import_operators72.tap)((yaml) => {
           if (cmd.output) {
             (0, import_fs13.writeFileSync)(cmd.output, yaml);
             Logger.info(`Wrote ${cmd.output}`);
@@ -316883,12 +317391,12 @@ var init_spec = __esm({
 });
 
 // src/commands/runner/config.ts
-var import_promises11, import_rxjs86, import_operators72, DEFAULT_WS_URL, deriveSubscriptionsUrl, readLoginApiUrl, readSavedRunner, saveRunner, forgetRunner;
+var import_promises11, import_rxjs90, import_operators73, DEFAULT_WS_URL, deriveSubscriptionsUrl, readLoginApiUrl, readSavedRunner, saveRunner, forgetRunner;
 var init_config = __esm({
   "src/commands/runner/config.ts"() {
     import_promises11 = require("fs/promises");
-    import_rxjs86 = __toESM(require_cjs());
-    import_operators72 = __toESM(require_operators());
+    import_rxjs90 = __toESM(require_cjs());
+    import_operators73 = __toESM(require_operators());
     init_session();
     init_types2();
     DEFAULT_WS_URL = "wss://api.lambforge.com/subscriptions";
@@ -316905,10 +317413,10 @@ var init_config = __esm({
       url2.search = "";
       return url2.toString();
     };
-    readLoginApiUrl = () => (0, import_rxjs86.lastValueFrom)(
+    readLoginApiUrl = () => (0, import_rxjs90.lastValueFrom)(
       readSession$().pipe(
-        (0, import_operators72.map)((s2) => s2.url),
-        (0, import_operators72.catchError)(() => (0, import_rxjs86.of)(""))
+        (0, import_operators73.map)((s2) => s2.url),
+        (0, import_operators73.catchError)(() => (0, import_rxjs90.of)(""))
       )
     );
     readSavedRunner = async () => {
@@ -317598,11 +318106,11 @@ __export(start_exports2, {
   default: () => start_default,
   resolveRunner: () => resolveRunner
 });
-var import_os6, import_rxjs87, RUNNER_VERSION, resolveRunner, start_default;
+var import_os6, import_rxjs91, RUNNER_VERSION, resolveRunner, start_default;
 var init_start2 = __esm({
   "src/commands/runner/start.ts"() {
     import_os6 = require("os");
-    import_rxjs87 = __toESM(require_cjs());
+    import_rxjs91 = __toESM(require_cjs());
     init_gql_client();
     init_log();
     init_ui();
@@ -317624,7 +318132,7 @@ var init_start2 = __esm({
       }
       const name = cmd.name || (0, import_os6.hostname)();
       Logger.info(`Registering this machine as local runner "${name}"...`);
-      const { runner, token } = await (0, import_rxjs87.lastValueFrom)(
+      const { runner, token } = await (0, import_rxjs91.lastValueFrom)(
         GraphqlClienAPI.createLocalRunner(name)
       ).catch((e2) => {
         throw new Error(
@@ -317826,16 +318334,16 @@ var list_exports7 = {};
 __export(list_exports7, {
   default: () => list_default7
 });
-var import_rxjs88, import_operators73, list_default7;
+var import_rxjs92, import_operators74, list_default7;
 var init_list7 = __esm({
   "src/commands/runner/list.ts"() {
-    import_rxjs88 = __toESM(require_cjs());
-    import_operators73 = __toESM(require_operators());
+    import_rxjs92 = __toESM(require_cjs());
+    import_operators74 = __toESM(require_operators());
     init_gql_client();
     init_log();
-    list_default7 = () => (0, import_rxjs88.lastValueFrom)(
+    list_default7 = () => (0, import_rxjs92.lastValueFrom)(
       GraphqlClienAPI.listLocalRunners().pipe(
-        (0, import_operators73.tap)((runners) => {
+        (0, import_operators74.tap)((runners) => {
           if (!runners?.length) {
             Logger.info(
               "No local runners yet. Run `gcli runner:start` on the machine that runs Ollama."
@@ -317863,10 +318371,10 @@ __export(models_exports, {
   default: () => models_default,
   parseSelection: () => parseSelection
 });
-var import_rxjs89, isShown, parseSelection, models_default;
+var import_rxjs93, isShown, parseSelection, models_default;
 var init_models = __esm({
   "src/commands/runner/models.ts"() {
-    import_rxjs89 = __toESM(require_cjs());
+    import_rxjs93 = __toESM(require_cjs());
     init_gql_client();
     init_log();
     init_config();
@@ -317896,11 +318404,11 @@ var init_models = __esm({
       }
       let runner;
       if (selection) {
-        runner = await (0, import_rxjs89.lastValueFrom)(
+        runner = await (0, import_rxjs93.lastValueFrom)(
           GraphqlClienAPI.setLocalRunnerModels(runnerId, selection.models)
         );
       } else {
-        const runners = await (0, import_rxjs89.lastValueFrom)(GraphqlClienAPI.listLocalRunners());
+        const runners = await (0, import_rxjs93.lastValueFrom)(GraphqlClienAPI.listLocalRunners());
         runner = runners.find((r2) => r2.id === runnerId);
       }
       if (!runner) {
@@ -317935,10 +318443,10 @@ var delete_exports3 = {};
 __export(delete_exports3, {
   default: () => delete_default3
 });
-var import_rxjs90, delete_default3;
+var import_rxjs94, delete_default3;
 var init_delete3 = __esm({
   "src/commands/runner/delete.ts"() {
-    import_rxjs90 = __toESM(require_cjs());
+    import_rxjs94 = __toESM(require_cjs());
     init_gql_client();
     init_log();
     init_config();
@@ -317948,7 +318456,7 @@ var init_delete3 = __esm({
       if (!runnerId) {
         throw new Error("Specify the runner with --id (see `gcli runner:list`).");
       }
-      await (0, import_rxjs90.lastValueFrom)(GraphqlClienAPI.deleteLocalRunner(runnerId));
+      await (0, import_rxjs94.lastValueFrom)(GraphqlClienAPI.deleteLocalRunner(runnerId));
       if (saved?.id === runnerId) {
         await forgetRunner();
       }
@@ -317980,12 +318488,12 @@ var init_claude_home = __esm({
 });
 
 // src/commands/setup/shell.ts
-var import_child_process5, import_os8, import_rxjs91, short, ONLY_NOW, ownEnvironment, run$;
+var import_child_process5, import_os8, import_rxjs95, short, ONLY_NOW, ownEnvironment, run$;
 var init_shell = __esm({
   "src/commands/setup/shell.ts"() {
     import_child_process5 = require("child_process");
     import_os8 = require("os");
-    import_rxjs91 = __toESM(require_cjs());
+    import_rxjs95 = __toESM(require_cjs());
     short = (path2) => path2.startsWith((0, import_os8.homedir)()) ? `~${path2.slice((0, import_os8.homedir)().length)}` : path2;
     ONLY_NOW = /[\\/]_npx[\\/]|[\\/]node_modules[\\/]\.bin[\\/]?$/;
     ownEnvironment = (env2 = process.env, separator = process.platform === "win32" ? ";" : ":") => Object.fromEntries(
@@ -317995,7 +318503,7 @@ var init_shell = __esm({
         name.toUpperCase() === "PATH" ? value.split(separator).filter((dir) => !ONLY_NOW.test(dir)).join(separator) : value
       ])
     );
-    run$ = (commandLine, env2 = {}) => new import_rxjs91.Observable((subscriber) => {
+    run$ = (commandLine, env2 = {}) => new import_rxjs95.Observable((subscriber) => {
       let output = "";
       const child = (0, import_child_process5.spawn)(commandLine, {
         shell: true,
@@ -318019,12 +318527,12 @@ var init_shell = __esm({
 });
 
 // src/commands/setup/claude-mcp.ts
-var import_promises13, import_rxjs92, import_operators74, NAME3, WINDOWS, SERVER, NO_CLAUDE, connected$, cannotStart, claude$, add$, connectClaude$;
+var import_promises13, import_rxjs96, import_operators75, NAME3, WINDOWS, SERVER, NO_CLAUDE, connected$, cannotStart, claude$, add$, connectClaude$;
 var init_claude_mcp = __esm({
   "src/commands/setup/claude-mcp.ts"() {
     import_promises13 = require("fs/promises");
-    import_rxjs92 = __toESM(require_cjs());
-    import_operators74 = __toESM(require_operators());
+    import_rxjs96 = __toESM(require_cjs());
+    import_operators75 = __toESM(require_operators());
     init_shell();
     NAME3 = "lambforge";
     WINDOWS = process.platform === "win32";
@@ -318034,15 +318542,15 @@ var init_claude_mcp = __esm({
       "Install it and run this again. Another agent? Put this in its MCP settings:",
       JSON.stringify({ mcpServers: { [NAME3]: SERVER } })
     ].join("\n");
-    connected$ = (home) => (0, import_rxjs92.defer)(() => (0, import_promises13.readFile)(home.settings, "utf-8")).pipe(
-      (0, import_operators74.map)(
+    connected$ = (home) => (0, import_rxjs96.defer)(() => (0, import_promises13.readFile)(home.settings, "utf-8")).pipe(
+      (0, import_operators75.map)(
         (text) => JSON.parse(text).mcpServers?.[NAME3] ?? null
       ),
-      (0, import_operators74.catchError)(() => (0, import_rxjs92.of)(null))
+      (0, import_operators75.catchError)(() => (0, import_rxjs96.of)(null))
     );
     cannotStart = (server2) => WINDOWS && server2.command === "gcli";
     claude$ = (home, args) => run$(`claude ${args}`, home.env).pipe(
-      (0, import_operators74.map)(({ code, output }) => {
+      (0, import_operators75.map)(({ code, output }) => {
         if (code) throw new Error(output);
         return output;
       })
@@ -318050,49 +318558,49 @@ var init_claude_mcp = __esm({
     add$ = (home) => claude$(
       home,
       `mcp add --scope user ${NAME3} -- ${[SERVER.command, ...SERVER.args].join(" ")}`
-    ).pipe((0, import_operators74.map)(() => "connected"));
+    ).pipe((0, import_operators75.map)(() => "connected"));
     connectClaude$ = (home) => run$("claude --version").pipe(
-      (0, import_operators74.switchMap)(({ code }) => {
+      (0, import_operators75.switchMap)(({ code }) => {
         if (code) throw new Error(NO_CLAUDE);
         return connected$(home);
       }),
-      (0, import_operators74.switchMap)((server2) => {
+      (0, import_operators75.switchMap)((server2) => {
         if (!server2) return add$(home);
         return cannotStart(server2) ? claude$(home, `mcp remove --scope user ${NAME3}`).pipe(
-          (0, import_operators74.switchMap)(() => add$(home))
-        ) : (0, import_rxjs92.of)("already connected");
+          (0, import_operators75.switchMap)(() => add$(home))
+        ) : (0, import_rxjs96.of)("already connected");
       })
     );
   }
 });
 
 // src/commands/setup/install-gcli.ts
-var import_path14, import_rxjs93, import_operators75, PACKAGE, VERSION, versionIn, isOlder, installed$, newest$, whyNot, notInPath$, install$, installGcli$;
+var import_path14, import_rxjs97, import_operators76, PACKAGE, VERSION2, versionIn, isOlder, installed$, newest$, whyNot, notInPath$, install$, installGcli$;
 var init_install_gcli = __esm({
   "src/commands/setup/install-gcli.ts"() {
     import_path14 = require("path");
-    import_rxjs93 = __toESM(require_cjs());
-    import_operators75 = __toESM(require_operators());
+    import_rxjs97 = __toESM(require_cjs());
+    import_operators76 = __toESM(require_operators());
     init_shell();
     PACKAGE = "@gapi/gcli";
-    VERSION = /^\d+\.\d+\.\d+$/m;
-    versionIn = (output) => VERSION.exec(output)?.[0] ?? null;
+    VERSION2 = /^\d+\.\d+\.\d+$/m;
+    versionIn = (output) => VERSION2.exec(output)?.[0] ?? null;
     isOlder = (a, b) => {
       const [x2, y] = [a, b].map((v) => v.split(".").map(Number));
       const i2 = x2.findIndex((n, at) => n !== y[at]);
       return i2 >= 0 && x2[i2] < y[i2];
     };
     installed$ = () => run$("gcli --version").pipe(
-      (0, import_operators75.map)(({ code, output }) => code ? null : versionIn(output) ?? "")
+      (0, import_operators76.map)(({ code, output }) => code ? null : versionIn(output) ?? "")
     );
     newest$ = () => run$(`npm view ${PACKAGE} version`).pipe(
-      (0, import_operators75.map)(({ code, output }) => code ? null : versionIn(output))
+      (0, import_operators76.map)(({ code, output }) => code ? null : versionIn(output))
     );
     whyNot = (output) => /EACCES|EPERM/.test(output) ? process.platform === "win32" ? `npm may not write there. Open the terminal as administrator and run: npm i -g ${PACKAGE}` : `npm may not write there. Run: sudo npm i -g ${PACKAGE}` : output.split("\n").slice(-6).join("\n");
     notInPath$ = (found) => run$("npm prefix -g").pipe(
-      (0, import_operators75.switchMap)(({ output }) => {
+      (0, import_operators76.switchMap)(({ output }) => {
         const dir = process.platform === "win32" ? output : (0, import_path14.join)(output, "bin");
-        return (0, import_rxjs93.throwError)(
+        return (0, import_rxjs97.throwError)(
           () => new Error(
             found === null ? `gcli is installed in ${dir}, and that folder is not in your PATH. Add it and open a new terminal` : `An older gcli (${found}) is found before the one in ${dir}. Remove the older one`
           )
@@ -318100,21 +318608,21 @@ var init_install_gcli = __esm({
       })
     );
     install$ = (from20, version3) => run$(`npm i -g "${from20}"`).pipe(
-      (0, import_operators75.switchMap)(
-        ({ code, output }) => code ? (0, import_rxjs93.throwError)(() => new Error(whyNot(output))) : installed$()
+      (0, import_operators76.switchMap)(
+        ({ code, output }) => code ? (0, import_rxjs97.throwError)(() => new Error(whyNot(output))) : installed$()
       ),
-      (0, import_operators75.switchMap)(
-        (now2) => now2 === null || version3 && now2 && isOlder(now2, version3) ? notInPath$(now2) : (0, import_rxjs93.of)(`gcli ${now2} is installed`)
+      (0, import_operators76.switchMap)(
+        (now2) => now2 === null || version3 && now2 && isOlder(now2, version3) ? notInPath$(now2) : (0, import_rxjs97.of)(`gcli ${now2} is installed`)
       )
     );
-    installGcli$ = (from20) => from20 ? install$(from20, null) : (0, import_rxjs93.forkJoin)([installed$(), newest$()]).pipe(
-      (0, import_operators75.switchMap)(([now2, newest]) => {
-        if (now2 === "") return (0, import_rxjs93.of)("your own build of gcli stays");
+    installGcli$ = (from20) => from20 ? install$(from20, null) : (0, import_rxjs97.forkJoin)([installed$(), newest$()]).pipe(
+      (0, import_operators76.switchMap)(([now2, newest]) => {
+        if (now2 === "") return (0, import_rxjs97.of)("your own build of gcli stays");
         if (now2 && !newest) {
-          return (0, import_rxjs93.of)(`gcli ${now2} stays, npm did not answer`);
+          return (0, import_rxjs97.of)(`gcli ${now2} stays, npm did not answer`);
         }
         if (now2 && !isOlder(now2, newest)) {
-          return (0, import_rxjs93.of)(`gcli ${now2} is the newest`);
+          return (0, import_rxjs97.of)(`gcli ${now2} is the newest`);
         }
         return install$(`${PACKAGE}@${newest ?? "latest"}`, newest);
       })
@@ -318123,13 +318631,13 @@ var init_install_gcli = __esm({
 });
 
 // src/commands/setup/skill.ts
-var import_promises14, import_path15, import_rxjs94, import_operators76, SITE, TIMEOUT_MS2, AT_ONCE, NAME4, OURS, ENTRY, LOADED, text$, names$, download$, removeOld$, save$, saveSkill$;
+var import_promises14, import_path15, import_rxjs98, import_operators77, SITE, TIMEOUT_MS2, AT_ONCE, NAME4, OURS, ENTRY, LOADED, text$, names$, download$, removeOld$, save$, saveSkill$;
 var init_skill = __esm({
   "src/commands/setup/skill.ts"() {
     import_promises14 = require("fs/promises");
     import_path15 = require("path");
-    import_rxjs94 = __toESM(require_cjs());
-    import_operators76 = __toESM(require_operators());
+    import_rxjs98 = __toESM(require_cjs());
+    import_operators77 = __toESM(require_operators());
     init_shell();
     SITE = "https://lambforge.com/skills";
     TIMEOUT_MS2 = 2e4;
@@ -318138,21 +318646,21 @@ var init_skill = __esm({
     OURS = "# Lambforge skill";
     ENTRY = "platform.md";
     LOADED = "SKILL.md";
-    text$ = (file2) => (0, import_rxjs94.defer)(
+    text$ = (file2) => (0, import_rxjs98.defer)(
       () => fetch(`${SITE}/${file2}`, { signal: AbortSignal.timeout(TIMEOUT_MS2) })
     ).pipe(
-      (0, import_operators76.switchMap)((res) => {
+      (0, import_operators77.switchMap)((res) => {
         if (!res.ok) throw new Error(`${SITE}/${file2} answered ${res.status}`);
         return res.text();
       }),
-      (0, import_operators76.map)((text) => {
+      (0, import_operators77.map)((text) => {
         if (/^\s*</.test(text)) throw new Error(`${SITE}/${file2} is not there`);
         return text;
       })
     );
     names$ = () => text$("files.txt").pipe(
-      (0, import_operators76.map)((list4) => list4.split(/\r?\n/).filter(Boolean)),
-      (0, import_operators76.map)((names3) => {
+      (0, import_operators77.map)((list4) => list4.split(/\r?\n/).filter(Boolean)),
+      (0, import_operators77.map)((names3) => {
         if (!names3.includes(ENTRY) || !names3.every((n) => NAME4.test(n))) {
           throw new Error(`${SITE}/files.txt is not the list of the skill`);
         }
@@ -318160,48 +318668,48 @@ var init_skill = __esm({
       })
     );
     download$ = () => names$().pipe(
-      (0, import_operators76.mergeMap)((names3) => (0, import_rxjs94.from)(names3)),
-      (0, import_operators76.mergeMap)(
-        (name) => text$(name).pipe((0, import_operators76.map)((text) => [name, text])),
+      (0, import_operators77.mergeMap)((names3) => (0, import_rxjs98.from)(names3)),
+      (0, import_operators77.mergeMap)(
+        (name) => text$(name).pipe((0, import_operators77.map)((text) => [name, text])),
         AT_ONCE
       ),
-      (0, import_operators76.toArray)(),
-      (0, import_operators76.map)((all) => new Map(all)),
-      (0, import_operators76.map)((files) => files.set(LOADED, files.get(ENTRY)))
+      (0, import_operators77.toArray)(),
+      (0, import_operators77.map)((all) => new Map(all)),
+      (0, import_operators77.map)((files) => files.set(LOADED, files.get(ENTRY)))
     );
-    removeOld$ = (dir, files) => (0, import_rxjs94.defer)(() => (0, import_promises14.readdir)(dir)).pipe(
-      (0, import_operators76.mergeMap)((names3) => (0, import_rxjs94.from)(names3)),
-      (0, import_operators76.mergeMap)(
-        (name) => NAME4.test(name) && !files.has(name) ? (0, import_rxjs94.defer)(() => (0, import_promises14.readFile)((0, import_path15.join)(dir, name), "utf-8")).pipe(
-          (0, import_operators76.switchMap)(
-            (text) => text.startsWith(OURS) ? (0, import_promises14.rm)((0, import_path15.join)(dir, name)) : (0, import_rxjs94.of)(void 0)
+    removeOld$ = (dir, files) => (0, import_rxjs98.defer)(() => (0, import_promises14.readdir)(dir)).pipe(
+      (0, import_operators77.mergeMap)((names3) => (0, import_rxjs98.from)(names3)),
+      (0, import_operators77.mergeMap)(
+        (name) => NAME4.test(name) && !files.has(name) ? (0, import_rxjs98.defer)(() => (0, import_promises14.readFile)((0, import_path15.join)(dir, name), "utf-8")).pipe(
+          (0, import_operators77.switchMap)(
+            (text) => text.startsWith(OURS) ? (0, import_promises14.rm)((0, import_path15.join)(dir, name)) : (0, import_rxjs98.of)(void 0)
           )
-        ) : (0, import_rxjs94.of)(void 0)
+        ) : (0, import_rxjs98.of)(void 0)
       ),
-      (0, import_operators76.toArray)()
+      (0, import_operators77.toArray)()
     );
     save$ = (dir) => download$().pipe(
-      (0, import_operators76.switchMap)(
-        (files) => (0, import_rxjs94.defer)(() => (0, import_promises14.mkdir)(dir, { recursive: true })).pipe(
-          (0, import_operators76.switchMap)(
-            () => (0, import_rxjs94.forkJoin)(
+      (0, import_operators77.switchMap)(
+        (files) => (0, import_rxjs98.defer)(() => (0, import_promises14.mkdir)(dir, { recursive: true })).pipe(
+          (0, import_operators77.switchMap)(
+            () => (0, import_rxjs98.forkJoin)(
               [...files].map(
-                ([name, text]) => (0, import_rxjs94.defer)(() => (0, import_promises14.writeFile)((0, import_path15.join)(dir, name), text))
+                ([name, text]) => (0, import_rxjs98.defer)(() => (0, import_promises14.writeFile)((0, import_path15.join)(dir, name), text))
               )
             )
           ),
-          (0, import_operators76.switchMap)(() => removeOld$(dir, files)),
-          (0, import_operators76.map)(() => `${files.size} files in ${short(dir)}`)
+          (0, import_operators77.switchMap)(() => removeOld$(dir, files)),
+          (0, import_operators77.map)(() => `${files.size} files in ${short(dir)}`)
         )
       )
     );
     saveSkill$ = (home) => {
       const dir = (0, import_path15.join)(home.dir, "skills", "lambforge");
-      return (0, import_rxjs94.defer)(() => (0, import_promises14.lstat)(dir)).pipe(
-        (0, import_operators76.map)((s2) => s2.isSymbolicLink()),
-        (0, import_operators76.catchError)(() => (0, import_rxjs94.of)(false)),
-        (0, import_operators76.switchMap)(
-          (linked) => linked ? (0, import_rxjs94.of)(`${short(dir)} is a link to your own copy, it stays`) : save$(dir)
+      return (0, import_rxjs98.defer)(() => (0, import_promises14.lstat)(dir)).pipe(
+        (0, import_operators77.map)((s2) => s2.isSymbolicLink()),
+        (0, import_operators77.catchError)(() => (0, import_rxjs98.of)(false)),
+        (0, import_operators77.switchMap)(
+          (linked) => linked ? (0, import_rxjs98.of)(`${short(dir)} is a link to your own copy, it stays`) : save$(dir)
         )
       );
     };
@@ -318213,11 +318721,11 @@ var setup_exports = {};
 __export(setup_exports, {
   default: () => setup_default
 });
-var import_rxjs95, import_operators77, signIn$, part$, working, startWith, setup_default;
+var import_rxjs99, import_operators78, signIn$, part$, working, startWith, setup_default;
 var init_setup = __esm({
   "src/commands/setup/setup.ts"() {
-    import_rxjs95 = __toESM(require_cjs());
-    import_operators77 = __toESM(require_operators());
+    import_rxjs99 = __toESM(require_cjs());
+    import_operators78 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_ui();
@@ -318229,20 +318737,20 @@ var init_setup = __esm({
     init_install_gcli();
     init_skill();
     signIn$ = (openBrowser) => GraphqlClienAPI.me().pipe(
-      (0, import_operators77.map)((me) => `signed in as ${me.email ?? me.name ?? me.id}`),
-      (0, import_operators77.catchError)(
+      (0, import_operators78.map)((me) => `signed in as ${me.email ?? me.name ?? me.id}`),
+      (0, import_operators78.catchError)(
         () => browserLogin$(MAIN_LAMBFORGE_API, { openBrowser }).pipe(
-          (0, import_operators77.switchMap)((login) => loginWithToken$({ ...login, silent: true })),
-          (0, import_operators77.map)(() => "signed in")
+          (0, import_operators78.switchMap)((login) => loginWithToken$({ ...login, silent: true })),
+          (0, import_operators78.map)(() => "signed in")
         )
       ),
-      (0, import_operators77.tap)((text) => ui.success(text, "sign-in"))
+      (0, import_operators78.tap)((text) => ui.success(text, "sign-in"))
     );
     part$ = (name, work$) => work$.pipe(
-      (0, import_operators77.map)(() => ""),
-      (0, import_operators77.catchError)((e2) => {
+      (0, import_operators78.map)(() => ""),
+      (0, import_operators78.catchError)((e2) => {
         ui.error(errorText(e2), name);
-        return (0, import_rxjs95.of)(name);
+        return (0, import_rxjs99.of)(name);
       })
     );
     working = (label, scope) => step(label, { scope, done: (text) => text });
@@ -318250,8 +318758,8 @@ var init_setup = __esm({
     setup_default = (cmd) => {
       const home = claudeHome(cmd.claudeDir);
       ui.header("Setting up Lambforge for Claude Code");
-      return (0, import_rxjs95.lastValueFrom)(
-        (0, import_rxjs95.concat)(
+      return (0, import_rxjs99.lastValueFrom)(
+        (0, import_rxjs99.concat)(
           ...[
             cmd.gcli !== false && part$(
               "gcli",
@@ -318268,9 +318776,9 @@ var init_setup = __esm({
             cmd.login !== false && part$("sign-in", signIn$(cmd.browser !== false))
           ].filter((part) => !!part)
         ).pipe(
-          (0, import_operators77.filter)(Boolean),
-          (0, import_operators77.toArray)(),
-          (0, import_operators77.tap)((failed) => {
+          (0, import_operators78.filter)(Boolean),
+          (0, import_operators78.toArray)(),
+          (0, import_operators78.tap)((failed) => {
             if (failed.length) {
               ui.error(
                 `Not finished: ${failed.join(", ")}. Fix it and run the same command again`
@@ -318298,11 +318806,11 @@ __export(start_exports3, {
   default: () => start2
 });
 async function start2(args) {
-  return (0, import_rxjs96.lastValueFrom)(
+  return (0, import_rxjs100.lastValueFrom)(
     loadSpec().pipe(
-      (0, import_operators78.switchMap)(
-        (config2) => (0, import_rxjs96.of)({
-          watcher: (0, import_node_fs4.watch)(process.cwd(), {
+      (0, import_operators79.switchMap)(
+        (config2) => (0, import_rxjs100.of)({
+          watcher: (0, import_node_fs5.watch)(process.cwd(), {
             recursive: true
           }),
           whitelist: new Map(
@@ -318322,7 +318830,7 @@ async function start2(args) {
           outfile: args.outfile ?? config2?.options?.bundler?.outfile ?? "index.js",
           startCommand: "node"
         }).pipe(
-          (0, import_operators78.switchMap)(
+          (0, import_operators79.switchMap)(
             ({
               child,
               watcher,
@@ -318330,12 +318838,12 @@ async function start2(args) {
               outfile,
               startCommand,
               ignorelist
-            }) => (0, import_rxjs96.from)(build_default(args)).pipe(
-              (0, import_operators78.tap)(() => {
+            }) => (0, import_rxjs100.from)(build_default(args)).pipe(
+              (0, import_operators79.tap)(() => {
                 ui.info(`running ${startCommand} ${outfile}
 `, "start");
               }),
-              (0, import_operators78.tap)(() => {
+              (0, import_operators79.tap)(() => {
                 child = (0, import_node_child_process2.spawn)(
                   startCommand,
                   ["--disable-warning=DEP0040", outfile],
@@ -318345,14 +318853,14 @@ async function start2(args) {
                   }
                 );
               }),
-              (0, import_operators78.tap)(
-                () => (0, import_rxjs96.merge)(
-                  (0, import_rxjs96.fromEvent)(process, "SIGINT"),
-                  (0, import_rxjs96.fromEvent)(process, "SIGTERM"),
-                  (0, import_rxjs96.fromEvent)(process, "exit")
+              (0, import_operators79.tap)(
+                () => (0, import_rxjs100.merge)(
+                  (0, import_rxjs100.fromEvent)(process, "SIGINT"),
+                  (0, import_rxjs100.fromEvent)(process, "SIGTERM"),
+                  (0, import_rxjs100.fromEvent)(process, "exit")
                 ).pipe(
-                  (0, import_operators78.debounceTime)(100),
-                  (0, import_operators78.tap)(() => {
+                  (0, import_operators79.debounceTime)(100),
+                  (0, import_operators79.tap)(() => {
                     Logger.warn("\u26A0\uFE0F  Main process shutting down");
                     watcher.close();
                     child.kill("SIGTERM");
@@ -318360,13 +318868,13 @@ async function start2(args) {
                   })
                 ).subscribe()
               ),
-              (0, import_operators78.switchMap)(
-                () => (0, import_rxjs96.fromEvent)(watcher, "change").pipe(
-                  (0, import_operators78.map)(([event, filename]) => ({
+              (0, import_operators79.switchMap)(
+                () => (0, import_rxjs100.fromEvent)(watcher, "change").pipe(
+                  (0, import_operators79.map)(([event, filename]) => ({
                     event,
                     filename
                   })),
-                  (0, import_operators78.filter)(({ filename }) => {
+                  (0, import_operators79.filter)(({ filename }) => {
                     if (!filename) {
                       return false;
                     }
@@ -318378,16 +318886,16 @@ async function start2(args) {
                     const rootDir = filename.split(/[/\\]/)[0];
                     return whitelist.has(rootDir);
                   }),
-                  (0, import_operators78.debounceTime)(100)
+                  (0, import_operators79.debounceTime)(100)
                 )
               ),
-              (0, import_operators78.tap)((data) => {
+              (0, import_operators79.tap)((data) => {
                 ui.print("");
                 ui.info(`${data.filename} changed - restarting`, "start");
                 child?.kill("SIGTERM");
               }),
-              (0, import_operators78.switchMap)(() => build_default(args)),
-              (0, import_operators78.tap)(() => {
+              (0, import_operators79.switchMap)(() => build_default(args)),
+              (0, import_operators79.tap)(() => {
                 ui.info(`running ${startCommand} ${outfile}
 `, "start");
                 child = (0, import_node_child_process2.spawn)(
@@ -318406,13 +318914,13 @@ async function start2(args) {
     )
   );
 }
-var import_node_child_process2, import_node_fs4, import_rxjs96, import_operators78;
+var import_node_child_process2, import_node_fs5, import_rxjs100, import_operators79;
 var init_start3 = __esm({
   "src/commands/start/start.ts"() {
     import_node_child_process2 = require("node:child_process");
-    import_node_fs4 = require("node:fs");
-    import_rxjs96 = __toESM(require_cjs());
-    import_operators78 = __toESM(require_operators());
+    import_node_fs5 = require("node:fs");
+    import_rxjs100 = __toESM(require_cjs());
+    import_operators79 = __toESM(require_operators());
     init_log();
     init_ui();
     init_build();
@@ -318438,11 +318946,11 @@ __export(tokens_exports, {
   updateToken: () => updateToken,
   updatedScopes: () => updatedScopes
 });
-var import_rxjs97, import_operators79, AGENT_SCOPES, TOKEN_SCOPES, ALL_DEPLOY_SCOPES, SCOPE_GROUPS, checkTokenScopes, tokenKind, tokenStatus, tokenRow, listTokens, isId3, agentIds$2, tokenScopes, createToken, updatedScopes, updateToken, revokeToken, listScopes;
+var import_rxjs101, import_operators80, AGENT_SCOPES, TOKEN_SCOPES, ALL_DEPLOY_SCOPES, SCOPE_GROUPS, checkTokenScopes, tokenKind, tokenStatus, tokenRow, listTokens, isId3, agentIds$2, tokenScopes, createToken, updatedScopes, updateToken, revokeToken, listScopes;
 var init_tokens = __esm({
   "src/commands/token/tokens.ts"() {
-    import_rxjs97 = __toESM(require_cjs());
-    import_operators79 = __toESM(require_operators());
+    import_rxjs101 = __toESM(require_cjs());
+    import_operators80 = __toESM(require_operators());
     init_helpers();
     init_agents_api();
     init_platform_api();
@@ -318538,10 +319046,10 @@ var init_tokens = __esm({
       created: t2.createdAt ?? "",
       status: tokenStatus(t2)
     });
-    listTokens = (cmd) => (0, import_rxjs97.lastValueFrom)(
+    listTokens = (cmd) => (0, import_rxjs101.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators79.switchMap)((projectId) => TokensApi.list(projectId)),
-        (0, import_operators79.tap)((tokens) => {
+        (0, import_operators80.switchMap)((projectId) => TokensApi.list(projectId)),
+        (0, import_operators80.tap)((tokens) => {
           if (cmd.json) return ui.print(JSON.stringify(tokens, null, 2));
           if (!tokens.length)
             return ui.info("No API keys yet - gcli token:create --help");
@@ -318558,10 +319066,10 @@ var init_tokens = __esm({
     );
     isId3 = (v) => /^[a-f0-9]{24}$/i.test(v);
     agentIds$2 = (projectId, refs) => {
-      if (!refs.length) return (0, import_rxjs97.of)(void 0);
-      if (refs.every(isId3)) return (0, import_rxjs97.of)(refs);
+      if (!refs.length) return (0, import_rxjs101.of)(void 0);
+      if (refs.every(isId3)) return (0, import_rxjs101.of)(refs);
       return AgentsApi.list(projectId).pipe(
-        (0, import_operators79.map)((agents) => [...new Set(refs.map((r2) => agentIdOf(agents, r2)))])
+        (0, import_operators80.map)((agents) => [...new Set(refs.map((r2) => agentIdOf(agents, r2)))])
       );
     };
     tokenScopes = (cmd) => {
@@ -318591,11 +319099,11 @@ var init_tokens = __esm({
           "token"
         );
       }
-      return (0, import_rxjs97.lastValueFrom)(
+      return (0, import_rxjs101.lastValueFrom)(
         projectIdForChange(cmd.project).pipe(
-          (0, import_operators79.switchMap)(
+          (0, import_operators80.switchMap)(
             (projectId) => agentIds$2(projectId, cmd.agent ?? []).pipe(
-              (0, import_operators79.switchMap)(
+              (0, import_operators80.switchMap)(
                 (agents) => TokensApi.create({
                   projectId,
                   name,
@@ -318606,7 +319114,7 @@ var init_tokens = __esm({
               )
             )
           ),
-          (0, import_operators79.tap)((created) => {
+          (0, import_operators80.tap)((created) => {
             if (cmd.json) return ui.print(JSON.stringify(created, null, 2));
             ui.success(
               `API key "${created.name}" created (${created.id})`,
@@ -318651,11 +319159,11 @@ var init_tokens = __esm({
         throw new Error("token:update: --agent or --all-agents, not both");
       }
       const lambdas = cmd.allLambdas ? [] : cmd.lambda;
-      return (0, import_rxjs97.lastValueFrom)(
+      return (0, import_rxjs101.lastValueFrom)(
         projectIdForChange(cmd.project).pipe(
-          (0, import_operators79.switchMap)(
+          (0, import_operators80.switchMap)(
             (projectId) => TokensApi.list(projectId).pipe(
-              (0, import_operators79.map)((tokens) => {
+              (0, import_operators80.map)((tokens) => {
                 const token = tokens.find((t2) => t2.id === id || t2.name === id);
                 if (!token) {
                   throw new Error(
@@ -318671,9 +319179,9 @@ var init_tokens = __esm({
                 }
                 return { projectId, token, scopes };
               }),
-              (0, import_operators79.switchMap)(
-                ({ projectId: projectId2, token, scopes }) => (cmd.allAgents ? (0, import_rxjs97.of)([]) : agentIds$2(projectId2, cmd.agent ?? [])).pipe(
-                  (0, import_operators79.switchMap)(
+              (0, import_operators80.switchMap)(
+                ({ projectId: projectId2, token, scopes }) => (cmd.allAgents ? (0, import_rxjs101.of)([]) : agentIds$2(projectId2, cmd.agent ?? [])).pipe(
+                  (0, import_operators80.switchMap)(
                     (agents) => TokensApi.update({
                       projectId: projectId2,
                       id: token.id,
@@ -318687,7 +319195,7 @@ var init_tokens = __esm({
               )
             )
           ),
-          (0, import_operators79.tap)((t2) => {
+          (0, import_operators80.tap)((t2) => {
             if (cmd.json) return ui.print(JSON.stringify(t2, null, 2));
             ui.success(
               `"${t2.name}" updated - same key, the next call has the new permissions`,
@@ -318698,10 +319206,10 @@ var init_tokens = __esm({
         )
       );
     };
-    revokeToken = (id, cmd) => (0, import_rxjs97.lastValueFrom)(
+    revokeToken = (id, cmd) => (0, import_rxjs101.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators79.switchMap)((projectId) => TokensApi.revoke(projectId, id)),
-        (0, import_operators79.tap)(
+        (0, import_operators80.switchMap)((projectId) => TokensApi.revoke(projectId, id)),
+        (0, import_operators80.tap)(
           (t2) => ui.success(
             `"${t2.name}" revoked - every call with it is refused from now on (final; create a new key to replace it)`,
             "token"
@@ -318709,9 +319217,9 @@ var init_tokens = __esm({
         )
       )
     );
-    listScopes = (cmd) => (0, import_rxjs97.lastValueFrom)(
+    listScopes = (cmd) => (0, import_rxjs101.lastValueFrom)(
       TokensApi.scopes().pipe(
-        (0, import_operators79.tap)((scopes) => {
+        (0, import_operators80.tap)((scopes) => {
           if (cmd.json) return ui.print(JSON.stringify(scopes, null, 2));
           ui.table(
             scopes.map((s2) => ({
@@ -318733,25 +319241,25 @@ var create_cron_exports = {};
 __export(create_cron_exports, {
   default: () => create_cron_default
 });
-var import_rxjs98, import_operators80, create_cron_default;
+var import_rxjs102, import_operators81, create_cron_default;
 var init_create_cron = __esm({
   "src/commands/triggers/cron/create-cron.ts"() {
-    import_rxjs98 = __toESM(require_cjs());
-    import_operators80 = __toESM(require_operators());
+    import_rxjs102 = __toESM(require_cjs());
+    import_operators81 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
     init_load_spec();
-    create_cron_default = (cmd) => (0, import_rxjs98.lastValueFrom)(
+    create_cron_default = (cmd) => (0, import_rxjs102.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators80.switchMap)(
+        (0, import_operators81.switchMap)(
           (projectId) => loadSpec(cmd.spec ?? "cron.yaml").pipe(
-            (0, import_operators80.switchMap)(
+            (0, import_operators81.switchMap)(
               (data) => GraphqlClienAPI.getLambdaByName(
                 cmd?.lambdaName ?? data?.function?.name ?? data?.name,
                 projectId
               ).pipe(
-                (0, import_operators80.map)((lambda) => {
+                (0, import_operators81.map)((lambda) => {
                   const fromSpec = data?.triggers?.time ?? data;
                   return {
                     lambdaName: lambda.name,
@@ -318764,8 +319272,8 @@ var init_create_cron = __esm({
             )
           )
         ),
-        (0, import_operators80.switchMap)(
-          ({ lambdaId, cron, triggerName, lambdaName }) => !cron || !triggerName ? (0, import_rxjs98.throwError)(
+        (0, import_operators81.switchMap)(
+          ({ lambdaId, cron, triggerName, lambdaName }) => !cron || !triggerName ? (0, import_rxjs102.throwError)(
             () => new Error(
               "cron:create needs --cron and --triggerName (or triggers.time.cron / triggerName in lambforge.yaml)"
             )
@@ -318773,9 +319281,9 @@ var init_create_cron = __esm({
             lambdaId,
             cron,
             triggerName
-          }).pipe((0, import_operators80.map)((data) => ({ ...data, lambdaName })))
+          }).pipe((0, import_operators81.map)((data) => ({ ...data, lambdaName })))
         ),
-        (0, import_operators80.tap)((data) => {
+        (0, import_operators81.tap)((data) => {
           Logger.success(`Time trigger ${data?.triggerName ?? ""} created`);
           const columns = [
             "id",
@@ -318796,25 +319304,25 @@ var delete_cron_exports = {};
 __export(delete_cron_exports, {
   default: () => delete_cron_default
 });
-var import_rxjs99, import_operators81, delete_cron_default;
+var import_rxjs103, import_operators82, delete_cron_default;
 var init_delete_cron = __esm({
   "src/commands/triggers/cron/delete-cron.ts"() {
-    import_rxjs99 = __toESM(require_cjs());
-    import_operators81 = __toESM(require_operators());
+    import_rxjs103 = __toESM(require_cjs());
+    import_operators82 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
     init_load_spec();
-    delete_cron_default = (cmd) => (0, import_rxjs99.lastValueFrom)(
+    delete_cron_default = (cmd) => (0, import_rxjs103.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators81.switchMap)(
+        (0, import_operators82.switchMap)(
           (projectId) => loadSpec(cmd.spec ?? "cron.yaml").pipe(
-            (0, import_operators81.switchMap)(
+            (0, import_operators82.switchMap)(
               (data) => GraphqlClienAPI.getLambdaByName(
                 cmd?.lambdaName ?? data?.function?.name ?? data?.name,
                 projectId
               ).pipe(
-                (0, import_operators81.map)((lambda) => ({
+                (0, import_operators82.map)((lambda) => ({
                   lambdaName: lambda.name,
                   lambdaId: lambda.id
                 }))
@@ -318822,12 +319330,12 @@ var init_delete_cron = __esm({
             )
           )
         ),
-        (0, import_operators81.switchMap)(
+        (0, import_operators82.switchMap)(
           ({ lambdaId, lambdaName }) => GraphqlClienAPI.deleteLambdaTimeTrigger(lambdaId).pipe(
-            (0, import_operators81.map)((data) => ({ ...data, lambdaName }))
+            (0, import_operators82.map)((data) => ({ ...data, lambdaName }))
           )
         ),
-        (0, import_operators81.tap)((data) => {
+        (0, import_operators82.tap)((data) => {
           Logger.success(`Time trigger ${data?.triggerName ?? ""} deleted`);
           const columns = [
             "id",
@@ -318847,29 +319355,29 @@ var list_crons_exports = {};
 __export(list_crons_exports, {
   default: () => list_crons_default
 });
-var import_rxjs100, import_operators82, list_crons_default;
+var import_rxjs104, import_operators83, list_crons_default;
 var init_list_crons = __esm({
   "src/commands/triggers/cron/list-crons.ts"() {
-    import_rxjs100 = __toESM(require_cjs());
-    import_operators82 = __toESM(require_operators());
+    import_rxjs104 = __toESM(require_cjs());
+    import_operators83 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
-    list_crons_default = (cmd) => (0, import_rxjs100.lastValueFrom)(
+    list_crons_default = (cmd) => (0, import_rxjs104.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators82.switchMap)(
-          (projectId) => (0, import_rxjs100.combineLatest)([
+        (0, import_operators83.switchMap)(
+          (projectId) => (0, import_rxjs104.combineLatest)([
             GraphqlClienAPI.listProjectTimeTriggers(projectId),
             GraphqlClienAPI.listLambdas(projectId)
           ])
         ),
-        (0, import_operators82.map)(
+        (0, import_operators83.map)(
           ([triggers, lambdas]) => triggers.map((v) => ({
             lambdaName: lambdas.find((l) => l.id === v.lambdaId)?.name,
             ...v
           }))
         ),
-        (0, import_operators82.tap)((data) => {
+        (0, import_operators83.tap)((data) => {
           const columns = [
             "id",
             "triggerName",
@@ -318888,20 +319396,20 @@ var list_exports8 = {};
 __export(list_exports8, {
   default: () => list_default8
 });
-var import_rxjs101, import_operators83, list_default8;
+var import_rxjs105, import_operators84, list_default8;
 var init_list8 = __esm({
   "src/commands/triggers/message-queue/list.ts"() {
-    import_rxjs101 = __toESM(require_cjs());
-    import_operators83 = __toESM(require_operators());
+    import_rxjs105 = __toESM(require_cjs());
+    import_operators84 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
-    list_default8 = (cmd) => (0, import_rxjs101.lastValueFrom)(
+    list_default8 = (cmd) => (0, import_rxjs105.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
-        (0, import_operators83.switchMap)(
+        (0, import_operators84.switchMap)(
           (projectId) => GraphqlClienAPI.listMessageQueueTriggers(projectId)
         ),
-        (0, import_operators83.tap)((triggers) => {
+        (0, import_operators84.tap)((triggers) => {
           if (!triggers?.length) {
             Logger.info("No message-queue triggers yet. See mq-trigger:create.");
           } else {
@@ -318927,20 +319435,20 @@ var delete_exports4 = {};
 __export(delete_exports4, {
   default: () => delete_default4
 });
-var import_rxjs102, import_operators84, delete_default4;
+var import_rxjs106, import_operators85, delete_default4;
 var init_delete4 = __esm({
   "src/commands/triggers/message-queue/delete.ts"() {
-    import_rxjs102 = __toESM(require_cjs());
-    import_operators84 = __toESM(require_operators());
+    import_rxjs106 = __toESM(require_cjs());
+    import_operators85 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
-    delete_default4 = (cmd) => (0, import_rxjs102.lastValueFrom)(
+    delete_default4 = (cmd) => (0, import_rxjs106.lastValueFrom)(
       projectIdForChange(cmd.project).pipe(
-        (0, import_operators84.switchMap)(
+        (0, import_operators85.switchMap)(
           (projectId) => GraphqlClienAPI.deleteMessageQueueTrigger(projectId, cmd.name)
         ),
-        (0, import_operators84.tap)((trigger) => {
+        (0, import_operators85.tap)((trigger) => {
           Logger.success(`Queue trigger ${trigger?.name ?? ""} deleted`);
           Logger.info(
             `Deleted trigger ${trigger?.name ?? cmd.name}${trigger?.lambdaName ? ` (lambda ${trigger.lambdaName})` : ""}`
@@ -319043,12 +319551,12 @@ var init_definition = __esm({
 });
 
 // src/commands/workflow/helpers.ts
-var import_promises15, import_rxjs103, import_operators85, resolveWorkflow, withProject, readWorkflowFile, writeTextFile, POLL_MS, followRun, printRunResult;
+var import_promises15, import_rxjs107, import_operators86, resolveWorkflow, withProject, readWorkflowFile, writeTextFile, POLL_MS, followRun, printRunResult;
 var init_helpers4 = __esm({
   "src/commands/workflow/helpers.ts"() {
     import_promises15 = require("fs/promises");
-    import_rxjs103 = __toESM(require_cjs());
-    import_operators85 = __toESM(require_operators());
+    import_rxjs107 = __toESM(require_cjs());
+    import_operators86 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
@@ -319058,7 +319566,7 @@ var init_helpers4 = __esm({
         throw new Error("--name is required (see workflow:list)");
       }
       return GraphqlClienAPI.listWorkflows(projectId).pipe(
-        (0, import_operators85.map)((workflows) => {
+        (0, import_operators86.map)((workflows) => {
           const workflow = workflows.find((w) => w.name === name || w.id === name);
           if (!workflow) {
             throw new Error(
@@ -319069,32 +319577,32 @@ var init_helpers4 = __esm({
         })
       );
     };
-    withProject = (project, fn, options = {}) => (0, import_rxjs103.lastValueFrom)(
-      (options.change ? projectIdForChange(project) : parseProjectId(project)).pipe((0, import_operators85.switchMap)(fn))
+    withProject = (project, fn, options = {}) => (0, import_rxjs107.lastValueFrom)(
+      (options.change ? projectIdForChange(project) : parseProjectId(project)).pipe((0, import_operators86.switchMap)(fn))
     );
     readWorkflowFile = (path2) => {
       if (!path2) {
         throw new Error("--file is required (a workflow YAML or JSON file)");
       }
-      return (0, import_rxjs103.from)((0, import_promises15.readFile)(path2, "utf8")).pipe((0, import_operators85.map)(parseWorkflowFile));
+      return (0, import_rxjs107.from)((0, import_promises15.readFile)(path2, "utf8")).pipe((0, import_operators86.map)(parseWorkflowFile));
     };
-    writeTextFile = (path2, text) => (0, import_rxjs103.from)((0, import_promises15.writeFile)(path2, text, "utf8"));
+    writeTextFile = (path2, text) => (0, import_rxjs107.from)((0, import_promises15.writeFile)(path2, text, "utf8"));
     POLL_MS = 2e3;
     followRun = (projectId, workflowId, runName) => {
       let printed = 0;
-      return (0, import_rxjs103.timer)(0, POLL_MS).pipe(
-        (0, import_operators85.switchMap)(
+      return (0, import_rxjs107.timer)(0, POLL_MS).pipe(
+        (0, import_operators86.switchMap)(
           () => GraphqlClienAPI.getWorkflowRun(projectId, workflowId, runName)
         ),
-        (0, import_operators85.tap)((run2) => {
+        (0, import_operators86.tap)((run2) => {
           for (const e2 of newEvents(run2, printed)) {
             Logger.log(formatEvent(e2));
             printed = Math.max(printed, e2.seq);
           }
         }),
-        (0, import_operators85.filter)((run2) => isTerminal2(run2.phase)),
-        (0, import_operators85.take)(1),
-        (0, import_operators85.tap)(printRunResult)
+        (0, import_operators86.filter)((run2) => isTerminal2(run2.phase)),
+        (0, import_operators86.take)(1),
+        (0, import_operators86.tap)(printRunResult)
       );
     };
     printRunResult = (run2) => {
@@ -319115,10 +319623,10 @@ var list_exports9 = {};
 __export(list_exports9, {
   default: () => list_default9
 });
-var import_operators86, list_default9;
+var import_operators87, list_default9;
 var init_list9 = __esm({
   "src/commands/workflow/list.ts"() {
-    import_operators86 = __toESM(require_operators());
+    import_operators87 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_definition();
@@ -319126,7 +319634,7 @@ var init_list9 = __esm({
     list_default9 = (cmd) => withProject(
       cmd.project,
       (projectId) => GraphqlClienAPI.listWorkflows(projectId).pipe(
-        (0, import_operators86.tap)((workflows) => {
+        (0, import_operators87.tap)((workflows) => {
           if (!workflows.length) {
             Logger.info(
               "No workflows yet. Draft one with workflow:generate, or write a file and workflow:apply it."
@@ -319153,18 +319661,18 @@ var get_exports2 = {};
 __export(get_exports2, {
   default: () => get_default2
 });
-var import_rxjs104, import_operators87, get_default2;
+var import_rxjs108, import_operators88, get_default2;
 var init_get2 = __esm({
   "src/commands/workflow/get.ts"() {
-    import_rxjs104 = __toESM(require_cjs());
-    import_operators87 = __toESM(require_operators());
+    import_rxjs108 = __toESM(require_cjs());
+    import_operators88 = __toESM(require_operators());
     init_log();
     init_definition();
     init_helpers4();
     get_default2 = (cmd) => withProject(
       cmd.project,
       (projectId) => resolveWorkflow(projectId, cmd.name).pipe(
-        (0, import_operators87.switchMap)((w) => {
+        (0, import_operators88.switchMap)((w) => {
           const text = toWorkflowYaml({
             name: w.name,
             description: w.description ?? void 0,
@@ -319172,10 +319680,10 @@ var init_get2 = __esm({
           });
           if (!cmd.out) {
             Logger.log(text);
-            return (0, import_rxjs104.of)(null);
+            return (0, import_rxjs108.of)(null);
           }
           return writeTextFile(cmd.out, text).pipe(
-            (0, import_operators87.tap)(() => Logger.info(`Wrote ${cmd.out}`))
+            (0, import_operators88.tap)(() => Logger.info(`Wrote ${cmd.out}`))
           );
         })
       )
@@ -319189,10 +319697,10 @@ __export(apply_exports5, {
   applyWorkflow: () => applyWorkflow,
   default: () => apply_default5
 });
-var import_operators88, applyWorkflow, apply_default5;
+var import_operators89, applyWorkflow, apply_default5;
 var init_apply5 = __esm({
   "src/commands/workflow/apply.ts"() {
-    import_operators88 = __toESM(require_operators());
+    import_operators89 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_helpers4();
@@ -319203,7 +319711,7 @@ var init_apply5 = __esm({
         );
       }
       return GraphqlClienAPI.listWorkflows(projectId).pipe(
-        (0, import_operators88.switchMap)((workflows) => {
+        (0, import_operators89.switchMap)((workflows) => {
           const existing = workflows.find((w) => w.name === file2.name);
           return existing ? GraphqlClienAPI.updateWorkflow(projectId, existing.id, {
             description: file2.description,
@@ -319215,7 +319723,7 @@ var init_apply5 = __esm({
             clusterId: file2.clusterId
           });
         }),
-        (0, import_operators88.tap)(
+        (0, import_operators89.tap)(
           (w) => Logger.success(
             `Workflow ${w.name} saved (${Object.keys(w.definition?.states ?? {}).length} steps). Run it: gcli workflow:run --name ${w.name} --wait`
           )
@@ -319225,7 +319733,7 @@ var init_apply5 = __esm({
     apply_default5 = (cmd) => withProject(
       cmd.project,
       (projectId) => readWorkflowFile(cmd.file).pipe(
-        (0, import_operators88.switchMap)(
+        (0, import_operators89.switchMap)(
           (file2) => applyWorkflow(projectId, {
             ...file2,
             name: cmd.name ?? file2.name,
@@ -319243,12 +319751,12 @@ var generate_exports = {};
 __export(generate_exports, {
   default: () => generate_default
 });
-var import_promises16, import_rxjs105, import_operators89, generate_default;
+var import_promises16, import_rxjs109, import_operators90, generate_default;
 var init_generate = __esm({
   "src/commands/workflow/generate.ts"() {
     import_promises16 = require("fs/promises");
-    import_rxjs105 = __toESM(require_cjs());
-    import_operators89 = __toESM(require_operators());
+    import_rxjs109 = __toESM(require_cjs());
+    import_operators90 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_apply5();
@@ -319260,26 +319768,26 @@ var init_generate = __esm({
           'Describe the workflow: --description "charge the card with retries, then email the receipt"'
         );
       }
-      const base$ = cmd.from ? (0, import_rxjs105.from)((0, import_promises16.readFile)(cmd.from, "utf8")).pipe((0, import_operators89.map)(parseWorkflowFile)) : cmd.name ? GraphqlClienAPI.listWorkflows(projectId).pipe(
-        (0, import_operators89.switchMap)(
+      const base$ = cmd.from ? (0, import_rxjs109.from)((0, import_promises16.readFile)(cmd.from, "utf8")).pipe((0, import_operators90.map)(parseWorkflowFile)) : cmd.name ? GraphqlClienAPI.listWorkflows(projectId).pipe(
+        (0, import_operators90.switchMap)(
           (workflows) => workflows.some((w) => w.name === cmd.name) ? resolveWorkflow(projectId, cmd.name).pipe(
-            (0, import_operators89.map)((w) => ({
+            (0, import_operators90.map)((w) => ({
               name: w.name,
               description: w.description ?? void 0,
               definition: w.definition
             }))
-          ) : (0, import_rxjs105.of)(null)
+          ) : (0, import_rxjs109.of)(null)
         )
-      ) : (0, import_rxjs105.of)(null);
+      ) : (0, import_rxjs109.of)(null);
       return base$.pipe(
-        (0, import_operators89.tap)(() => Logger.info("Asking the AI for a draft...")),
-        (0, import_operators89.switchMap)(
+        (0, import_operators90.tap)(() => Logger.info("Asking the AI for a draft...")),
+        (0, import_operators90.switchMap)(
           (base) => GraphqlClienAPI.generateWorkflowDraft(
             projectId,
             cmd.description,
             base?.definition
           ).pipe(
-            (0, import_operators89.map)((draft) => ({
+            (0, import_operators90.map)((draft) => ({
               draft,
               file: {
                 name: cmd.name ?? base?.name,
@@ -319289,19 +319797,19 @@ var init_generate = __esm({
             }))
           )
         ),
-        (0, import_operators89.tap)(({ draft }) => {
+        (0, import_operators90.tap)(({ draft }) => {
           if (draft.explanation) Logger.log(draft.explanation);
           (draft.warnings ?? []).filter(Boolean).forEach((w) => Logger.warn(`- ${w}`));
         }),
-        (0, import_operators89.switchMap)(({ file: file2 }) => {
+        (0, import_operators90.switchMap)(({ file: file2 }) => {
           const text = toWorkflowYaml(file2);
           const written$ = cmd.out ? writeTextFile(cmd.out, text).pipe(
-            (0, import_operators89.tap)(() => Logger.info(`Wrote ${cmd.out}`))
-          ) : (0, import_rxjs105.of)(null).pipe((0, import_operators89.tap)(() => !cmd.apply && Logger.log(text)));
+            (0, import_operators90.tap)(() => Logger.info(`Wrote ${cmd.out}`))
+          ) : (0, import_rxjs109.of)(null).pipe((0, import_operators90.tap)(() => !cmd.apply && Logger.log(text)));
           return written$.pipe(
-            (0, import_operators89.switchMap)(
-              () => cmd.apply ? applyWorkflow(projectId, file2) : (0, import_rxjs105.of)(null).pipe(
-                (0, import_operators89.tap)(
+            (0, import_operators90.switchMap)(
+              () => cmd.apply ? applyWorkflow(projectId, file2) : (0, import_rxjs109.of)(null).pipe(
+                (0, import_operators90.tap)(
                   () => Logger.info(
                     cmd.out ? `Review it, then: gcli workflow:apply --file ${cmd.out}${file2.name ? "" : " --name <name>"}` : "Save it with -o <file>, or re-run with --apply --name <name>"
                   )
@@ -319320,24 +319828,24 @@ var validate_exports2 = {};
 __export(validate_exports2, {
   default: () => validate_default2
 });
-var import_operators90, validate_default2;
+var import_operators91, validate_default2;
 var init_validate2 = __esm({
   "src/commands/workflow/validate.ts"() {
-    import_operators90 = __toESM(require_operators());
+    import_operators91 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_helpers4();
     validate_default2 = (cmd) => withProject(
       cmd.project,
       (projectId) => readWorkflowFile(cmd.file).pipe(
-        (0, import_operators90.switchMap)(
+        (0, import_operators91.switchMap)(
           (file2) => GraphqlClienAPI.validateWorkflow(
             projectId,
             file2.definition,
             file2.clusterId
           )
         ),
-        (0, import_operators90.tap)(
+        (0, import_operators91.tap)(
           (v) => Logger.info(
             `Valid. Calls: ${(v.functions ?? []).join(", ") || "no lambdas"}`
           )
@@ -319352,18 +319860,18 @@ var delete_exports5 = {};
 __export(delete_exports5, {
   default: () => delete_default5
 });
-var import_operators91, delete_default5;
+var import_operators92, delete_default5;
 var init_delete5 = __esm({
   "src/commands/workflow/delete.ts"() {
-    import_operators91 = __toESM(require_operators());
+    import_operators92 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_helpers4();
     delete_default5 = (cmd) => withProject(
       cmd.project,
       (projectId) => resolveWorkflow(projectId, cmd.name).pipe(
-        (0, import_operators91.switchMap)((w) => GraphqlClienAPI.deleteWorkflow(projectId, w.id)),
-        (0, import_operators91.tap)((w) => Logger.info(`Deleted workflow ${w.name} and its runs`))
+        (0, import_operators92.switchMap)((w) => GraphqlClienAPI.deleteWorkflow(projectId, w.id)),
+        (0, import_operators92.tap)((w) => Logger.info(`Deleted workflow ${w.name} and its runs`))
       ),
       { change: true }
     );
@@ -319375,28 +319883,28 @@ var run_exports = {};
 __export(run_exports, {
   default: () => run_default
 });
-var import_promises17, import_rxjs106, import_operators92, run_default;
+var import_promises17, import_rxjs110, import_operators93, run_default;
 var init_run = __esm({
   "src/commands/workflow/run.ts"() {
     import_promises17 = require("fs/promises");
-    import_rxjs106 = __toESM(require_cjs());
-    import_operators92 = __toESM(require_operators());
+    import_rxjs110 = __toESM(require_cjs());
+    import_operators93 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_definition();
     init_helpers4();
     run_default = (cmd) => withProject(
       cmd.project,
-      (projectId) => (cmd.inputFile ? (0, import_rxjs106.from)((0, import_promises17.readFile)(cmd.inputFile, "utf8")) : (0, import_rxjs106.of)(cmd.input)).pipe(
-        (0, import_operators92.map)(parseRunInput),
-        (0, import_operators92.switchMap)(
+      (projectId) => (cmd.inputFile ? (0, import_rxjs110.from)((0, import_promises17.readFile)(cmd.inputFile, "utf8")) : (0, import_rxjs110.of)(cmd.input)).pipe(
+        (0, import_operators93.map)(parseRunInput),
+        (0, import_operators93.switchMap)(
           (input) => resolveWorkflow(projectId, cmd.name).pipe(
-            (0, import_operators92.switchMap)(
+            (0, import_operators93.switchMap)(
               (w) => GraphqlClienAPI.startWorkflowRun(projectId, w.id, input).pipe(
-                (0, import_operators92.tap)((run2) => Logger.info(`Started run ${run2.name}`)),
-                (0, import_operators92.switchMap)(
-                  (run2) => cmd.wait ? followRun(projectId, w.id, run2.name) : (0, import_rxjs106.of)(run2).pipe(
-                    (0, import_operators92.tap)(
+                (0, import_operators93.tap)((run2) => Logger.info(`Started run ${run2.name}`)),
+                (0, import_operators93.switchMap)(
+                  (run2) => cmd.wait ? followRun(projectId, w.id, run2.name) : (0, import_rxjs110.of)(run2).pipe(
+                    (0, import_operators93.tap)(
                       () => Logger.info(
                         `Follow it: gcli workflow:status --name ${w.name} --run ${run2.name} --follow`
                       )
@@ -319473,10 +319981,10 @@ var runs_exports = {};
 __export(runs_exports, {
   default: () => runs_default
 });
-var import_operators93, runs_default;
+var import_operators94, runs_default;
 var init_runs = __esm({
   "src/commands/workflow/runs.ts"() {
-    import_operators93 = __toESM(require_operators());
+    import_operators94 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_helpers4();
@@ -319484,14 +319992,14 @@ var init_runs = __esm({
     runs_default = (cmd) => withProject(
       cmd.project,
       (projectId) => resolveWorkflow(projectId, cmd.name).pipe(
-        (0, import_operators93.switchMap)(
+        (0, import_operators94.switchMap)(
           (w) => GraphqlClienAPI.listWorkflowRuns(
             projectId,
             w.id,
             cmd.limit ? Number(cmd.limit) : void 0
           )
         ),
-        (0, import_operators93.tap)(
+        (0, import_operators94.tap)(
           (runs) => runs.length ? Logger.table(
             runs.map((r2) => ({
               run: r2.name,
@@ -319509,26 +320017,26 @@ var init_runs = __esm({
 });
 
 // src/commands/workflow/status.ts
-var status_exports2 = {};
-__export(status_exports2, {
-  default: () => status_default2
+var status_exports3 = {};
+__export(status_exports3, {
+  default: () => status_default3
 });
-var import_operators94, status_default2;
-var init_status2 = __esm({
+var import_operators95, status_default3;
+var init_status3 = __esm({
   "src/commands/workflow/status.ts"() {
-    import_operators94 = __toESM(require_operators());
+    import_operators95 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_definition();
     init_helpers4();
-    status_default2 = (cmd) => withProject(cmd.project, (projectId) => {
+    status_default3 = (cmd) => withProject(cmd.project, (projectId) => {
       if (!cmd.run) {
         throw new Error("--run is required (see workflow:runs)");
       }
       return resolveWorkflow(projectId, cmd.name).pipe(
-        (0, import_operators94.switchMap)(
+        (0, import_operators95.switchMap)(
           (w) => cmd.follow ? followRun(projectId, w.id, cmd.run) : GraphqlClienAPI.getWorkflowRun(projectId, w.id, cmd.run).pipe(
-            (0, import_operators94.tap)((run2) => {
+            (0, import_operators95.tap)((run2) => {
               (run2.events ?? []).forEach((e2) => Logger.log(formatEvent(e2)));
               printRunResult(run2);
             })
@@ -319544,10 +320052,10 @@ var cancel_exports = {};
 __export(cancel_exports, {
   default: () => cancel_default
 });
-var import_operators95, cancel_default;
+var import_operators96, cancel_default;
 var init_cancel = __esm({
   "src/commands/workflow/cancel.ts"() {
-    import_operators95 = __toESM(require_operators());
+    import_operators96 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_helpers4();
@@ -319558,10 +320066,10 @@ var init_cancel = __esm({
           throw new Error("--run is required (see workflow:runs)");
         }
         return resolveWorkflow(projectId, cmd.name).pipe(
-          (0, import_operators95.switchMap)(
+          (0, import_operators96.switchMap)(
             (w) => GraphqlClienAPI.cancelWorkflowRun(projectId, w.id, cmd.run)
           ),
-          (0, import_operators95.tap)((run2) => Logger.info(`Run ${run2.name}: ${run2.phase}`))
+          (0, import_operators96.tap)((run2) => Logger.info(`Run ${run2.name}: ${run2.phase}`))
         );
       },
       { change: true }
@@ -319574,30 +320082,30 @@ var trigger_add_exports = {};
 __export(trigger_add_exports, {
   default: () => trigger_add_default
 });
-var import_promises18, import_rxjs107, import_operators96, trigger_add_default;
+var import_promises18, import_rxjs111, import_operators97, trigger_add_default;
 var init_trigger_add = __esm({
   "src/commands/workflow/trigger-add.ts"() {
     import_promises18 = require("fs/promises");
-    import_rxjs107 = __toESM(require_cjs());
-    import_operators96 = __toESM(require_operators());
+    import_rxjs111 = __toESM(require_cjs());
+    import_operators97 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_helpers4();
     init_triggers();
     trigger_add_default = (cmd) => withProject(
       cmd.project,
-      (projectId) => (cmd.inputFile ? (0, import_rxjs107.from)((0, import_promises18.readFile)(cmd.inputFile, "utf8")) : (0, import_rxjs107.of)(void 0)).pipe(
-        (0, import_operators96.map)((inputText) => buildTriggerInput({ ...cmd, inputText })),
-        (0, import_operators96.switchMap)(
+      (projectId) => (cmd.inputFile ? (0, import_rxjs111.from)((0, import_promises18.readFile)(cmd.inputFile, "utf8")) : (0, import_rxjs111.of)(void 0)).pipe(
+        (0, import_operators97.map)((inputText) => buildTriggerInput({ ...cmd, inputText })),
+        (0, import_operators97.switchMap)(
           (trigger) => resolveWorkflow(projectId, cmd.name).pipe(
-            (0, import_operators96.switchMap)(
+            (0, import_operators97.switchMap)(
               (w) => GraphqlClienAPI.addWorkflowTrigger(projectId, w.id, trigger).pipe(
-                (0, import_operators96.map)((updated) => ({ before: w.triggers ?? [], updated }))
+                (0, import_operators97.map)((updated) => ({ before: w.triggers ?? [], updated }))
               )
             )
           )
         ),
-        (0, import_operators96.tap)(({ before, updated }) => {
+        (0, import_operators97.tap)(({ before, updated }) => {
           const added = (updated.triggers ?? []).find(
             (t2) => !before.some((b) => b.id === t2.id)
           );
@@ -319622,17 +320130,17 @@ var trigger_list_exports = {};
 __export(trigger_list_exports, {
   default: () => trigger_list_default
 });
-var import_operators97, trigger_list_default;
+var import_operators98, trigger_list_default;
 var init_trigger_list = __esm({
   "src/commands/workflow/trigger-list.ts"() {
-    import_operators97 = __toESM(require_operators());
+    import_operators98 = __toESM(require_operators());
     init_log();
     init_helpers4();
     init_triggers();
     trigger_list_default = (cmd) => withProject(
       cmd.project,
       (projectId) => resolveWorkflow(projectId, cmd.name).pipe(
-        (0, import_operators97.tap)(
+        (0, import_operators98.tap)(
           (w) => w.triggers?.length ? Logger.table(w.triggers.map(triggerRow)) : Logger.info(
             'No triggers. Add one with workflow:trigger:add --http or --cron "@daily".'
           )
@@ -319647,10 +320155,10 @@ var trigger_remove_exports = {};
 __export(trigger_remove_exports, {
   default: () => trigger_remove_default
 });
-var import_operators98, trigger_remove_default;
+var import_operators99, trigger_remove_default;
 var init_trigger_remove = __esm({
   "src/commands/workflow/trigger-remove.ts"() {
-    import_operators98 = __toESM(require_operators());
+    import_operators99 = __toESM(require_operators());
     init_gql_client();
     init_log();
     init_helpers4();
@@ -319658,14 +320166,14 @@ var init_trigger_remove = __esm({
     trigger_remove_default = (cmd) => withProject(
       cmd.project,
       (projectId) => resolveWorkflow(projectId, cmd.name).pipe(
-        (0, import_operators98.switchMap)(
+        (0, import_operators99.switchMap)(
           (w) => GraphqlClienAPI.removeWorkflowTrigger(
             projectId,
             w.id,
             findTrigger(w.triggers, cmd.trigger).id
           )
         ),
-        (0, import_operators98.tap)(
+        (0, import_operators99.tap)(
           (w) => Logger.success(
             `Trigger removed from ${w.name} (${w.triggers?.length ?? 0} left)`
           )
@@ -320606,31 +321114,31 @@ ${this.text}` : this.text;
 
 // src/commands/workspace/send-while-idle.ts
 function sendWhileIdle(send) {
-  return (source$) => (0, import_rxjs108.defer)(() => {
+  return (source$) => (0, import_rxjs112.defer)(() => {
     let pending = [];
-    const sendPending = () => (0, import_rxjs108.defer)(() => {
-      if (!pending.length) return import_rxjs108.EMPTY;
+    const sendPending = () => (0, import_rxjs112.defer)(() => {
+      if (!pending.length) return import_rxjs112.EMPTY;
       const batch = pending;
       pending = [];
-      return (0, import_rxjs108.concat)(
+      return (0, import_rxjs112.concat)(
         send(batch).pipe(
-          (0, import_operators99.catchError)(() => import_rxjs108.EMPTY),
-          (0, import_operators99.ignoreElements)()
+          (0, import_operators100.catchError)(() => import_rxjs112.EMPTY),
+          (0, import_operators100.ignoreElements)()
         ),
         sendPending()
       );
     });
     return source$.pipe(
-      (0, import_operators99.tap)((value) => pending.push(value)),
-      (0, import_operators99.exhaustMap)(() => sendPending())
+      (0, import_operators100.tap)((value) => pending.push(value)),
+      (0, import_operators100.exhaustMap)(() => sendPending())
     );
   });
 }
-var import_rxjs108, import_operators99;
+var import_rxjs112, import_operators100;
 var init_send_while_idle = __esm({
   "src/commands/workspace/send-while-idle.ts"() {
-    import_rxjs108 = __toESM(require_cjs());
-    import_operators99 = __toESM(require_operators());
+    import_rxjs112 = __toESM(require_cjs());
+    import_operators100 = __toESM(require_operators());
   }
 });
 
@@ -320692,15 +321200,15 @@ function kill(child) {
   } catch {
   }
 }
-var import_child_process8, import_crypto3, import_fs16, import_path17, import_rxjs109, import_operators100, MAX_SESSIONS, WATCH_BATCH_MS, TerminalManager;
+var import_child_process8, import_crypto3, import_fs16, import_path17, import_rxjs113, import_operators101, MAX_SESSIONS, WATCH_BATCH_MS, TerminalManager;
 var init_terminals = __esm({
   "src/commands/workspace/terminals.ts"() {
     import_child_process8 = require("child_process");
     import_crypto3 = require("crypto");
     import_fs16 = require("fs");
     import_path17 = require("path");
-    import_rxjs109 = __toESM(require_cjs());
-    import_operators100 = __toESM(require_operators());
+    import_rxjs113 = __toESM(require_cjs());
+    import_operators101 = __toESM(require_operators());
     init_files();
     MAX_SESSIONS = 4;
     WATCH_BATCH_MS = 150;
@@ -320714,7 +321222,7 @@ var init_terminals = __esm({
         this.root = root;
         this.env = env2;
         this.notIgnored = notIgnored;
-        this.events$ = new import_rxjs109.Subject();
+        this.events$ = new import_rxjs113.Subject();
         /** shells (`terminal/*`) */
         this.sessions = /* @__PURE__ */ new Map();
         /** file watches (`watch/*`) - the open editor, terminal or not */
@@ -320814,12 +321322,12 @@ ${e2.message}\r
           this.unwatch(oldest);
         }
         const sessionId = (0, import_crypto3.randomUUID)();
-        const changed$ = new import_rxjs109.Subject();
+        const changed$ = new import_rxjs113.Subject();
         const changes = changed$.pipe(
-          (0, import_operators100.bufferTime)(WATCH_BATCH_MS),
-          (0, import_operators100.filter)((paths) => paths.length > 0),
-          (0, import_operators100.concatMap)((paths) => (0, import_rxjs109.from)(this.notIgnored([...new Set(paths)]))),
-          (0, import_operators100.mergeMap)((paths) => (0, import_rxjs109.from)(paths))
+          (0, import_operators101.bufferTime)(WATCH_BATCH_MS),
+          (0, import_operators101.filter)((paths) => paths.length > 0),
+          (0, import_operators101.concatMap)((paths) => (0, import_rxjs113.from)(this.notIgnored([...new Set(paths)]))),
+          (0, import_operators101.mergeMap)((paths) => (0, import_rxjs113.from)(paths))
         ).subscribe(
           (path2) => this.events$.next({ sessionId, kind: "changed", data: path2 })
         );
@@ -320861,11 +321369,11 @@ ${e2.message}\r
 });
 
 // src/commands/workspace/connection.ts
-var import_os9, import_rxjs110, WORKSPACE_PATH_PREFIX, WORKSPACE_OPS, HEARTBEAT_MUTATION2, REQUEST_APPROVAL_MUTATION, PUSH_TERMINAL_MUTATION, SETTLE_APPROVAL_MUTATION, str, num3, short2, WorkspaceConnection;
+var import_os9, import_rxjs114, WORKSPACE_PATH_PREFIX, WORKSPACE_OPS, HEARTBEAT_MUTATION2, REQUEST_APPROVAL_MUTATION, PUSH_TERMINAL_MUTATION, SETTLE_APPROVAL_MUTATION, str, num3, short2, WorkspaceConnection;
 var init_connection2 = __esm({
   "src/commands/workspace/connection.ts"() {
     import_os9 = require("os");
-    import_rxjs110 = __toESM(require_cjs());
+    import_rxjs114 = __toESM(require_cjs());
     init_tunnel();
     init_approvals();
     init_files();
@@ -320921,7 +321429,7 @@ var init_connection2 = __esm({
         );
         this.terminals.events$.pipe(
           sendWhileIdle(
-            (events) => (0, import_rxjs110.from)(this.operation(PUSH_TERMINAL_MUTATION, { events }))
+            (events) => (0, import_rxjs114.from)(this.operation(PUSH_TERMINAL_MUTATION, { events }))
           )
         ).subscribe();
         this.files = new WorkspaceFiles(options.root, {
@@ -321332,13 +321840,13 @@ __export(start_exports4, {
   WORKSPACE_VERSION: () => WORKSPACE_VERSION,
   default: () => start_default2
 });
-var import_promises20, import_path18, import_rxjs111, import_operators101, WORKSPACE_VERSION, csv, resolveWorkspace, start_default2;
+var import_promises20, import_path18, import_rxjs115, import_operators102, WORKSPACE_VERSION, csv, resolveWorkspace, start_default2;
 var init_start4 = __esm({
   "src/commands/workspace/start.ts"() {
     import_promises20 = require("fs/promises");
     import_path18 = require("path");
-    import_rxjs111 = __toESM(require_cjs());
-    import_operators101 = __toESM(require_operators());
+    import_rxjs115 = __toESM(require_cjs());
+    import_operators102 = __toESM(require_operators());
     init_helpers();
     init_gql_client();
     init_log();
@@ -321369,10 +321877,10 @@ var init_start4 = __esm({
       if (saved && (!cmd.project || cmd.project === saved.projectId)) {
         return saved;
       }
-      const projectId = await (0, import_rxjs111.lastValueFrom)(
+      const projectId = await (0, import_rxjs115.lastValueFrom)(
         projectIdForChange(cmd.project, root).pipe(
-          (0, import_operators101.catchError)(
-            (e2) => (0, import_rxjs111.throwError)(
+          (0, import_operators102.catchError)(
+            (e2) => (0, import_rxjs115.throwError)(
               () => e2 === "no-id-provided" || e2 === "not-valid-id" ? new Error(
                 "No project selected. Pass --project <projectId>, put `project: { id, name }` in lambforge.yaml or run `gcli project:use <projectId>` first."
               ) : e2
@@ -321382,7 +321890,7 @@ var init_start4 = __esm({
       );
       const name = cmd.name || (0, import_path18.basename)(root);
       Logger.info(`Registering ${root} as local workspace "${name}"...`);
-      const { workspace, token } = await (0, import_rxjs111.lastValueFrom)(
+      const { workspace, token } = await (0, import_rxjs115.lastValueFrom)(
         GraphqlClienAPI.createLocalWorkspace(projectId, name)
       ).catch((e2) => {
         throw new Error(
@@ -321480,16 +321988,16 @@ var list_exports10 = {};
 __export(list_exports10, {
   default: () => list_default10
 });
-var import_rxjs112, list_default10;
+var import_rxjs116, list_default10;
 var init_list10 = __esm({
   "src/commands/workspace/list.ts"() {
-    import_rxjs112 = __toESM(require_cjs());
+    import_rxjs116 = __toESM(require_cjs());
     init_gql_client();
     init_log();
     init_config2();
     list_default10 = async (cmd) => {
       const [workspaces, saved] = await Promise.all([
-        (0, import_rxjs112.lastValueFrom)(GraphqlClienAPI.listLocalWorkspaces(cmd.project)),
+        (0, import_rxjs116.lastValueFrom)(GraphqlClienAPI.listLocalWorkspaces(cmd.project)),
         readSavedWorkspaces()
       ]);
       const onThisMachine = new Set(Object.values(saved).map((w) => w.id));
@@ -321520,11 +322028,11 @@ var delete_exports6 = {};
 __export(delete_exports6, {
   default: () => delete_default6
 });
-var import_promises21, import_rxjs113, delete_default6;
+var import_promises21, import_rxjs117, delete_default6;
 var init_delete6 = __esm({
   "src/commands/workspace/delete.ts"() {
     import_promises21 = require("fs/promises");
-    import_rxjs113 = __toESM(require_cjs());
+    import_rxjs117 = __toESM(require_cjs());
     init_gql_client();
     init_log();
     init_config2();
@@ -321536,7 +322044,7 @@ var init_delete6 = __esm({
           "No workspace registered for this directory - pass --id (see `gcli workspace:list`)."
         );
       }
-      await (0, import_rxjs113.lastValueFrom)(GraphqlClienAPI.deleteLocalWorkspace(workspaceId));
+      await (0, import_rxjs117.lastValueFrom)(GraphqlClienAPI.deleteLocalWorkspace(workspaceId));
       await forgetWorkspace({ id: workspaceId });
       Logger.success(
         `Local workspace ${workspaceId} deleted; its token no longer works.`
@@ -321551,9 +322059,9 @@ __export(main_exports, {
   main: () => main
 });
 module.exports = __toCommonJS(main_exports);
-var import_node_fs5 = require("node:fs");
+var import_node_fs6 = require("node:fs");
 var import_node_os = __toESM(require("node:os"));
-var import_node_path3 = __toESM(require("node:path"));
+var import_node_path4 = __toESM(require("node:path"));
 var import_node_sea = require("node:sea");
 var import_commander2 = __toESM(require_commander());
 init_src();
@@ -322310,6 +322818,24 @@ function registerLambdaCommands(program2) {
   );
 }
 
+// src/commands/marketplace/index.ts
+init_helpers();
+var DECISION = "\nWhether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or declines a version.";
+function registerMarketplaceCommands(program2) {
+  program2.command("marketplace:check [path]").description(
+    "Check the app under marketplace: in the lambforge.yaml at the root of the repository, before anything is sent. Needs no sign-in"
+  ).action(lazy(() => Promise.resolve().then(() => (init_check(), check_exports)).then((m2) => m2.default)));
+  program2.command("marketplace:submit [path]").description(
+    "Check the app, then send it as a new version, with the lambdas that run in its project now (deploy first). Only the --try project can install it until a person approves it. A version that was sent never changes"
+  ).requiredOption(
+    "--try <project>",
+    "Id of the project it can be installed in to try it"
+  ).option("-p, --project <project>", "The project that publishes the app").addHelpText("after", DECISION).action(lazy(() => Promise.resolve().then(() => (init_submit(), submit_exports)).then((m2) => m2.default)));
+  program2.command("marketplace:status").description(
+    "The versions a project has sent: waiting, for everybody or declined, and where each can be tried"
+  ).option("-p, --project <project>", "The project that publishes the app").option("--json", "Machine-readable output").addHelpText("after", DECISION).action(lazy(() => Promise.resolve().then(() => (init_status2(), status_exports2)).then((m2) => m2.default)));
+}
+
 // src/commands/plugin/index.ts
 init_helpers();
 function registerPluginCommands(program2) {
@@ -322605,7 +323131,7 @@ function registerWorkflowCommands(program2) {
   program2.command("workflow:runs").description("List a workflow runs, newest first").option("-p, --project <project>").option("-n, --name <name>", "Workflow name").option("-l, --limit <limit>", "How many (default 50)").action(lazy(() => Promise.resolve().then(() => (init_runs(), runs_exports)).then((m2) => m2.default)));
   program2.command("workflow:status").description(
     "Show a run: its step events, error and output (--follow until it ends)"
-  ).option("-p, --project <project>").option("-n, --name <name>", "Workflow name").option("-r, --run <run>", "Run name (see workflow:runs)").option("-f, --follow", "Keep printing events until the run ends").action(lazy(() => Promise.resolve().then(() => (init_status2(), status_exports2)).then((m2) => m2.default)));
+  ).option("-p, --project <project>").option("-n, --name <name>", "Workflow name").option("-r, --run <run>", "Run name (see workflow:runs)").option("-f, --follow", "Keep printing events until the run ends").action(lazy(() => Promise.resolve().then(() => (init_status3(), status_exports3)).then((m2) => m2.default)));
   program2.command("workflow:cancel").description("Cancel a running run").option("-p, --project <project>").option("-n, --name <name>", "Workflow name").option("-r, --run <run>", "Run name (see workflow:runs)").action(lazy(() => Promise.resolve().then(() => (init_cancel(), cancel_exports)).then((m2) => m2.default)));
   program2.command("workflow:trigger:add").description(
     "Start runs from an HTTP URL (--http; the JSON body is the input) or a schedule (--cron). Needs runtime 1.26+ on the cluster"
@@ -322698,6 +323224,7 @@ var commands = [
   registerWorkspaceCommands,
   registerWorkflowCommands,
   registerDomainCommands,
+  registerMarketplaceCommands,
   registerRepoCommands,
   registerCostCommands,
   registerAgentCommands,
@@ -322709,7 +323236,7 @@ var commands = [
 init_helpers();
 init_project_pin();
 init_log();
-var tempBinaryPath = import_node_path3.default.join(
+var tempBinaryPath = import_node_path4.default.join(
   import_node_os.default.tmpdir(),
   "esbuild-gcli-" + import_node_os.default.userInfo().username
 );
@@ -322720,8 +323247,8 @@ if (!isWebContainer) {
       const assetArrayBuffer = (0, import_node_sea.getAsset)("esbuild-native");
       if (assetArrayBuffer) {
         const assetBuffer = Buffer.from(assetArrayBuffer);
-        if (!(0, import_node_fs5.existsSync)(tempBinaryPath)) {
-          (0, import_node_fs5.writeFileSync)(tempBinaryPath, assetBuffer, { mode: 493 });
+        if (!(0, import_node_fs6.existsSync)(tempBinaryPath)) {
+          (0, import_node_fs6.writeFileSync)(tempBinaryPath, assetBuffer, { mode: 493 });
         }
         process.env.ESBUILD_BINARY_PATH = tempBinaryPath;
       }
@@ -322733,7 +323260,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.9.4" : "development";
+var version2 = true ? "1.9.5" : "development";
 var main = (argv) => {
   import_commander2.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander2.program));

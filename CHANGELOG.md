@@ -1,4 +1,4 @@
-## [1.9.4](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.4) (2026-12-28)
+## [1.9.5](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.5) (2027-01-02)
 
 
 ### Bug Fixes
@@ -180,6 +180,7 @@
 * **gcli:** agent:key:update (change a key's scopes, same key); create accepts skills/knowledge/embeddings scopes ([68b32dc](https://github.com/Stradivario/gapi/commit/68b32dc4783eb045dda74c55bca408da50f7e871))
 * **gcli:** agent:skill commands; --version shows the published version ([4ba857a](https://github.com/Stradivario/gapi/commit/4ba857a2dd0da2edcac2fa9f19b27401461b35e9))
 * **gcli:** agent:skill:push/pull (SKILL.md), --knowledge, agent:knowledge:* (push syncs a collection from files) ([4b72bda](https://github.com/Stradivario/gapi/commit/4b72bda3e6d1630c2c2c8aca5b286624123f76a2))
+* **gcli:** an app for the marketplace is described in the root lambforge.yaml; marketplace:check, submit, status ([0226cd4](https://github.com/Stradivario/gapi/commit/0226cd4e869595b52658ae0831f03b24ca3fc624))
 * **gcli:** API keys (token:*) and the project bill (project:bill, cost, invoices, bill:csv) (plan 68) ([0167f40](https://github.com/Stradivario/gapi/commit/0167f40bd94a7b1c3e1e32a1aae6eb8c997e1f1f))
 * **gcli:** browser login (gcli login without --token, mcp:start LambforgeLogin), cluster:autoscale --profile/--serverTypes/--step, lambda Site address ([acd1970](https://github.com/Stradivario/gapi/commit/acd1970c87cf8583f3bcd1900bc491c1332de2a1))
 * **gcli:** build script added outfile ([1bea705](https://github.com/Stradivario/gapi/commit/1bea7057543c37999ec2bd23983bc8a0401361f0))
