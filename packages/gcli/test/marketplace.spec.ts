@@ -37,6 +37,7 @@ const APP = `
 marketplace:
   slug: talk
   version: 1.10.0
+  license: { version: '2027-01-02', text: Use it only in Lambforge }
   changelog:
     - { version: 1.10.0, date: 2026-12-31, news: [Notes] }
     - { version: 1.9.0, date: 2026-12-29, news: [It is here] }
@@ -187,6 +188,13 @@ describe('[marketplace] the rules of the server', () => {
   const wrong: [string, (m: AppManifest) => void, RegExp][] = [
     ['slug', (m) => (m.slug = 'Talk!'), /^slug/],
     ['version', (m) => (m.version = '1'), /^version/],
+    ['no licence', (m) => delete m.license, /license: the day/],
+    ['a licence without words', (m) => (m.license.text = ' '), /its text/],
+    [
+      'a licence nobody reads',
+      (m) => (m.license.text = 'x'.repeat(20_001)),
+      /at most 20000/,
+    ],
     ['no news', (m) => m.changelog.shift(), /begins with what 1.10.0 brings/],
     ['empty news', (m) => (m.changelog[1].news = []), /number, date and news/],
     [

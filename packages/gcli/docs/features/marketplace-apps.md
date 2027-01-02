@@ -34,6 +34,9 @@ dashboard.
 - **`from`**: compared with `function.name` of every `lambforge.yaml` here. A
   repository without a single lambda has nothing to compare with, so the server
   says it.
+- **`license`** is required: the day it was written and its text. Whoever installs
+  accepts it, and again when its day changes. The server refuses another text
+  under the same day, which only it can know.
 - **Which project**: as every changing command ([project-guard](project-guard.md)),
   looked for from the repository root. The server refuses a project that does
   not publish this app.
@@ -61,6 +64,8 @@ dashboard.
 | `There is no .../lambforge.yaml` | the folder is not in the repository, or its root has no file |
 | `no lambforge.yaml here has a lambda "x"` | `from` is `function.name`, not the folder |
 | `This project does not publish "x"` | the `Project:` line above it: another project was picked |
+| `license: the day it was written and its text` | the day is not in quotes (YAML makes it a date), or there is no text |
+| `The licence of <day> had another text` | give the new text its own `license.version` |
 | `x 1.0.0 is already there` | raise `version`; a sent one never changes |
 | `Cannot query field "state"` | the server is older than this gcli |
 | `ci-token-missing-scope` | the key needs `plugin:write` to send, `plugin:read` for the status |

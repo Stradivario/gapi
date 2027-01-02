@@ -751,6 +751,9 @@ section and says what each key means (see the line above).
 marketplace:
   slug: talk                    # never changes: everything installed begins with it
   version: '1.0.0'              # raise it for every version
+  license:                      # a person accepts it when installing
+    version: '2027-01-02'       # the day it was written; another text = another day
+    text: You may use Talk only as it is installed in your Lambforge project.
   changelog:                    # the newest first
     - { version: '1.0.0', date: '2027-01-02', news: ['Talk to people by link'] }
   name: Talk

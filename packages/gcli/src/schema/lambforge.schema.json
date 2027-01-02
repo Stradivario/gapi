@@ -334,10 +334,20 @@
       "type": "object",
       "description": "An app that others install from the Lambforge marketplace. Only in the lambforge.yaml at the root of the repository. gcli marketplace:check looks for mistakes, marketplace:submit sends this version with the lambdas that run in the project at that moment; a person at Lambforge decides whether everybody can install it. Values in {{ }} are filled in where the app is installed - always in quotes: {{site}} its address, {{socket}} the same for WebSockets, {{project}} the project's id, {{platform}} the API of Lambforge, {{admin}} the e-mail given when installing, {{issuer}} {{clientId}} {{audience}} its sign-in, {{mongodb}} {{nats}} {{falkordb}}... the address of a database it has, {{data}} the name of its own database or graph, {{bucket}} its own bucket, {{agents.key}} its key, {{agent.<name>}} the id of an agent, {{relay.key}} the relay for calls; only in secret: {{random}} a key made once, {{vapid.public}} {{vapid.private}} the keys for notifications.",
       "additionalProperties": false,
-      "required": ["slug", "version", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
+      "required": ["slug", "version", "license", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
       "properties": {
         "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,18}[a-z0-9]$", "description": "The app's short name: 3-20 of a-z, 0-9 and dashes. Everything an installation makes begins with it, so it never changes" },
         "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Three numbers, 1.0.0. A version that was sent never changes: raise it for the next one" },
+        "license": {
+          "type": "object",
+          "description": "What a person accepts before the app is installed, and before an update that changes it. Who accepted it and when is kept with the text",
+          "additionalProperties": false,
+          "required": ["version", "text"],
+          "properties": {
+            "version": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The day it was written, in quotes: '2027-01-02'. Another text gets another day, and everybody is asked again" },
+            "text": { "type": "string", "maxLength": 20000, "description": "Plain text in English. An empty line makes a new paragraph" }
+          }
+        },
         "changelog": {
           "type": "array",
           "description": "Every version, the newest first, each with only what IT brought. It begins with `version`. Whoever updates reads the ones they have missed",

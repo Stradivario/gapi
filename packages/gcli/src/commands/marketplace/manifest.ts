@@ -24,6 +24,7 @@ export interface AppManifest {
   slug: string;
   version: string;
   name: string;
+  license?: { version: string; text: string };
   changelog?: { version: string; date: string; news: string[] }[];
   sizes: { id: string }[];
   extras?: AppExtra[];
@@ -39,6 +40,9 @@ export interface AppManifest {
 
 const SLUG = /^[a-z][a-z0-9-]{1,18}[a-z0-9]$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** Nobody reads more. */
+const MAX_LICENSE = 20_000;
 
 /** All a key made for an app may ever be given. */
 const KEY_SCOPES = [
@@ -61,6 +65,12 @@ export function manifestProblem(m: AppManifest): string | null {
   const names = (m?.lambdas ?? []).map((l) => l.name);
   if (!SLUG.test(m?.slug ?? '')) return 'slug: 3-20 of a-z, 0-9 and dashes';
   if (!VERSION.test(m.version ?? '')) return 'version: three numbers, 1.0.0';
+  if (!DAY.test(m.license?.version ?? '') || !m.license?.text?.trim()) {
+    return 'license: the day it was written and its text';
+  }
+  if (m.license.text.length > MAX_LICENSE) {
+    return `license: at most ${MAX_LICENSE} characters`;
+  }
   const told = m.changelog ?? [];
   if (told[0]?.version !== m.version) {
     return `changelog: begins with what ${m.version} brings`;
