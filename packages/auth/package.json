@@ -1,6 +1,6 @@
 {
   "name": "@gapi/auth",
-  "version": "1.9.7",
+  "version": "1.9.8",
   "repository": {
     "type": "git",
     "url": "https://github.com/Stradivario/gapi-auth"

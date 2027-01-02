@@ -250712,10 +250712,632 @@ var init_list_environments = __esm({
   }
 });
 
+// src/schema/lambforge.schema.json
+var lambforge_schema_exports = {};
+__export(lambforge_schema_exports, {
+  $id: () => $id,
+  $schema: () => $schema,
+  additionalProperties: () => additionalProperties,
+  default: () => lambforge_schema_default,
+  definitions: () => definitions,
+  description: () => description,
+  patternProperties: () => patternProperties,
+  properties: () => properties,
+  title: () => title,
+  type: () => type
+});
+var $schema, $id, title, description, type, patternProperties, additionalProperties, properties, definitions, lambforge_schema_default;
+var init_lambforge_schema = __esm({
+  "src/schema/lambforge.schema.json"() {
+    $schema = "http://json-schema.org/draft-07/schema#";
+    $id = "https://lambforge.com/schemas/lambforge.json";
+    title = "lambforge.yaml";
+    description = "Lambforge project / lambda descriptor - read by gcli (lambda:create / update, environment:*, cluster:apply, domain:apply, ...). Values may use the !env / !switch / !if tags.";
+    type = "object";
+    patternProperties = { "^\\.": {} };
+    additionalProperties = false;
+    properties = {
+      project: {
+        type: "object",
+        description: "The Lambforge project this folder deploys to. gcli takes it from the nearest lambforge.yaml (walking up from the current folder) before the global `gcli project:use`; a different --project or a different name stops every changing command (--force-project overrides).",
+        additionalProperties: false,
+        required: ["id"],
+        properties: {
+          id: { type: "string", pattern: "^[0-9a-fA-F]{24}$", description: "Project id" },
+          name: { type: "string", description: "The project's name - checked against the real project before any change" }
+        }
+      },
+      marketplace: { $ref: "#/definitions/marketplace" },
+      function: { $ref: "#/definitions/function" },
+      environment: { $ref: "#/definitions/environment" },
+      build: {
+        type: "string",
+        description: 'The command gcli apply runs in this folder before it deploys (e.g. "npm run build:es"). Default: the package.json build script, if there is one.'
+      },
+      options: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          bundler: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              bundle: { type: "boolean" },
+              minify: { type: "boolean" },
+              target: { type: ["string", "boolean"] },
+              outfile: { type: "string" },
+              external: { type: "array", items: { type: "string" } },
+              isolated: { type: "boolean", description: "Bundle only from this package's own node_modules (a service with its own lock file inside a monorepo); anything found only above it stays an external require." },
+              watch: { type: "array", items: { type: "string" } },
+              ignore: { type: "array", items: { type: "string" } }
+            }
+          }
+        }
+      },
+      triggers: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          time: {
+            type: "object",
+            additionalProperties: false,
+            required: ["triggerName", "cron"],
+            properties: {
+              triggerName: { type: "string" },
+              cron: { type: "string" }
+            }
+          },
+          mq: { type: "array", items: { $ref: "#/definitions/mqTrigger" } }
+        }
+      },
+      queues: {
+        type: "object",
+        additionalProperties: false,
+        required: ["declare"],
+        properties: {
+          broker: { type: "string" },
+          declare: { type: "array", items: { type: "string" } }
+        }
+      },
+      domains: { type: "array", items: { $ref: "#/definitions/domain" } },
+      cluster: {
+        type: "object",
+        required: ["name"],
+        properties: {
+          name: { type: "string" },
+          provider: { enum: ["vcluster"] },
+          host: { type: "string" },
+          imageId: { type: ["string", "number"] },
+          serverType: { type: "string" },
+          location: { type: "string" },
+          singleNode: { type: "boolean" },
+          workers: { type: "integer" },
+          controlPlanes: { type: "integer" },
+          loadBalancer: { type: "boolean" },
+          autoscale: { type: ["object", "null"] },
+          machines: { type: "array" }
+        }
+      },
+      rabbitmq: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          description: { type: "string" },
+          user: { type: "string" },
+          password: { type: "string" },
+          region: { type: "string" },
+          storage: {
+            type: "object",
+            description: "A disk for the broker's messages",
+            properties: {
+              enabled: { type: "boolean", description: "Keep messages on a disk" },
+              size: { type: "string", enum: ["X_SMALL", "SMALL", "MEDIUM", "LARGE", "X_LARGE"], description: "Disk size" }
+            }
+          },
+          clusterId: { type: "string" }
+        }
+      },
+      plugin: {
+        type: "object",
+        required: ["name"],
+        properties: {
+          name: { type: "string" },
+          clusterId: { type: "string" },
+          config: { type: "object" },
+          version: {
+            type: "string",
+            description: "An exact version, fixed after install (feature plugin-versions). MongoDB: 8.0.40 (default), 7.0.50, 9.0.9; on a cluster whose machines have no AVX only 6.0.19 (our build). Omit = the default there.",
+            pattern: "^\\d+\\.\\d+\\.\\d+$",
+            examples: ["8.0.40", "7.0.50", "9.0.9", "6.0.19"]
+          },
+          backups: {
+            type: "object",
+            description: "MongoDB plugin backups (feature plugin-backups) - applied by gcli plugin:install with updatePluginBackupSettings. Restore is never done from here.",
+            additionalProperties: false,
+            properties: {
+              schedule: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  enabled: {
+                    type: "boolean"
+                  },
+                  frequency: {
+                    type: "string",
+                    enum: [
+                      "EVERY_6_HOURS",
+                      "EVERY_12_HOURS",
+                      "DAILY",
+                      "WEEKLY"
+                    ]
+                  },
+                  time: {
+                    type: "string",
+                    pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  weekday: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 6
+                  },
+                  timezone: {
+                    type: "string"
+                  }
+                }
+              },
+              retention: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  daily: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 60
+                  },
+                  weekly: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 52
+                  },
+                  monthly: {
+                    type: "integer",
+                    minimum: 0,
+                    maximum: 60
+                  }
+                }
+              },
+              databases: {
+                type: "array",
+                items: {
+                  type: "string"
+                }
+              },
+              target: {
+                type: "string",
+                enum: [
+                  "platform"
+                ]
+              }
+            }
+          }
+        }
+      }
+    };
+    definitions = {
+      stringList: { type: "array", items: { type: "string" } },
+      function: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name"],
+        properties: {
+          name: { type: "string", description: "Function name, unique in the project (per cluster)" },
+          route: { type: "string", description: "HTTP route: https://functions.lambforge.com/<projectId>/<route>" },
+          file: { type: "string", description: "Entry point bundled by gcli" },
+          script: { type: "string", description: "Build script (build.sh)" },
+          package: { type: "string", description: "package.json with your extra dependencies" },
+          env: { type: "string", description: "Environment (runtime) the lambda runs on" },
+          clusterId: { type: "string" },
+          clusterName: { type: "string" },
+          method: { $ref: "#/definitions/stringList" },
+          params: { $ref: "#/definitions/stringList" },
+          secrets: { $ref: "#/definitions/stringList" },
+          envSecrets: { $ref: "#/definitions/stringList" },
+          configs: { $ref: "#/definitions/stringList" },
+          network: { type: "array", items: { enum: ["public", "private"] } },
+          egress: { enum: ["all", "internet"], description: "Where the function may connect to. all (default) = anywhere; internet = DNS and public internet addresses only, never your other services, the cluster or the cloud metadata service. For code that runs untrusted input (scrapers, sandboxes, renderers). Removing the key keeps the current value; set all to lift it" },
+          egressAllow: { type: "array", uniqueItems: true, items: { enum: ["router", "redis", "nats", "rabbitmq", "mongodb", "falkordb"] }, description: "With egress internet: what it may still reach inside the cluster - router (the project's other lambdas) or a project plugin" },
+          bodyLimit: { type: ["string", "number"] },
+          uploadAsZip: { type: ["boolean", "string"] },
+          streamMultipart: { type: "boolean" },
+          cache: { type: ["boolean", "object"] },
+          federation: { type: "boolean" },
+          subgraphs: { $ref: "#/definitions/stringList" },
+          mcp: { type: "boolean" },
+          mcpGraph: { type: "string" },
+          mcpOperations: { type: "array" },
+          mcpHeaders: { type: "array" },
+          mcpForwardHeaders: { type: "array" },
+          static: { type: "object", description: "Static site settings (root, spa, headers, mimeTypes, caching, precompress...)" },
+          scaleOptions: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              executorType: { enum: ["poolmgr", "newdeploy", "container"] },
+              minScale: { type: "integer" },
+              maxScale: { type: "integer" },
+              targetCpu: { type: "number" },
+              minCpu: { type: "number" },
+              maxCpu: { type: "number" },
+              minMemory: { type: "number" },
+              maxMemory: { type: "number" },
+              concurrency: { type: "integer" },
+              functionTimeout: { type: "integer" },
+              specializationTimeout: { type: "integer" },
+              idleTimeout: { type: "integer" },
+              spread: { enum: ["machines", "none"] },
+              spreadStrict: { type: "boolean" },
+              scaleUpDelaySeconds: { type: "integer", minimum: 0, maximum: 600, description: "newdeploy: seconds the CPU must stay above targetCpu before a replica is added (default 30)" },
+              sleepSchedule: { type: "string", pattern: "^$|^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$", description: "Name of a project sleep schedule (gcli sleep-schedule:list) this lambda follows; outside its hours it scales to 0. Empty = always on. newdeploy with minScale >= 1 only" }
+            }
+          }
+        }
+      },
+      environment: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          name: { type: "string" },
+          image: { type: "string" },
+          builder: { type: "string" },
+          poolSize: { type: "integer" },
+          maxPods: { type: "integer" },
+          builderPoolSize: { type: "integer" },
+          builderMaxParallelBuilds: { type: "integer" },
+          builderIdleTimeout: { type: "integer" },
+          minCpu: { type: "number" },
+          maxCpu: { type: "number" },
+          minMemory: { type: "number" },
+          maxMemory: { type: "number" },
+          region: { type: "string" },
+          terminationGracePeriod: { type: "integer" },
+          logRequestId: {
+            type: "boolean",
+            description: "Request id on every line printed while a request is handled."
+          },
+          logRequests: {
+            type: "boolean",
+            description: "One log line per request: method, path, GraphQL operation, status, time."
+          },
+          health: {
+            type: "object",
+            additionalProperties: false,
+            description: "The container's own health endpoints; set = they replace the platform's default probes. readiness failing = no new requests, liveness failing for failAfter = restart.",
+            properties: {
+              readiness: { $ref: "#/definitions/probe" },
+              liveness: { $ref: "#/definitions/probe" }
+            }
+          },
+          clusterId: { type: "string" },
+          clusterName: { type: "string" }
+        }
+      },
+      probe: {
+        type: "object",
+        additionalProperties: false,
+        description: "An HTTP GET on the runtime port (http: a path) or a TCP connect (tcp: a port).",
+        properties: {
+          http: { type: "string", pattern: "^/[A-Za-z0-9._~/-]*$" },
+          tcp: { type: "integer", minimum: 1, maximum: 65535 },
+          failAfter: { type: "integer", minimum: 1, maximum: 3600 }
+        }
+      },
+      mqTrigger: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "requestTopic"],
+        properties: {
+          name: { type: "string" },
+          lambda: { type: "string" },
+          requestTopic: { type: "string" },
+          responseTopic: { type: "string" },
+          errorTopic: { type: "string" },
+          broker: { type: "string" },
+          maxRetries: { type: "integer" },
+          coolDownPeriod: { type: "integer" },
+          pollingInterval: { type: "integer" },
+          minReplicas: { type: "integer" },
+          maxReplicas: { type: "integer" },
+          threshold: { type: "integer" }
+        }
+      },
+      domain: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          name: { type: "string", description: "Platform name: <name>.lambforge.app" },
+          host: { type: "string", description: "Your own domain, e.g. api.example.com" },
+          serves: { type: "string", description: "A lambda name, all or full-path" },
+          paths: { type: "object", additionalProperties: { type: "string" } }
+        }
+      },
+      marketplace: {
+        type: "object",
+        description: "An app that others install from the Lambforge marketplace. Only in the lambforge.yaml at the root of the repository. gcli marketplace:check looks for mistakes, marketplace:submit sends this version with the lambdas that run in the project at that moment; a person at Lambforge decides whether everybody can install it. Values in {{ }} are filled in where the app is installed - always in quotes: {{site}} its address, {{socket}} the same for WebSockets, {{project}} the project's id, {{platform}} the API of Lambforge, {{admin}} the e-mail given when installing, {{issuer}} {{clientId}} {{audience}} its sign-in, {{mongodb}} {{nats}} {{falkordb}}... the address of a database it has, {{data}} the name of its own database or graph, {{bucket}} its own bucket, {{agents.key}} its key, {{agent.<name>}} the id of an agent, {{relay.key}} the relay for calls; only in secret: {{random}} a key made once, {{vapid.public}} {{vapid.private}} the keys for notifications.",
+        additionalProperties: false,
+        required: ["slug", "version", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
+        properties: {
+          slug: { type: "string", pattern: "^[a-z][a-z0-9-]{1,18}[a-z0-9]$", description: "The app's short name: 3-20 of a-z, 0-9 and dashes. Everything an installation makes begins with it, so it never changes" },
+          version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$", description: "Three numbers, 1.0.0. A version that was sent never changes: raise it for the next one" },
+          changelog: {
+            type: "array",
+            description: "Every version, the newest first, each with only what IT brought. It begins with `version`. Whoever updates reads the ones they have missed",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["version", "date", "news"],
+              properties: {
+                version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$" },
+                date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "'2027-01-02'" },
+                news: { type: "array", items: { type: "string" }, description: "What is new for the people who use it, in a few words each" }
+              }
+            }
+          },
+          name: { type: "string", description: "The name people see" },
+          tagline: { type: "string", description: "What it is, in one line under the name" },
+          description: { type: "string", description: "What it does, in a few sentences, in English" },
+          logo: { type: "string", pattern: "^https://", description: "Address of a square picture" },
+          tags: { type: "array", items: { type: "string" }, description: "Words people look for" },
+          setupSteps: { type: "array", items: { type: "string" }, description: "What a person does to have it running, in order" },
+          access: { type: "array", items: { type: "string" }, description: "What it uses of the project and where data goes, read before installing" },
+          sizes: {
+            type: "array",
+            description: "What a person picks from, at least one. A part with `sizes` is there only in those",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["id", "name", "about"],
+              properties: {
+                id: { type: "string", description: "What the parts, `scale` and `secret` call it" },
+                name: { type: "string" },
+                about: { type: "string", description: "For whom it is" }
+              }
+            }
+          },
+          extras: {
+            type: "array",
+            description: "Parts a person may leave out. Lambdas, plugins and agents name the one they belong to in `extra`",
+            items: { $ref: "#/definitions/marketplaceExtra" }
+          },
+          plugins: {
+            type: "array",
+            description: "Databases and other plugins it needs; [] when none. One the project already has is used, with a database of its own in it",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["name", "label", "expect"],
+              properties: {
+                name: { type: "string", description: "Its name in the marketplace: mongodb-plugin" },
+                label: { type: "string", description: "How people see it" },
+                storage: { enum: ["512Mi", "1Gi", "2Gi", "5Gi", "10Gi", "20Gi", "50Gi"], description: "Its disk" },
+                sizes: { $ref: "#/definitions/marketplaceSizes" },
+                extra: { $ref: "#/definitions/marketplaceBelongs" },
+                expect: { $ref: "#/definitions/marketplaceExpect" }
+              }
+            }
+          },
+          lambdas: {
+            type: "array",
+            description: "What runs: copies of lambdas of this project, each installed as <slug>-<name>",
+            items: { $ref: "#/definitions/marketplaceLambda" }
+          },
+          agents: {
+            type: "array",
+            description: "AI agents: copies of agents of this project. They may have no tools",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["name", "from", "label", "extra"],
+              properties: {
+                name: { type: "string", description: "{{agent.<name>}} in a secret is its id" },
+                from: { type: "string", description: "The type of the agent in this project it is a copy of" },
+                label: { type: "string", description: "Its name in the project that installs it" },
+                sizes: { $ref: "#/definitions/marketplaceSizes" },
+                extra: { type: "string", description: "The extra it comes with; that one, or one it needs, holds {{agents.key}}" },
+                embed: { type: "object", description: "What differs in how it is used, e.g. retentionDays" }
+              }
+            }
+          },
+          secret: { $ref: "#/definitions/marketplaceSecret" },
+          signIn: {
+            type: "object",
+            additionalProperties: false,
+            required: ["path"],
+            properties: {
+              path: { type: "string", pattern: "^/", description: "The page of the app people come back to after signing in" }
+            }
+          }
+        }
+      },
+      marketplaceSizes: { type: "array", items: { type: "string" }, description: "Only in these sizes; nothing said = in all" },
+      marketplaceBelongs: { type: "string", description: "Only together with this extra; nothing said = always there" },
+      marketplaceExpect: {
+        type: "object",
+        description: "What it uses in an ordinary month. The price shown before installing is made of it; it is no limit",
+        additionalProperties: false,
+        required: ["cpu", "memory"],
+        properties: {
+          cpu: { type: "number", description: "Millicores: 1000 = one processor" },
+          memory: { type: "number", description: "MB" }
+        }
+      },
+      marketplaceSecret: {
+        type: "object",
+        description: "Settings of the app, in a secret of its own: name -> text, or name -> a text for each size that has it (PUBSUB: { small: memory, large: nats })",
+        additionalProperties: { type: ["string", "object"], additionalProperties: { type: "string" } }
+      },
+      marketplaceExtra: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "name", "about"],
+        properties: {
+          id: { type: "string", description: "What `extra` and `needs` call it" },
+          name: { type: "string" },
+          about: { type: "string", description: "What it gives" },
+          on: { type: "boolean", description: "Ticked at first. A part that was always there has to be on when it becomes an extra" },
+          needs: { type: "array", items: { type: "string" }, description: "Works only together with these extras" },
+          usage: { type: "string", description: "What is paid by use, next to its parts: the AI it uses" },
+          scopes: {
+            type: "array",
+            items: { enum: ["agents:session", "embeddings:create", "storage:read", "storage:write", "storage:delete"] },
+            description: "What the key of the app may do for it. An app has one key: every extra that needs it holds {{agents.key}} under the same name"
+          },
+          secret: { $ref: "#/definitions/marketplaceSecret" },
+          site: { type: "object", additionalProperties: { type: "string" }, description: "Settings of the site it adds; empty when it is left out" }
+        }
+      },
+      marketplaceLambda: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "from", "label", "expect"],
+        properties: {
+          name: { type: "string", description: "api is installed as <slug>-api" },
+          from: { type: "string", description: "function.name of the lambda of this project it is a copy of" },
+          label: { type: "string", description: "How people see it" },
+          sizes: { $ref: "#/definitions/marketplaceSizes" },
+          extra: { $ref: "#/definitions/marketplaceBelongs" },
+          expect: { $ref: "#/definitions/marketplaceExpect" },
+          hours: { type: "number", description: "Hours a day it runs; 24 unless said" },
+          root: { type: "boolean", description: "The address itself: exactly one lambda" },
+          paths: { type: "array", items: { type: "string", pattern: "^/" }, description: "Paths of the address that lead here. Of two lambdas with one path the later gets it, so a bigger size can move a path to a lambda of its own" },
+          graph: { type: "string", description: "An MCP server: the lambda of the app (its `name` here) whose graph it offers" },
+          headers: { type: "object", additionalProperties: { type: "string" }, description: "An MCP server: its headers that differ here" },
+          cron: { type: "string", description: "When it runs by itself: 0 5 * * *" },
+          scale: {
+            type: "object",
+            description: "Size -> how many run at once",
+            additionalProperties: {
+              type: "object",
+              additionalProperties: false,
+              properties: { minScale: { type: "integer" }, maxScale: { type: "integer" } }
+            }
+          },
+          config: {
+            type: "object",
+            description: "A site: this file of its archive is written for the installation",
+            additionalProperties: false,
+            required: ["file", "values"],
+            properties: {
+              file: { type: "string", description: "dist/lambforge-config.json" },
+              values: { type: "object", additionalProperties: { type: "string" } }
+            }
+          }
+        }
+      }
+    };
+    lambforge_schema_default = {
+      $schema,
+      $id,
+      title,
+      description,
+      type,
+      patternProperties,
+      additionalProperties,
+      properties,
+      definitions
+    };
+  }
+});
+
+// src/commands/repo/schema-check.ts
+function check(unit, value, node = schema, path2 = "") {
+  const n = resolveRef(node);
+  const out = [];
+  const at2 = path2 || "(root)";
+  if (n.type && !typeOk(n.type, value)) {
+    return [
+      {
+        unit,
+        path: at2,
+        level: "error",
+        message: `expected ${[].concat(n.type).join(" or ")}, got ${typeOf(value)}`
+      }
+    ];
+  }
+  if (n.enum && !n.enum.includes(value)) {
+    return [
+      {
+        unit,
+        path: at2,
+        level: "error",
+        message: `must be one of ${n.enum.join(", ")}`
+      }
+    ];
+  }
+  if (n.pattern && typeof value === "string" && !new RegExp(n.pattern).test(value)) {
+    return [
+      {
+        unit,
+        path: at2,
+        level: "error",
+        message: `"${value}" does not match ${n.pattern}`
+      }
+    ];
+  }
+  if (typeOf(value) === "object") {
+    const obj = value;
+    for (const key of n.required ?? []) {
+      if (!(key in obj))
+        out.push({
+          unit,
+          path: at2,
+          level: "error",
+          message: `missing \`${key}\``
+        });
+    }
+    for (const [key, v] of Object.entries(obj)) {
+      const child = path2 ? `${path2}.${key}` : key;
+      if (n.properties?.[key]) {
+        out.push(...check(unit, v, n.properties[key], child));
+      } else if (Object.keys(n.patternProperties ?? {}).some(
+        (p) => new RegExp(p).test(key)
+      )) {
+      } else if (typeof n.additionalProperties === "object") {
+        out.push(...check(unit, v, n.additionalProperties, child));
+      } else if (n.additionalProperties === false) {
+        out.push({
+          unit,
+          path: child,
+          level: "warning",
+          message: "unknown key - gcli and the platform ignore it"
+        });
+      }
+    }
+  }
+  if (typeOf(value) === "array" && n.items) {
+    value.forEach(
+      (v, i2) => out.push(...check(unit, v, n.items, `${path2}[${i2}]`))
+    );
+  }
+  return out;
+}
+var schema, typeOf, typeOk, resolveRef;
+var init_schema_check = __esm({
+  "src/commands/repo/schema-check.ts"() {
+    init_lambforge_schema();
+    schema = lambforge_schema_default ?? lambforge_schema_exports;
+    typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
+    typeOk = (want, v) => [].concat(want).some((t2) => t2 === "integer" ? Number.isInteger(v) : t2 === typeOf(v));
+    resolveRef = (node) => node?.$ref ? resolveRef(
+      node.$ref.replace("#/", "").split("/").reduce((n, k) => n[k], schema)
+    ) : node;
+  }
+});
+
 // src/commands/environment/environment-payload.ts
-var NUMERIC_FIELDS, CLI_ONLY, environmentPayload;
+var NUMERIC_FIELDS, CLI_ONLY, SECTIONS2, environmentPayload;
 var init_environment_payload = __esm({
   "src/commands/environment/environment-payload.ts"() {
+    init_schema_check();
     NUMERIC_FIELDS = [
       "minCpu",
       "maxCpu",
@@ -250729,12 +251351,13 @@ var init_environment_payload = __esm({
       "terminationGracePeriod"
     ];
     CLI_ONLY = ["spec", "project", "clusterName"];
+    SECTIONS2 = Object.keys(schema.properties);
     environmentPayload = (spec, flags) => {
       const merged = { ...spec };
       for (const [key, value] of Object.entries(flags)) {
         if (value !== void 0) merged[key] = value;
       }
-      for (const key of CLI_ONLY) delete merged[key];
+      for (const key of [...CLI_ONLY, ...SECTIONS2]) delete merged[key];
       for (const key of NUMERIC_FIELDS) {
         const value = merged[key];
         if (value === void 0 || value === null || typeof value === "number") {
@@ -283317,627 +283940,6 @@ var init_discover = __esm({
     MAX_DEPTH = 8;
     unitKey = (u) => u.variant ? `${u.id} (${u.variant})` : u.id;
     MAX_VARIANTS = 16;
-  }
-});
-
-// src/schema/lambforge.schema.json
-var lambforge_schema_exports = {};
-__export(lambforge_schema_exports, {
-  $id: () => $id,
-  $schema: () => $schema,
-  additionalProperties: () => additionalProperties,
-  default: () => lambforge_schema_default,
-  definitions: () => definitions,
-  description: () => description,
-  patternProperties: () => patternProperties,
-  properties: () => properties,
-  title: () => title,
-  type: () => type
-});
-var $schema, $id, title, description, type, patternProperties, additionalProperties, properties, definitions, lambforge_schema_default;
-var init_lambforge_schema = __esm({
-  "src/schema/lambforge.schema.json"() {
-    $schema = "http://json-schema.org/draft-07/schema#";
-    $id = "https://lambforge.com/schemas/lambforge.json";
-    title = "lambforge.yaml";
-    description = "Lambforge project / lambda descriptor - read by gcli (lambda:create / update, environment:*, cluster:apply, domain:apply, ...). Values may use the !env / !switch / !if tags.";
-    type = "object";
-    patternProperties = { "^\\.": {} };
-    additionalProperties = false;
-    properties = {
-      project: {
-        type: "object",
-        description: "The Lambforge project this folder deploys to. gcli takes it from the nearest lambforge.yaml (walking up from the current folder) before the global `gcli project:use`; a different --project or a different name stops every changing command (--force-project overrides).",
-        additionalProperties: false,
-        required: ["id"],
-        properties: {
-          id: { type: "string", pattern: "^[0-9a-fA-F]{24}$", description: "Project id" },
-          name: { type: "string", description: "The project's name - checked against the real project before any change" }
-        }
-      },
-      marketplace: { $ref: "#/definitions/marketplace" },
-      function: { $ref: "#/definitions/function" },
-      environment: { $ref: "#/definitions/environment" },
-      build: {
-        type: "string",
-        description: 'The command gcli apply runs in this folder before it deploys (e.g. "npm run build:es"). Default: the package.json build script, if there is one.'
-      },
-      options: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          bundler: {
-            type: "object",
-            additionalProperties: false,
-            properties: {
-              bundle: { type: "boolean" },
-              minify: { type: "boolean" },
-              target: { type: ["string", "boolean"] },
-              outfile: { type: "string" },
-              external: { type: "array", items: { type: "string" } },
-              isolated: { type: "boolean", description: "Bundle only from this package's own node_modules (a service with its own lock file inside a monorepo); anything found only above it stays an external require." },
-              watch: { type: "array", items: { type: "string" } },
-              ignore: { type: "array", items: { type: "string" } }
-            }
-          }
-        }
-      },
-      triggers: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          time: {
-            type: "object",
-            additionalProperties: false,
-            required: ["triggerName", "cron"],
-            properties: {
-              triggerName: { type: "string" },
-              cron: { type: "string" }
-            }
-          },
-          mq: { type: "array", items: { $ref: "#/definitions/mqTrigger" } }
-        }
-      },
-      queues: {
-        type: "object",
-        additionalProperties: false,
-        required: ["declare"],
-        properties: {
-          broker: { type: "string" },
-          declare: { type: "array", items: { type: "string" } }
-        }
-      },
-      domains: { type: "array", items: { $ref: "#/definitions/domain" } },
-      cluster: {
-        type: "object",
-        required: ["name"],
-        properties: {
-          name: { type: "string" },
-          provider: { enum: ["vcluster"] },
-          host: { type: "string" },
-          imageId: { type: ["string", "number"] },
-          serverType: { type: "string" },
-          location: { type: "string" },
-          singleNode: { type: "boolean" },
-          workers: { type: "integer" },
-          controlPlanes: { type: "integer" },
-          loadBalancer: { type: "boolean" },
-          autoscale: { type: ["object", "null"] },
-          machines: { type: "array" }
-        }
-      },
-      rabbitmq: {
-        type: "object",
-        properties: {
-          name: { type: "string" },
-          description: { type: "string" },
-          user: { type: "string" },
-          password: { type: "string" },
-          region: { type: "string" },
-          storage: {
-            type: "object",
-            description: "A disk for the broker's messages",
-            properties: {
-              enabled: { type: "boolean", description: "Keep messages on a disk" },
-              size: { type: "string", enum: ["X_SMALL", "SMALL", "MEDIUM", "LARGE", "X_LARGE"], description: "Disk size" }
-            }
-          },
-          clusterId: { type: "string" }
-        }
-      },
-      plugin: {
-        type: "object",
-        required: ["name"],
-        properties: {
-          name: { type: "string" },
-          clusterId: { type: "string" },
-          config: { type: "object" },
-          version: {
-            type: "string",
-            description: "An exact version, fixed after install (feature plugin-versions). MongoDB: 8.0.40 (default), 7.0.50, 9.0.9; on a cluster whose machines have no AVX only 6.0.19 (our build). Omit = the default there.",
-            pattern: "^\\d+\\.\\d+\\.\\d+$",
-            examples: ["8.0.40", "7.0.50", "9.0.9", "6.0.19"]
-          },
-          backups: {
-            type: "object",
-            description: "MongoDB plugin backups (feature plugin-backups) - applied by gcli plugin:install with updatePluginBackupSettings. Restore is never done from here.",
-            additionalProperties: false,
-            properties: {
-              schedule: {
-                type: "object",
-                additionalProperties: false,
-                properties: {
-                  enabled: {
-                    type: "boolean"
-                  },
-                  frequency: {
-                    type: "string",
-                    enum: [
-                      "EVERY_6_HOURS",
-                      "EVERY_12_HOURS",
-                      "DAILY",
-                      "WEEKLY"
-                    ]
-                  },
-                  time: {
-                    type: "string",
-                    pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
-                  },
-                  weekday: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 6
-                  },
-                  timezone: {
-                    type: "string"
-                  }
-                }
-              },
-              retention: {
-                type: "object",
-                additionalProperties: false,
-                properties: {
-                  daily: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 60
-                  },
-                  weekly: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 52
-                  },
-                  monthly: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 60
-                  }
-                }
-              },
-              databases: {
-                type: "array",
-                items: {
-                  type: "string"
-                }
-              },
-              target: {
-                type: "string",
-                enum: [
-                  "platform"
-                ]
-              }
-            }
-          }
-        }
-      }
-    };
-    definitions = {
-      stringList: { type: "array", items: { type: "string" } },
-      function: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name"],
-        properties: {
-          name: { type: "string", description: "Function name, unique in the project (per cluster)" },
-          route: { type: "string", description: "HTTP route: https://functions.lambforge.com/<projectId>/<route>" },
-          file: { type: "string", description: "Entry point bundled by gcli" },
-          script: { type: "string", description: "Build script (build.sh)" },
-          package: { type: "string", description: "package.json with your extra dependencies" },
-          env: { type: "string", description: "Environment (runtime) the lambda runs on" },
-          clusterId: { type: "string" },
-          clusterName: { type: "string" },
-          method: { $ref: "#/definitions/stringList" },
-          params: { $ref: "#/definitions/stringList" },
-          secrets: { $ref: "#/definitions/stringList" },
-          envSecrets: { $ref: "#/definitions/stringList" },
-          configs: { $ref: "#/definitions/stringList" },
-          network: { type: "array", items: { enum: ["public", "private"] } },
-          egress: { enum: ["all", "internet"], description: "Where the function may connect to. all (default) = anywhere; internet = DNS and public internet addresses only, never your other services, the cluster or the cloud metadata service. For code that runs untrusted input (scrapers, sandboxes, renderers). Removing the key keeps the current value; set all to lift it" },
-          egressAllow: { type: "array", uniqueItems: true, items: { enum: ["router", "redis", "nats", "rabbitmq", "mongodb", "falkordb"] }, description: "With egress internet: what it may still reach inside the cluster - router (the project's other lambdas) or a project plugin" },
-          bodyLimit: { type: ["string", "number"] },
-          uploadAsZip: { type: ["boolean", "string"] },
-          streamMultipart: { type: "boolean" },
-          cache: { type: ["boolean", "object"] },
-          federation: { type: "boolean" },
-          subgraphs: { $ref: "#/definitions/stringList" },
-          mcp: { type: "boolean" },
-          mcpGraph: { type: "string" },
-          mcpOperations: { type: "array" },
-          mcpHeaders: { type: "array" },
-          mcpForwardHeaders: { type: "array" },
-          static: { type: "object", description: "Static site settings (root, spa, headers, mimeTypes, caching, precompress...)" },
-          scaleOptions: {
-            type: "object",
-            additionalProperties: false,
-            properties: {
-              executorType: { enum: ["poolmgr", "newdeploy", "container"] },
-              minScale: { type: "integer" },
-              maxScale: { type: "integer" },
-              targetCpu: { type: "number" },
-              minCpu: { type: "number" },
-              maxCpu: { type: "number" },
-              minMemory: { type: "number" },
-              maxMemory: { type: "number" },
-              concurrency: { type: "integer" },
-              functionTimeout: { type: "integer" },
-              specializationTimeout: { type: "integer" },
-              idleTimeout: { type: "integer" },
-              spread: { enum: ["machines", "none"] },
-              spreadStrict: { type: "boolean" },
-              scaleUpDelaySeconds: { type: "integer", minimum: 0, maximum: 600, description: "newdeploy: seconds the CPU must stay above targetCpu before a replica is added (default 30)" },
-              sleepSchedule: { type: "string", pattern: "^$|^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$", description: "Name of a project sleep schedule (gcli sleep-schedule:list) this lambda follows; outside its hours it scales to 0. Empty = always on. newdeploy with minScale >= 1 only" }
-            }
-          }
-        }
-      },
-      environment: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          name: { type: "string" },
-          image: { type: "string" },
-          builder: { type: "string" },
-          poolSize: { type: "integer" },
-          maxPods: { type: "integer" },
-          builderPoolSize: { type: "integer" },
-          builderMaxParallelBuilds: { type: "integer" },
-          builderIdleTimeout: { type: "integer" },
-          minCpu: { type: "number" },
-          maxCpu: { type: "number" },
-          minMemory: { type: "number" },
-          maxMemory: { type: "number" },
-          region: { type: "string" },
-          terminationGracePeriod: { type: "integer" },
-          logRequestId: {
-            type: "boolean",
-            description: "Request id on every line printed while a request is handled."
-          },
-          logRequests: {
-            type: "boolean",
-            description: "One log line per request: method, path, GraphQL operation, status, time."
-          },
-          health: {
-            type: "object",
-            additionalProperties: false,
-            description: "The container's own health endpoints; set = they replace the platform's default probes. readiness failing = no new requests, liveness failing for failAfter = restart.",
-            properties: {
-              readiness: { $ref: "#/definitions/probe" },
-              liveness: { $ref: "#/definitions/probe" }
-            }
-          },
-          clusterId: { type: "string" },
-          clusterName: { type: "string" }
-        }
-      },
-      probe: {
-        type: "object",
-        additionalProperties: false,
-        description: "An HTTP GET on the runtime port (http: a path) or a TCP connect (tcp: a port).",
-        properties: {
-          http: { type: "string", pattern: "^/[A-Za-z0-9._~/-]*$" },
-          tcp: { type: "integer", minimum: 1, maximum: 65535 },
-          failAfter: { type: "integer", minimum: 1, maximum: 3600 }
-        }
-      },
-      mqTrigger: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name", "requestTopic"],
-        properties: {
-          name: { type: "string" },
-          lambda: { type: "string" },
-          requestTopic: { type: "string" },
-          responseTopic: { type: "string" },
-          errorTopic: { type: "string" },
-          broker: { type: "string" },
-          maxRetries: { type: "integer" },
-          coolDownPeriod: { type: "integer" },
-          pollingInterval: { type: "integer" },
-          minReplicas: { type: "integer" },
-          maxReplicas: { type: "integer" },
-          threshold: { type: "integer" }
-        }
-      },
-      domain: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          name: { type: "string", description: "Platform name: <name>.lambforge.app" },
-          host: { type: "string", description: "Your own domain, e.g. api.example.com" },
-          serves: { type: "string", description: "A lambda name, all or full-path" },
-          paths: { type: "object", additionalProperties: { type: "string" } }
-        }
-      },
-      marketplace: {
-        type: "object",
-        description: "An app that others install from the Lambforge marketplace. Only in the lambforge.yaml at the root of the repository. gcli marketplace:check looks for mistakes, marketplace:submit sends this version with the lambdas that run in the project at that moment; a person at Lambforge decides whether everybody can install it. Values in {{ }} are filled in where the app is installed - always in quotes: {{site}} its address, {{socket}} the same for WebSockets, {{project}} the project's id, {{platform}} the API of Lambforge, {{admin}} the e-mail given when installing, {{issuer}} {{clientId}} {{audience}} its sign-in, {{mongodb}} {{nats}} {{falkordb}}... the address of a database it has, {{data}} the name of its own database or graph, {{bucket}} its own bucket, {{agents.key}} its key, {{agent.<name>}} the id of an agent, {{relay.key}} the relay for calls; only in secret: {{random}} a key made once, {{vapid.public}} {{vapid.private}} the keys for notifications.",
-        additionalProperties: false,
-        required: ["slug", "version", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
-        properties: {
-          slug: { type: "string", pattern: "^[a-z][a-z0-9-]{1,18}[a-z0-9]$", description: "The app's short name: 3-20 of a-z, 0-9 and dashes. Everything an installation makes begins with it, so it never changes" },
-          version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$", description: "Three numbers, 1.0.0. A version that was sent never changes: raise it for the next one" },
-          changelog: {
-            type: "array",
-            description: "Every version, the newest first, each with only what IT brought. It begins with `version`. Whoever updates reads the ones they have missed",
-            items: {
-              type: "object",
-              additionalProperties: false,
-              required: ["version", "date", "news"],
-              properties: {
-                version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$" },
-                date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "'2027-01-02'" },
-                news: { type: "array", items: { type: "string" }, description: "What is new for the people who use it, in a few words each" }
-              }
-            }
-          },
-          name: { type: "string", description: "The name people see" },
-          tagline: { type: "string", description: "What it is, in one line under the name" },
-          description: { type: "string", description: "What it does, in a few sentences, in English" },
-          logo: { type: "string", pattern: "^https://", description: "Address of a square picture" },
-          tags: { type: "array", items: { type: "string" }, description: "Words people look for" },
-          setupSteps: { type: "array", items: { type: "string" }, description: "What a person does to have it running, in order" },
-          access: { type: "array", items: { type: "string" }, description: "What it uses of the project and where data goes, read before installing" },
-          sizes: {
-            type: "array",
-            description: "What a person picks from, at least one. A part with `sizes` is there only in those",
-            items: {
-              type: "object",
-              additionalProperties: false,
-              required: ["id", "name", "about"],
-              properties: {
-                id: { type: "string", description: "What the parts, `scale` and `secret` call it" },
-                name: { type: "string" },
-                about: { type: "string", description: "For whom it is" }
-              }
-            }
-          },
-          extras: {
-            type: "array",
-            description: "Parts a person may leave out. Lambdas, plugins and agents name the one they belong to in `extra`",
-            items: { $ref: "#/definitions/marketplaceExtra" }
-          },
-          plugins: {
-            type: "array",
-            description: "Databases and other plugins it needs; [] when none. One the project already has is used, with a database of its own in it",
-            items: {
-              type: "object",
-              additionalProperties: false,
-              required: ["name", "label", "expect"],
-              properties: {
-                name: { type: "string", description: "Its name in the marketplace: mongodb-plugin" },
-                label: { type: "string", description: "How people see it" },
-                storage: { enum: ["512Mi", "1Gi", "2Gi", "5Gi", "10Gi", "20Gi", "50Gi"], description: "Its disk" },
-                sizes: { $ref: "#/definitions/marketplaceSizes" },
-                extra: { $ref: "#/definitions/marketplaceBelongs" },
-                expect: { $ref: "#/definitions/marketplaceExpect" }
-              }
-            }
-          },
-          lambdas: {
-            type: "array",
-            description: "What runs: copies of lambdas of this project, each installed as <slug>-<name>",
-            items: { $ref: "#/definitions/marketplaceLambda" }
-          },
-          agents: {
-            type: "array",
-            description: "AI agents: copies of agents of this project. They may have no tools",
-            items: {
-              type: "object",
-              additionalProperties: false,
-              required: ["name", "from", "label", "extra"],
-              properties: {
-                name: { type: "string", description: "{{agent.<name>}} in a secret is its id" },
-                from: { type: "string", description: "The type of the agent in this project it is a copy of" },
-                label: { type: "string", description: "Its name in the project that installs it" },
-                sizes: { $ref: "#/definitions/marketplaceSizes" },
-                extra: { type: "string", description: "The extra it comes with; that one, or one it needs, holds {{agents.key}}" },
-                embed: { type: "object", description: "What differs in how it is used, e.g. retentionDays" }
-              }
-            }
-          },
-          secret: { $ref: "#/definitions/marketplaceSecret" },
-          signIn: {
-            type: "object",
-            additionalProperties: false,
-            required: ["path"],
-            properties: {
-              path: { type: "string", pattern: "^/", description: "The page of the app people come back to after signing in" }
-            }
-          }
-        }
-      },
-      marketplaceSizes: { type: "array", items: { type: "string" }, description: "Only in these sizes; nothing said = in all" },
-      marketplaceBelongs: { type: "string", description: "Only together with this extra; nothing said = always there" },
-      marketplaceExpect: {
-        type: "object",
-        description: "What it uses in an ordinary month. The price shown before installing is made of it; it is no limit",
-        additionalProperties: false,
-        required: ["cpu", "memory"],
-        properties: {
-          cpu: { type: "number", description: "Millicores: 1000 = one processor" },
-          memory: { type: "number", description: "MB" }
-        }
-      },
-      marketplaceSecret: {
-        type: "object",
-        description: "Settings of the app, in a secret of its own: name -> text, or name -> a text for each size that has it (PUBSUB: { small: memory, large: nats })",
-        additionalProperties: { type: ["string", "object"], additionalProperties: { type: "string" } }
-      },
-      marketplaceExtra: {
-        type: "object",
-        additionalProperties: false,
-        required: ["id", "name", "about"],
-        properties: {
-          id: { type: "string", description: "What `extra` and `needs` call it" },
-          name: { type: "string" },
-          about: { type: "string", description: "What it gives" },
-          on: { type: "boolean", description: "Ticked at first. A part that was always there has to be on when it becomes an extra" },
-          needs: { type: "array", items: { type: "string" }, description: "Works only together with these extras" },
-          usage: { type: "string", description: "What is paid by use, next to its parts: the AI it uses" },
-          scopes: {
-            type: "array",
-            items: { enum: ["agents:session", "embeddings:create", "storage:read", "storage:write", "storage:delete"] },
-            description: "What the key of the app may do for it. An app has one key: every extra that needs it holds {{agents.key}} under the same name"
-          },
-          secret: { $ref: "#/definitions/marketplaceSecret" },
-          site: { type: "object", additionalProperties: { type: "string" }, description: "Settings of the site it adds; empty when it is left out" }
-        }
-      },
-      marketplaceLambda: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name", "from", "label", "expect"],
-        properties: {
-          name: { type: "string", description: "api is installed as <slug>-api" },
-          from: { type: "string", description: "function.name of the lambda of this project it is a copy of" },
-          label: { type: "string", description: "How people see it" },
-          sizes: { $ref: "#/definitions/marketplaceSizes" },
-          extra: { $ref: "#/definitions/marketplaceBelongs" },
-          expect: { $ref: "#/definitions/marketplaceExpect" },
-          hours: { type: "number", description: "Hours a day it runs; 24 unless said" },
-          root: { type: "boolean", description: "The address itself: exactly one lambda" },
-          paths: { type: "array", items: { type: "string", pattern: "^/" }, description: "Paths of the address that lead here. Of two lambdas with one path the later gets it, so a bigger size can move a path to a lambda of its own" },
-          graph: { type: "string", description: "An MCP server: the lambda of the app (its `name` here) whose graph it offers" },
-          headers: { type: "object", additionalProperties: { type: "string" }, description: "An MCP server: its headers that differ here" },
-          cron: { type: "string", description: "When it runs by itself: 0 5 * * *" },
-          scale: {
-            type: "object",
-            description: "Size -> how many run at once",
-            additionalProperties: {
-              type: "object",
-              additionalProperties: false,
-              properties: { minScale: { type: "integer" }, maxScale: { type: "integer" } }
-            }
-          },
-          config: {
-            type: "object",
-            description: "A site: this file of its archive is written for the installation",
-            additionalProperties: false,
-            required: ["file", "values"],
-            properties: {
-              file: { type: "string", description: "dist/lambforge-config.json" },
-              values: { type: "object", additionalProperties: { type: "string" } }
-            }
-          }
-        }
-      }
-    };
-    lambforge_schema_default = {
-      $schema,
-      $id,
-      title,
-      description,
-      type,
-      patternProperties,
-      additionalProperties,
-      properties,
-      definitions
-    };
-  }
-});
-
-// src/commands/repo/schema-check.ts
-function check(unit, value, node = schema, path2 = "") {
-  const n = resolveRef(node);
-  const out = [];
-  const at2 = path2 || "(root)";
-  if (n.type && !typeOk(n.type, value)) {
-    return [
-      {
-        unit,
-        path: at2,
-        level: "error",
-        message: `expected ${[].concat(n.type).join(" or ")}, got ${typeOf(value)}`
-      }
-    ];
-  }
-  if (n.enum && !n.enum.includes(value)) {
-    return [
-      {
-        unit,
-        path: at2,
-        level: "error",
-        message: `must be one of ${n.enum.join(", ")}`
-      }
-    ];
-  }
-  if (n.pattern && typeof value === "string" && !new RegExp(n.pattern).test(value)) {
-    return [
-      {
-        unit,
-        path: at2,
-        level: "error",
-        message: `"${value}" does not match ${n.pattern}`
-      }
-    ];
-  }
-  if (typeOf(value) === "object") {
-    const obj = value;
-    for (const key of n.required ?? []) {
-      if (!(key in obj))
-        out.push({
-          unit,
-          path: at2,
-          level: "error",
-          message: `missing \`${key}\``
-        });
-    }
-    for (const [key, v] of Object.entries(obj)) {
-      const child = path2 ? `${path2}.${key}` : key;
-      if (n.properties?.[key]) {
-        out.push(...check(unit, v, n.properties[key], child));
-      } else if (Object.keys(n.patternProperties ?? {}).some(
-        (p) => new RegExp(p).test(key)
-      )) {
-      } else if (typeof n.additionalProperties === "object") {
-        out.push(...check(unit, v, n.additionalProperties, child));
-      } else if (n.additionalProperties === false) {
-        out.push({
-          unit,
-          path: child,
-          level: "warning",
-          message: "unknown key - gcli and the platform ignore it"
-        });
-      }
-    }
-  }
-  if (typeOf(value) === "array" && n.items) {
-    value.forEach(
-      (v, i2) => out.push(...check(unit, v, n.items, `${path2}[${i2}]`))
-    );
-  }
-  return out;
-}
-var schema, typeOf, typeOk, resolveRef;
-var init_schema_check = __esm({
-  "src/commands/repo/schema-check.ts"() {
-    init_lambforge_schema();
-    schema = lambforge_schema_default ?? lambforge_schema_exports;
-    typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
-    typeOk = (want, v) => [].concat(want).some((t2) => t2 === "integer" ? Number.isInteger(v) : t2 === typeOf(v));
-    resolveRef = (node) => node?.$ref ? resolveRef(
-      node.$ref.replace("#/", "").split("/").reduce((n, k) => n[k], schema)
-    ) : node;
   }
 });
 
@@ -323279,7 +323281,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.9.7" : "development";
+var version2 = true ? "1.9.8" : "development";
 var main = (argv) => {
   import_commander2.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander2.program));
