@@ -18,6 +18,15 @@ describe('environmentPayload', () => {
     });
   });
 
+  it('leaves out the other parts of a lambforge.yaml without an environment', () => {
+    expect(
+      environmentPayload(
+        { marketplace: { slug: 'meet' }, project: { id: 'p1' } },
+        { name: 'nodejs', image: 'rxdi/fission-node:0.0.22' },
+      ),
+    ).toEqual({ name: 'nodejs', image: 'rxdi/fission-node:0.0.22' });
+  });
+
   it('flags win over the spec, unset flags do not erase it', () => {
     expect(
       environmentPayload(
