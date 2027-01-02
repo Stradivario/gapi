@@ -3,7 +3,7 @@ import * as schemaModule from '~/schema/lambforge.schema.json';
 import { Loose } from './drift';
 
 /** esbuild gives the JSON as the module, ts-jest under `.default`. */
-const schema: Loose = (schemaModule as Loose).default ?? schemaModule;
+export const schema: Loose = (schemaModule as Loose).default ?? schemaModule;
 
 /** One finding of `gcli validate`. */
 export interface Finding {
