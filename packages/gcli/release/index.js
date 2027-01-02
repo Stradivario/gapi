@@ -251064,10 +251064,20 @@ var init_lambforge_schema = __esm({
         type: "object",
         description: "An app that others install from the Lambforge marketplace. Only in the lambforge.yaml at the root of the repository. gcli marketplace:check looks for mistakes, marketplace:submit sends this version with the lambdas that run in the project at that moment; a person at Lambforge decides whether everybody can install it. Values in {{ }} are filled in where the app is installed - always in quotes: {{site}} its address, {{socket}} the same for WebSockets, {{project}} the project's id, {{platform}} the API of Lambforge, {{admin}} the e-mail given when installing, {{issuer}} {{clientId}} {{audience}} its sign-in, {{mongodb}} {{nats}} {{falkordb}}... the address of a database it has, {{data}} the name of its own database or graph, {{bucket}} its own bucket, {{agents.key}} its key, {{agent.<name>}} the id of an agent, {{relay.key}} the relay for calls; only in secret: {{random}} a key made once, {{vapid.public}} {{vapid.private}} the keys for notifications.",
         additionalProperties: false,
-        required: ["slug", "version", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
+        required: ["slug", "version", "license", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
         properties: {
           slug: { type: "string", pattern: "^[a-z][a-z0-9-]{1,18}[a-z0-9]$", description: "The app's short name: 3-20 of a-z, 0-9 and dashes. Everything an installation makes begins with it, so it never changes" },
           version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$", description: "Three numbers, 1.0.0. A version that was sent never changes: raise it for the next one" },
+          license: {
+            type: "object",
+            description: "What a person accepts before the app is installed, and before an update that changes it. Who accepted it and when is kept with the text",
+            additionalProperties: false,
+            required: ["version", "text"],
+            properties: {
+              version: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "The day it was written, in quotes: '2027-01-02'. Another text gets another day, and everybody is asked again" },
+              text: { type: "string", maxLength: 2e4, description: "Plain text in English. An empty line makes a new paragraph" }
+            }
+          },
           changelog: {
             type: "array",
             description: "Every version, the newest first, each with only what IT brought. It begins with `version`. Whoever updates reads the ones they have missed",
@@ -283948,6 +283958,12 @@ function manifestProblem(m2) {
   const names3 = (m2?.lambdas ?? []).map((l) => l.name);
   if (!SLUG.test(m2?.slug ?? "")) return "slug: 3-20 of a-z, 0-9 and dashes";
   if (!VERSION.test(m2.version ?? "")) return "version: three numbers, 1.0.0";
+  if (!DAY.test(m2.license?.version ?? "") || !m2.license?.text?.trim()) {
+    return "license: the day it was written and its text";
+  }
+  if (m2.license.text.length > MAX_LICENSE) {
+    return `license: at most ${MAX_LICENSE} characters`;
+  }
   const told = m2.changelog ?? [];
   if (told[0]?.version !== m2.version) {
     return `changelog: begins with what ${m2.version} brings`;
@@ -284007,11 +284023,13 @@ function manifestProblem(m2) {
   if (lonely) return `agents: nothing holds the key of "${lonely.name}"`;
   return extras.some((e2) => e2.scopes?.some((s2) => !KEY_SCOPES.includes(s2))) ? `extras: the key of an app may do only ${KEY_SCOPES.join(", ")}` : null;
 }
-var SLUG, VERSION, KEY_SCOPES, isNewer;
+var SLUG, VERSION, DAY, MAX_LICENSE, KEY_SCOPES, isNewer;
 var init_manifest = __esm({
   "src/commands/marketplace/manifest.ts"() {
     SLUG = /^[a-z][a-z0-9-]{1,18}[a-z0-9]$/;
     VERSION = /^\d+\.\d+\.\d+$/;
+    DAY = /^\d{4}-\d{2}-\d{2}$/;
+    MAX_LICENSE = 2e4;
     KEY_SCOPES = [
       "agents:session",
       "embeddings:create",
@@ -323281,7 +323299,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.9.8" : "development";
+var version2 = true ? "1.9.9" : "development";
 var main = (argv) => {
   import_commander2.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander2.program));
