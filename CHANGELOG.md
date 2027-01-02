@@ -1,4 +1,4 @@
-## [1.9.5](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.5) (2027-01-02)
+## [1.9.6](https://github.com/Stradivario/gapi/compare/v1.8.28...v1.9.6) (2027-01-02)
 
 
 ### Bug Fixes
@@ -204,6 +204,7 @@
 * **gcli:** lambforge.yaml function.egress / egressAllow - internet-only outbound traffic per lambda (function-egress) [ci-skip] ([171f07c](https://github.com/Stradivario/gapi/commit/171f07cf8dd45979ab220294b1aae99368d29d7d))
 * **gcli:** logging is now on a single place introduced new configuration lambforge.yaml and start bundling capabilities using esbuild really amazing commitgit add .! ([064cd2a](https://github.com/Stradivario/gapi/commit/064cd2a7bb1b33951869961624df81f3b4c097ad))
 * **gcli:** login makes one API request so the new sign-in shows in Active sessions at once ([329accb](https://github.com/Stradivario/gapi/commit/329accbdef70696a84d4a8094d7affa9915c9769))
+* **gcli:** marketplace:status says how a version stands and what was said about it ([e8c1ae6](https://github.com/Stradivario/gapi/commit/e8c1ae6cb6f22f55ab004dc846d9e63b6f9fd471))
 * **gcli:** new output in every command, build as one step ([a10109c](https://github.com/Stradivario/gapi/commit/a10109ca448dadeb7942900ddfee742cc90523d1))
 * **gcli:** npm ignore file added ([15530eb](https://github.com/Stradivario/gapi/commit/15530eb085653d26f53e01fd9d7902bdfd99b734))
 * **gcli:** one-way terminal input + resize frames (no round trip per keystroke), PTY resize via stty -F ([34f054d](https://github.com/Stradivario/gapi/commit/34f054dbbef33261ffe9f4ac022441f5e755de81))

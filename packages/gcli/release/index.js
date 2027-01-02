@@ -31851,15 +31851,15 @@ function compactTableRow(line2) {
 function pieces(paragraph, max) {
   if (paragraph.length <= max) return [paragraph];
   const lines = paragraph.split("\n");
-  const at = lines.findIndex(
+  const at2 = lines.findIndex(
     (l, i2) => isTableRow(l) && /^\|\s*:?---/.test(lines[i2 + 1] ?? "")
   );
-  const header = at >= 0 && lines.slice(at).every(isTableRow) ? `${lines[at]}
-${lines[at + 1]}` : "";
+  const header = at2 >= 0 && lines.slice(at2).every(isTableRow) ? `${lines[at2]}
+${lines[at2 + 1]}` : "";
   const out = [];
   let current = "";
   lines.forEach((line2, index) => {
-    const repeat = header && index > at + 1 ? header : "";
+    const repeat = header && index > at2 + 1 ? header : "";
     const chunks = line2.length > max ? line2.match(new RegExp(`[\\s\\S]{1,${max}}`, "g")) ?? [] : [line2];
     for (const chunk of chunks) {
       const next = current ? `${current}
@@ -247774,17 +247774,17 @@ var init_machines = __esm({
       const errors = [];
       const seen = /* @__PURE__ */ new Set();
       machines.forEach((m2, i2) => {
-        const at = `cluster.machines[${i2}]`;
+        const at2 = `cluster.machines[${i2}]`;
         if (!m2 || typeof m2.name !== "string" || !NAME_RE.test(m2.name)) {
           errors.push(
-            `${at}.name must be the machine's name (lowercase, digits, dashes)`
+            `${at2}.name must be the machine's name (lowercase, digits, dashes)`
           );
           return;
         }
-        if (seen.has(m2.name)) errors.push(`${at}.name "${m2.name}" is listed twice`);
+        if (seen.has(m2.name)) errors.push(`${at2}.name "${m2.name}" is listed twice`);
         seen.add(m2.name);
         if (m2.storage !== void 0 && typeof m2.storage !== "boolean") {
-          errors.push(`${at}.storage must be true or false`);
+          errors.push(`${at2}.storage must be true or false`);
         }
       });
       return errors;
@@ -264319,25 +264319,25 @@ var require_polyfills = __commonJS({
       }
       function patchLutimes(fs4) {
         if (constants.hasOwnProperty("O_SYMLINK")) {
-          fs4.lutimes = function(path2, at, mt, cb) {
+          fs4.lutimes = function(path2, at2, mt, cb) {
             fs4.open(path2, constants.O_SYMLINK, function(er, fd) {
               if (er) {
                 if (cb) cb(er);
                 return;
               }
-              fs4.futimes(fd, at, mt, function(er2) {
+              fs4.futimes(fd, at2, mt, function(er2) {
                 fs4.close(fd, function(er22) {
                   if (cb) cb(er2 || er22);
                 });
               });
             });
           };
-          fs4.lutimesSync = function(path2, at, mt) {
+          fs4.lutimesSync = function(path2, at2, mt) {
             var fd = fs4.openSync(path2, constants.O_SYMLINK);
             var ret;
             var threw = true;
             try {
-              ret = fs4.futimesSync(fd, at, mt);
+              ret = fs4.futimesSync(fd, at2, mt);
               threw = false;
             } finally {
               if (threw) {
@@ -282206,17 +282206,17 @@ var init_archive_globs = __esm({
     globPath = (path2) => import_path10.posix.normalize(path2.replace(/\\/g, "/"));
     archiveGlobs = (ignore, { script, cwd } = {}) => {
       const skip = [".gcache/**", ...ignore];
-      const at = cwd ? { cwd } : {};
+      const at2 = cwd ? { cwd } : {};
       const build2 = script ? globPath(script) : "";
       const executable = [
         "**/*.sh",
         ...build2 && !build2.endsWith(".sh") ? [build2] : []
       ];
       return [
-        { pattern: "**", options: { ignore: [...skip, ...executable], ...at } },
+        { pattern: "**", options: { ignore: [...skip, ...executable], ...at2 } },
         ...executable.map((pattern) => ({
           pattern,
-          options: { ignore: skip, ...at },
+          options: { ignore: skip, ...at2 },
           data: { mode: EXECUTABLE }
         })),
         {
@@ -282224,7 +282224,7 @@ var init_archive_globs = __esm({
           options: {
             dot: true,
             ignore: ["**/node_modules/**", "**/.git/**", ...skip],
-            ...at
+            ...at2
           }
         }
       ];
@@ -283858,12 +283858,12 @@ var init_lambforge_schema = __esm({
 function check(unit, value, node = schema, path2 = "") {
   const n = resolveRef(node);
   const out = [];
-  const at = path2 || "(root)";
+  const at2 = path2 || "(root)";
   if (n.type && !typeOk(n.type, value)) {
     return [
       {
         unit,
-        path: at,
+        path: at2,
         level: "error",
         message: `expected ${[].concat(n.type).join(" or ")}, got ${typeOf(value)}`
       }
@@ -283873,7 +283873,7 @@ function check(unit, value, node = schema, path2 = "") {
     return [
       {
         unit,
-        path: at,
+        path: at2,
         level: "error",
         message: `must be one of ${n.enum.join(", ")}`
       }
@@ -283883,7 +283883,7 @@ function check(unit, value, node = schema, path2 = "") {
     return [
       {
         unit,
-        path: at,
+        path: at2,
         level: "error",
         message: `"${value}" does not match ${n.pattern}`
       }
@@ -283895,7 +283895,7 @@ function check(unit, value, node = schema, path2 = "") {
       if (!(key in obj))
         out.push({
           unit,
-          path: at,
+          path: at2,
           level: "error",
           message: `missing \`${key}\``
         });
@@ -284017,8 +284017,8 @@ var init_manifest = __esm({
     ];
     isNewer = (a, b) => {
       const [x2, y] = [a, b].map((v) => v.split(".").map(Number));
-      const at = x2.findIndex((n, i2) => n !== y[i2]);
-      return at >= 0 && x2[at] > y[at];
+      const at2 = x2.findIndex((n, i2) => n !== y[i2]);
+      return at2 >= 0 && x2[at2] > y[at2];
     };
   }
 });
@@ -284094,8 +284094,8 @@ var init_app = __esm({
         const app = appOf(file2, units);
         const findings = appFindings(app, units);
         const errors = findings.filter((f3) => f3.level === "error");
-        for (const { level, path: at, message } of findings) {
-          ui[level === "error" ? "error" : "warn"](message, at);
+        for (const { level, path: at2, message } of findings) {
+          ui[level === "error" ? "error" : "warn"](message, at2);
         }
         if (errors.length) {
           throw new ReportedError(`${errors.length} mistake(s) in the app`);
@@ -284141,7 +284141,8 @@ var init_marketplace_api = __esm({
   "src/services/marketplace-api.ts"() {
     import_operators53 = __toESM(require_operators());
     init_gql_client();
-    FIELDS = "id app name version approved waiting trialProjectId createdAt";
+    FIELDS = `id app name version state appState appReason trialProjectId createdAt decidedAt
+  notes { at name side text decision }`;
     MarketplaceApi = class {
       static propose(projectId, manifest, trialProjectId) {
         return GraphqlClienAPI.query({
@@ -284221,44 +284222,60 @@ var init_submit = __esm({
 // src/commands/marketplace/status.ts
 var status_exports2 = {};
 __export(status_exports2, {
-  default: () => status_default2,
-  stateOf: () => stateOf
+  default: () => status_default2
 });
-function stateOf(release, all) {
-  if (release.approved) return "for everybody";
-  if (release.waiting) return "waiting";
-  return release === all.find((r2) => r2.app === release.app) ? "declined" : "declined or replaced";
+function tell(releases) {
+  releases.filter((r2) => r2 === releases.find(({ app }) => app === r2.app)).filter((r2) => r2.notes.length || r2.appState !== "listed").forEach((r2) => {
+    ui.header(`${r2.name} ${r2.version}: ${wordFor(r2.state)}`);
+    if (r2.appState !== "listed") {
+      const why = r2.appReason ? `: ${r2.appReason}` : "";
+      ui.warn(`the app is ${r2.appState}${why}`);
+    }
+    r2.notes.forEach(({ name, side, text, decision, at: when }) => {
+      const who = side === "lambforge" ? "Lambforge" : "publisher";
+      const head = [
+        name ? `${name} (${who})` : who,
+        at(when),
+        decision && wordFor(decision)
+      ];
+      ui.print(ui.dim(head.filter(Boolean).join(" - ")));
+      if (text) ui.print(text.replace(/^/gm, "  "));
+    });
+  });
 }
-var import_rxjs70, status_default2;
+var import_rxjs70, STATES, wordFor, at, status_default2;
 var init_status2 = __esm({
   "src/commands/marketplace/status.ts"() {
     import_rxjs70 = __toESM(require_cjs());
     init_helpers();
     init_marketplace_api();
     init_ui();
+    STATES = {
+      "changes-asked": "changes asked",
+      approved: "for everybody"
+    };
+    wordFor = (state2) => STATES[state2] ?? state2;
+    at = (date5) => date5?.slice(0, 16).replace("T", " ");
     status_default2 = (cmd) => (0, import_rxjs70.lastValueFrom)(
       parseProjectId(cmd.project).pipe(
         (0, import_rxjs70.switchMap)((projectId) => MarketplaceApi.releases(projectId)),
         (0, import_rxjs70.tap)((releases) => {
-          const rows = releases.map((r2) => ({
-            ...r2,
-            state: stateOf(r2, releases)
-          }));
-          if (cmd.json) return ui.print(JSON.stringify(rows, null, 2));
-          if (!rows.length) {
+          if (cmd.json) return ui.print(JSON.stringify(releases, null, 2));
+          if (!releases.length) {
             return ui.info(
               "This project has sent no app yet - gcli marketplace:submit --help"
             );
           }
           ui.table(
-            rows.map((r2) => ({
+            releases.map((r2) => ({
               app: r2.app,
               version: r2.version,
-              state: r2.state,
+              state: wordFor(r2.state),
               "tried in": r2.trialProjectId,
-              sent: r2.createdAt?.slice(0, 16).replace("T", " ")
+              sent: at(r2.createdAt)
             }))
           );
+          tell(releases);
         })
       )
     );
@@ -316089,7 +316106,7 @@ function environmentChanges(wanted, live) {
     (f3) => wanted[f3] !== void 0 && f3 in live && !same(live[f3], wanted[f3])
   ).map((field) => ({ field, now: live[field], wanted: wanted[field] }));
 }
-var normalized, same, names, FUNCTION_FIELDS, SCALE_FIELDS, ENV_FIELDS, stateOf2, show3;
+var normalized, same, names, FUNCTION_FIELDS, SCALE_FIELDS, ENV_FIELDS, stateOf, show3;
 var init_drift = __esm({
   "src/commands/repo/drift.ts"() {
     normalized = (v) => {
@@ -316160,7 +316177,7 @@ var init_drift = __esm({
       "logRequestId",
       "logRequests"
     ];
-    stateOf2 = (exists, changes) => !exists ? "missing" : changes.length ? "changes" : "in-sync";
+    stateOf = (exists, changes) => !exists ? "missing" : changes.length ? "changes" : "in-sync";
     show3 = (v) => v === void 0 || v === null ? "-" : Array.isArray(v) ? `[${v.join(", ")}]` : String(v);
   }
 });
@@ -316251,7 +316268,7 @@ function planUnit(unit, live) {
     const changes = lambda ? functionChanges(fn, lambda) : [];
     sections.push({
       section: "function",
-      state: stateOf2(!!lambda, changes),
+      state: stateOf(!!lambda, changes),
       changes
     });
   }
@@ -316261,7 +316278,7 @@ function planUnit(unit, live) {
     const changes = liveEnv ? environmentChanges(env2, liveEnv) : [];
     sections.push({
       section: "environment",
-      state: stateOf2(!!liveEnv, changes),
+      state: stateOf(!!liveEnv, changes),
       changes
     });
   }
@@ -316292,7 +316309,7 @@ function planUnit(unit, live) {
     })) : [];
     sections.push({
       section: `triggers.mq ${mq.name}`,
-      state: stateOf2(!!existing, changes),
+      state: stateOf(!!existing, changes),
       changes
     });
   }
@@ -318587,7 +318604,7 @@ var init_install_gcli = __esm({
     versionIn = (output) => VERSION2.exec(output)?.[0] ?? null;
     isOlder = (a, b) => {
       const [x2, y] = [a, b].map((v) => v.split(".").map(Number));
-      const i2 = x2.findIndex((n, at) => n !== y[at]);
+      const i2 = x2.findIndex((n, at2) => n !== y[at2]);
       return i2 >= 0 && x2[i2] < y[i2];
     };
     installed$ = () => run$("gcli --version").pipe(
@@ -322820,7 +322837,7 @@ function registerLambdaCommands(program2) {
 
 // src/commands/marketplace/index.ts
 init_helpers();
-var DECISION = "\nWhether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or declines a version.";
+var DECISION = "\nWhether everybody can install it is decided by a person at Lambforge, in the dashboard. No command approves or rejects a version.";
 function registerMarketplaceCommands(program2) {
   program2.command("marketplace:check [path]").description(
     "Check the app under marketplace: in the lambforge.yaml at the root of the repository, before anything is sent. Needs no sign-in"
@@ -322832,7 +322849,7 @@ function registerMarketplaceCommands(program2) {
     "Id of the project it can be installed in to try it"
   ).option("-p, --project <project>", "The project that publishes the app").addHelpText("after", DECISION).action(lazy(() => Promise.resolve().then(() => (init_submit(), submit_exports)).then((m2) => m2.default)));
   program2.command("marketplace:status").description(
-    "The versions a project has sent: waiting, for everybody or declined, and where each can be tried"
+    "The versions a project has sent, how each stands, where it can be tried, and what Lambforge said about the newest"
   ).option("-p, --project <project>", "The project that publishes the app").option("--json", "Machine-readable output").addHelpText("after", DECISION).action(lazy(() => Promise.resolve().then(() => (init_status2(), status_exports2)).then((m2) => m2.default)));
 }
 
@@ -323260,7 +323277,7 @@ if (!isWebContainer) {
   } else {
   }
 }
-var version2 = true ? "1.9.5" : "development";
+var version2 = true ? "1.9.6" : "development";
 var main = (argv) => {
   import_commander2.program.name("gcli").version(version2);
   commands.map((command) => command(import_commander2.program));
