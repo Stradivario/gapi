@@ -17,6 +17,7 @@
         "name": { "type": "string", "description": "The project's name - checked against the real project before any change" }
       }
     },
+    "marketplace": { "$ref": "#/definitions/marketplace" },
     "function": { "$ref": "#/definitions/function" },
     "environment": { "$ref": "#/definitions/environment" },
     "build": {
@@ -327,6 +328,179 @@
         "host": { "type": "string", "description": "Your own domain, e.g. api.example.com" },
         "serves": { "type": "string", "description": "A lambda name, all or full-path" },
         "paths": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "marketplace": {
+      "type": "object",
+      "description": "An app that others install from the Lambforge marketplace. Only in the lambforge.yaml at the root of the repository. gcli marketplace:check looks for mistakes, marketplace:submit sends this version with the lambdas that run in the project at that moment; a person at Lambforge decides whether everybody can install it. Values in {{ }} are filled in where the app is installed - always in quotes: {{site}} its address, {{socket}} the same for WebSockets, {{project}} the project's id, {{platform}} the API of Lambforge, {{admin}} the e-mail given when installing, {{issuer}} {{clientId}} {{audience}} its sign-in, {{mongodb}} {{nats}} {{falkordb}}... the address of a database it has, {{data}} the name of its own database or graph, {{bucket}} its own bucket, {{agents.key}} its key, {{agent.<name>}} the id of an agent, {{relay.key}} the relay for calls; only in secret: {{random}} a key made once, {{vapid.public}} {{vapid.private}} the keys for notifications.",
+      "additionalProperties": false,
+      "required": ["slug", "version", "changelog", "name", "tagline", "description", "logo", "tags", "setupSteps", "access", "sizes", "plugins", "lambdas", "secret", "signIn"],
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,18}[a-z0-9]$", "description": "The app's short name: 3-20 of a-z, 0-9 and dashes. Everything an installation makes begins with it, so it never changes" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Three numbers, 1.0.0. A version that was sent never changes: raise it for the next one" },
+        "changelog": {
+          "type": "array",
+          "description": "Every version, the newest first, each with only what IT brought. It begins with `version`. Whoever updates reads the ones they have missed",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version", "date", "news"],
+            "properties": {
+              "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "'2027-01-02'" },
+              "news": { "type": "array", "items": { "type": "string" }, "description": "What is new for the people who use it, in a few words each" }
+            }
+          }
+        },
+        "name": { "type": "string", "description": "The name people see" },
+        "tagline": { "type": "string", "description": "What it is, in one line under the name" },
+        "description": { "type": "string", "description": "What it does, in a few sentences, in English" },
+        "logo": { "type": "string", "pattern": "^https://", "description": "Address of a square picture" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Words people look for" },
+        "setupSteps": { "type": "array", "items": { "type": "string" }, "description": "What a person does to have it running, in order" },
+        "access": { "type": "array", "items": { "type": "string" }, "description": "What it uses of the project and where data goes, read before installing" },
+        "sizes": {
+          "type": "array",
+          "description": "What a person picks from, at least one. A part with `sizes` is there only in those",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "about"],
+            "properties": {
+              "id": { "type": "string", "description": "What the parts, `scale` and `secret` call it" },
+              "name": { "type": "string" },
+              "about": { "type": "string", "description": "For whom it is" }
+            }
+          }
+        },
+        "extras": {
+          "type": "array",
+          "description": "Parts a person may leave out. Lambdas, plugins and agents name the one they belong to in `extra`",
+          "items": { "$ref": "#/definitions/marketplaceExtra" }
+        },
+        "plugins": {
+          "type": "array",
+          "description": "Databases and other plugins it needs; [] when none. One the project already has is used, with a database of its own in it",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "label", "expect"],
+            "properties": {
+              "name": { "type": "string", "description": "Its name in the marketplace: mongodb-plugin" },
+              "label": { "type": "string", "description": "How people see it" },
+              "storage": { "enum": ["512Mi", "1Gi", "2Gi", "5Gi", "10Gi", "20Gi", "50Gi"], "description": "Its disk" },
+              "sizes": { "$ref": "#/definitions/marketplaceSizes" },
+              "extra": { "$ref": "#/definitions/marketplaceBelongs" },
+              "expect": { "$ref": "#/definitions/marketplaceExpect" }
+            }
+          }
+        },
+        "lambdas": {
+          "type": "array",
+          "description": "What runs: copies of lambdas of this project, each installed as <slug>-<name>",
+          "items": { "$ref": "#/definitions/marketplaceLambda" }
+        },
+        "agents": {
+          "type": "array",
+          "description": "AI agents: copies of agents of this project. They may have no tools",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "from", "label", "extra"],
+            "properties": {
+              "name": { "type": "string", "description": "{{agent.<name>}} in a secret is its id" },
+              "from": { "type": "string", "description": "The type of the agent in this project it is a copy of" },
+              "label": { "type": "string", "description": "Its name in the project that installs it" },
+              "sizes": { "$ref": "#/definitions/marketplaceSizes" },
+              "extra": { "type": "string", "description": "The extra it comes with; that one, or one it needs, holds {{agents.key}}" },
+              "embed": { "type": "object", "description": "What differs in how it is used, e.g. retentionDays" }
+            }
+          }
+        },
+        "secret": { "$ref": "#/definitions/marketplaceSecret" },
+        "signIn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": { "type": "string", "pattern": "^/", "description": "The page of the app people come back to after signing in" }
+          }
+        }
+      }
+    },
+    "marketplaceSizes": { "type": "array", "items": { "type": "string" }, "description": "Only in these sizes; nothing said = in all" },
+    "marketplaceBelongs": { "type": "string", "description": "Only together with this extra; nothing said = always there" },
+    "marketplaceExpect": {
+      "type": "object",
+      "description": "What it uses in an ordinary month. The price shown before installing is made of it; it is no limit",
+      "additionalProperties": false,
+      "required": ["cpu", "memory"],
+      "properties": {
+        "cpu": { "type": "number", "description": "Millicores: 1000 = one processor" },
+        "memory": { "type": "number", "description": "MB" }
+      }
+    },
+    "marketplaceSecret": {
+      "type": "object",
+      "description": "Settings of the app, in a secret of its own: name -> text, or name -> a text for each size that has it (PUBSUB: { small: memory, large: nats })",
+      "additionalProperties": { "type": ["string", "object"], "additionalProperties": { "type": "string" } }
+    },
+    "marketplaceExtra": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "about"],
+      "properties": {
+        "id": { "type": "string", "description": "What `extra` and `needs` call it" },
+        "name": { "type": "string" },
+        "about": { "type": "string", "description": "What it gives" },
+        "on": { "type": "boolean", "description": "Ticked at first. A part that was always there has to be on when it becomes an extra" },
+        "needs": { "type": "array", "items": { "type": "string" }, "description": "Works only together with these extras" },
+        "usage": { "type": "string", "description": "What is paid by use, next to its parts: the AI it uses" },
+        "scopes": {
+          "type": "array",
+          "items": { "enum": ["agents:session", "embeddings:create", "storage:read", "storage:write", "storage:delete"] },
+          "description": "What the key of the app may do for it. An app has one key: every extra that needs it holds {{agents.key}} under the same name"
+        },
+        "secret": { "$ref": "#/definitions/marketplaceSecret" },
+        "site": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Settings of the site it adds; empty when it is left out" }
+      }
+    },
+    "marketplaceLambda": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "from", "label", "expect"],
+      "properties": {
+        "name": { "type": "string", "description": "api is installed as <slug>-api" },
+        "from": { "type": "string", "description": "function.name of the lambda of this project it is a copy of" },
+        "label": { "type": "string", "description": "How people see it" },
+        "sizes": { "$ref": "#/definitions/marketplaceSizes" },
+        "extra": { "$ref": "#/definitions/marketplaceBelongs" },
+        "expect": { "$ref": "#/definitions/marketplaceExpect" },
+        "hours": { "type": "number", "description": "Hours a day it runs; 24 unless said" },
+        "root": { "type": "boolean", "description": "The address itself: exactly one lambda" },
+        "paths": { "type": "array", "items": { "type": "string", "pattern": "^/" }, "description": "Paths of the address that lead here. Of two lambdas with one path the later gets it, so a bigger size can move a path to a lambda of its own" },
+        "graph": { "type": "string", "description": "An MCP server: the lambda of the app (its `name` here) whose graph it offers" },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" }, "description": "An MCP server: its headers that differ here" },
+        "cron": { "type": "string", "description": "When it runs by itself: 0 5 * * *" },
+        "scale": {
+          "type": "object",
+          "description": "Size -> how many run at once",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "minScale": { "type": "integer" }, "maxScale": { "type": "integer" } }
+          }
+        },
+        "config": {
+          "type": "object",
+          "description": "A site: this file of its archive is written for the installation",
+          "additionalProperties": false,
+          "required": ["file", "values"],
+          "properties": {
+            "file": { "type": "string", "description": "dist/lambforge-config.json" },
+            "values": { "type": "object", "additionalProperties": { "type": "string" } }
+          }
+        }
       }
     }
   }

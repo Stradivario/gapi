@@ -7,6 +7,7 @@ import { registerCostCommands } from './cost';
 import { registerDomainCommands } from './domain';
 import { registerEnvironmentCommands } from './environment';
 import { registerLambdaCommands } from './lambda';
+import { registerMarketplaceCommands } from './marketplace';
 import { registerPluginCommands } from './plugin';
 import { registerProjectCommands } from './project';
 import { registerMcpCommands } from './proxy';
@@ -39,6 +40,7 @@ export const commands = [
   registerWorkspaceCommands,
   registerWorkflowCommands,
   registerDomainCommands,
+  registerMarketplaceCommands,
   registerRepoCommands,
   registerCostCommands,
   registerAgentCommands,

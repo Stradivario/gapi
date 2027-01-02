@@ -54,6 +54,7 @@ Outline (drop sections that don't apply):
 | `cli-output` | [cli-output.md](cli-output.md) | How gcli prints: `ui` symbols/steps/tables, colour rules, `--json`, deploy follows the build |
 | [time-triggers-yaml](time-triggers-yaml.md) | lambda:create / lambda:update apply `triggers.time` (create / keep / replace the one time trigger) |
 | [domains-yaml](domains-yaml.md) | `domains:` in lambforge.yaml, `domain:apply` / `domain:list`, applied after every lambda deploy |
+| [marketplace-apps](marketplace-apps.md) | Slice (canonical: graphql-server-lambdas): `marketplace:` in the root lambforge.yaml, `marketplace:check / submit / status` |
 | [repo-plan](repo-plan.md) | `gcli validate` / `plan` / `export` over every lambforge.yaml of a repository; JSON Schema |
 | [lambda-upload-zip](lambda-upload-zip.md) | What `uploadAsZip` zips: no dotfiles except `.well-known/` (1.8.284) |
 | [hibernation](hibernation.md) | sleep-schedule:* commands and scaleOptions.sleepSchedule (slice; canonical in graphql-server-lambdas) |

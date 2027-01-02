@@ -89,7 +89,7 @@ The key is printed once - put it in your CI secrets (`GCLI_AUTH_TOKEN`) or your 
 | Queues: declare | `queue:declare` |
 | Queue triggers: read / manage | `mq-trigger:list`, `mq-trigger:create/update/delete`, `mq-trigger:apply` (from `lambforge.yaml`) |
 | Domains: read / manage | `domain:list`, `domain:apply` (and the `domains:` section every deploy applies) |
-| Plugins: read / install | `plugin:list/installed`, `plugin:install/uninstall`, `plugin:backups`, `plugin:backup-now` |
+| Plugins: read / install | `plugin:list/installed`, `plugin:install/uninstall`, `plugin:backups`, `plugin:backup-now`, `marketplace:status` (read), `marketplace:submit` (install) |
 | Clusters: read / scale / create / tear down / kubeconfig | `cluster:list/status/health/scale-events/cost`, `cluster:scale/autoscale/multi-node/single-node/load-balancer/apply`, `cluster:create/apply`, `cluster:teardown`, `cluster:kubeconfig`, `cluster:attach/nodes/pause/resume/detach` (your own machines, admin), `cluster:reset-machine`, `cluster:talosconfig` |
 | Billing: read | `project:bill`, `project:cost`, `project:invoices`, `project:bill:csv` |
 
@@ -738,6 +738,53 @@ gcli export my-api -o lambforge.yaml   # from a running lambda (secret names onl
 
 Editor completion: start the file with
 `# yaml-language-server: $schema=https://lambforge.com/schemas/lambforge.json`.
+
+### An app for the marketplace
+
+An app that others install into their own project is described under
+`marketplace:` in the `lambforge.yaml` at the **root** of its repository: its
+texts, the sizes, which lambdas and AI agents of your project are copied, the
+databases it needs and the settings of its secret. The editor completes the
+section and says what each key means (see the line above).
+
+```yaml
+marketplace:
+  slug: talk                    # never changes: everything installed begins with it
+  version: '1.0.0'              # raise it for every version
+  changelog:                    # the newest first
+    - { version: '1.0.0', date: '2027-01-02', news: ['Talk to people by link'] }
+  name: Talk
+  tagline: Talk to people by link
+  description: Rooms by link, on your own address and with your own people.
+  logo: https://talk.example.com/icon-512.png
+  tags: [calls]
+  setupSteps: ['Pick a size and an address', 'Turn on sign-in']
+  access: ['Runs in your project, with a database of its own']
+  sizes:
+    - { id: small, name: Small, about: One server }
+  plugins:
+    - { name: mongodb-plugin, label: MongoDB, storage: 512Mi, expect: { cpu: 50, memory: 115 } }
+  lambdas:                      # from = function.name of a lambda of your project
+    - { name: api, from: api, label: API, paths: [/api], expect: { cpu: 75, memory: 110 } }
+    - { name: web, from: web, label: Site, root: true, expect: { cpu: 35, memory: 45 } }
+  secret:                       # {{ }} is filled in where it is installed, always in quotes
+    MONGO_URI: '{{mongodb}}'
+    LAMBFORGE_AUTH_ISSUER: '{{issuer}}'
+    LAMBFORGE_AUTH_AUDIENCE: '{{audience}}'
+  signIn: { path: /sign-in }
+```
+
+```bash
+gcli marketplace:check                     # every mistake; sends nothing, needs no sign-in
+gcli marketplace:submit --try <project id> # check, then send the version
+gcli marketplace:status                    # waiting, for everybody or declined
+```
+
+`marketplace:submit` copies the lambdas that run in the project at that moment,
+so deploy first. Until a person at Lambforge approves the version, only the
+`--try` project can install it. Approving and declining are done in the
+dashboard, never by a command. A version that was sent never changes: raise
+`version` for the next one.
 
 ### MCP Server Functions
 

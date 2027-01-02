@@ -37,7 +37,7 @@ Code: `src/commands/repo/`. Schema: `src/schema/lambforge.schema.json`
   required keys ERRORS. Top-level keys starting with `.` (YAML anchors) are
   allowed. Cross checks (`validate.ts`): the same `function.name` / route
   on the same cluster twice = error; a `domains:` lambda no unit declares =
-  warning.
+  warning; `marketplace:` anywhere but at the root = warning.
 - **Drift** (`drift.ts`, pure): only keys the file sets; lists as sets;
   `"20"` == `20`; a scaleOptions size/time of `0` = server default, not
   drift; environment fields the server did not return are skipped.

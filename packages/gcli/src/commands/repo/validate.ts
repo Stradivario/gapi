@@ -38,6 +38,15 @@ export function crossChecks(units: Unit[]): Finding[] {
     units.map((u) => u.spec.function?.name).filter(Boolean),
   );
   for (const u of units) {
+    if (u.own.marketplace && u.id !== '.') {
+      out.push({
+        unit: unitKey(u),
+        path: 'marketplace',
+        level: 'warning',
+        message:
+          'only read in the lambforge.yaml at the root of the repository',
+      });
+    }
     (u.spec.domains ?? []).forEach((d: Loose, i: number) => {
       for (const name of [d?.serves, ...Object.values(d?.paths ?? {})]) {
         if (
